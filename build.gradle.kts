@@ -4,7 +4,7 @@
 val vibetagsVersion = "1.4.2"
 val jspecifyVersion = "1.0.1"
 val junitVersion = "6.1.3"
-val htmlunitVersion = "5.8.0"
+val htmlunitVersion = "5.9.0"
 
 allprojects {
     group = "se.deversity.codekarta"
