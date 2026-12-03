@@ -9,6 +9,6 @@
   "dependencies": {
     "@hpcc-js/wasm-graphviz": "1.30.0",
     "jsdom": "31.0.1",
-    "mermaid": "12.3.0"
+    "mermaid": "12.4.0"
   }
 }
