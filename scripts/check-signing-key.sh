@@ -19,8 +19,9 @@ set -euo pipefail
 
 warn_days="${WARN_DAYS:-30}"
 now="$(date +%s)"
+unusable='[erdin]'
 tmp="$(mktemp)"
-trap 'rm -f "$tmp"' EXIT
+trap 'rm -f "$tmp" "$tmp.colons"' EXIT
 
 if [ "${1:-}" = "--public" ]; then
     fpr="${2:?usage: check-signing-key.sh --public <fingerprint>}"
@@ -32,17 +33,27 @@ if [ "${1:-}" = "--public" ]; then
     gpg --show-keys --with-colons "$tmp" 2>/dev/null > "$tmp.colons" || true
     record=pub
     what="published key $fpr"
+    # keys.openpgp.org withholds a user ID whose address was never verified. Maven Central looks a
+    # key up by fingerprint and accepts it, but gpg calls a key without a user ID invalid ("i"),
+    # ahead of and so hiding "revoked"; the revocation signature (class 0x20) is checked instead.
+    if grep -q '^pub:' "$tmp.colons" && ! grep -q '^uid:' "$tmp.colons"; then
+        if gpg --list-packets "$tmp" 2>/dev/null | grep -q 'sigclass 0x20'; then
+            echo "::error::the $what is revoked."
+            exit 1
+        fi
+        unusable='[erdn]'
+        echo "::warning::the $what is served without a user ID, so an expiry date set on the user ID is not visible here."
+    fi
 else
     gpg --list-secret-keys --with-colons 2>/dev/null > "$tmp.colons" || true
     record=sec
     what="secret keyring"
 fi
-trap 'rm -f "$tmp" "$tmp.colons"' EXIT
 
-awk -F: -v rec="$record" -v now="$now" -v warn="$((warn_days * 86400))" -v what="$what" '
+awk -F: -v unusable="$unusable" -v rec="$record" -v now="$now" -v warn="$((warn_days * 86400))" -v what="$what" '
     $1 == rec && $12 ~ /[sS]/ {
         expired = ($7 != "" && $7 <= now)
-        if ($2 ~ /[erdin]/ || expired) {
+        if ($2 ~ unusable || expired) {
             printf "unusable signing key %s: validity=%s%s\n", $5, $2, (expired ? ", expired" : "")
             next
         }
