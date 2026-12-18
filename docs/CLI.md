@@ -1,7 +1,7 @@
 # CLI Reference
 
 ```bash
-java -jar code-karta-cli/target/code-karta-cli-0.4.0-all.jar \
+java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
   --input <path> \
   --output <dir> \
   [--output-name <file>] \
@@ -18,7 +18,7 @@ java -jar code-karta-cli/target/code-karta-cli-0.4.0-all.jar \
   [--max-members <n>] \
   [--version]
 
-java -jar code-karta-cli/target/code-karta-cli-0.4.0-all.jar --batch <file>
+java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar --batch <file>
 ```
 
 ## Flags
@@ -56,7 +56,7 @@ a flag that needs a value and has none (or has another flag in its place), a `--
 Nothing is written. Layout and format names are case-insensitive.
 
 ```
-$ java -jar code-karta-cli-0.4.0-all.jar --input src --sequnce-only
+$ java -jar code-karta-cli-0.5.0-all.jar --input src --sequnce-only
 Error: unknown argument '--sequnce-only'.
 Usage: karta --input <path> ...
 ```
@@ -86,8 +86,8 @@ Usage: karta --input <path> ...
 `--input` accepts any directory, including the root of a checkout you did not write:
 
 ```bash
-java -jar code-karta-cli-0.4.0-all.jar --input ~/src/some-project --output out --split-packages
-java -jar code-karta-cli-0.4.0-all.jar --input ~/src/some-project --output out --modules-only
+java -jar code-karta-cli-0.5.0-all.jar --input ~/src/some-project --output out --split-packages
+java -jar code-karta-cli-0.5.0-all.jar --input ~/src/some-project --output out --modules-only
 ```
 
 Every directory walk, for every diagram type, reads what ships and skips the rest:

@@ -28,7 +28,7 @@ commands it runs, for regenerating by hand:
 ```bash
 mvn clean package -q
 
-JAR=code-karta-cli/target/code-karta-cli-0.4.0-all.jar
+JAR=code-karta-cli/target/code-karta-cli-0.5.0-all.jar
 STATE=example-shipping-system/src/main/java/com/karta/shipping/state
 
 # Module, class, and sequence diagrams

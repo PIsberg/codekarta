@@ -35,7 +35,7 @@ graphs, and enum-backed state machines.
 ```bash
 mvn clean package
 
-java -jar code-karta-cli/target/code-karta-cli-0.4.0-all.jar \
+java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
   --input example-shipping-system/src/main/java/com/karta/shipping/domain \
   --output output
 ```
@@ -44,30 +44,30 @@ Common modes:
 
 ```bash
 # JPMS module diagram
-java -jar code-karta-cli/target/code-karta-cli-0.4.0-all.jar \
+java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
   --input example-shipping-system/src/main/java/module-info.java \
   --output output
 
 # Single-file sequence and exception-flow diagram
-java -jar code-karta-cli/target/code-karta-cli-0.4.0-all.jar \
+java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
   --input example-shipping-system/src/main/java/com/karta/shipping/core/OrderProcessor.java \
   --output output
 
 # Multi-file stitched call graph — OrderProcessor→InventoryService across files
-java -jar code-karta-cli/target/code-karta-cli-0.4.0-all.jar \
+java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
   --input example-shipping-system/src/main/java/com/karta/shipping/core \
   --output output \
   --sequence-only
 
 # Any codebase: point --input at a checkout. Tests, build output, .git and node_modules
 # are skipped (--include-tests keeps the tests); one diagram per production package
-java -jar code-karta-cli/target/code-karta-cli-0.4.0-all.jar \
+java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
   --input ~/src/some-project \
   --output output \
   --split-packages
 
 # State transition diagram — KartaCli's own pipeline (PARSING→LAYOUT→RENDERING→WRITING→DONE)
-java -jar code-karta-cli/target/code-karta-cli-0.4.0-all.jar \
+java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
   --input code-karta-cli/src/main/java/se/deversity/codekarta/cli/KartaCli.java \
   --output output \
   --state-machine
