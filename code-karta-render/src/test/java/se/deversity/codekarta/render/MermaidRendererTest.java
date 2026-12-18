@@ -151,6 +151,19 @@ class MermaidRendererTest {
         assertTrue(renderer.render(graph).contains("    n0 -->|\"a{b}[c](d)\"| n1\n"), renderer.render(graph));
     }
 
+    /**
+     * Mermaid 13 reads state names and transition labels as Markdown: {@code __INIT__} was drawn
+     * {@code INIT} and {@code [s](p)} as a link, {@code s}. An underscore inside a word is not
+     * emphasis, so ordinary constant names stay readable in the text.
+     */
+    @Test
+    void markdownInAStateDiagramIsEntityCodes() {
+        String out = renderer.render(markdownStateGraph());
+        assertTrue(out.contains("state \"#95;#95;INIT#95;#95;\" as n0"), out);
+        assertTrue(out.contains("state \"IN_TRANSIT_NOW\" as n1"), out);
+        assertTrue(out.contains("n0 --> n1 : #42;go#42; #91;s](p) #96;x#96; a#92;b\n"), out);
+    }
+
     @Test
     void theSameGraphGivesTheSameText() {
         assertEquals(renderer.render(classGraph()), renderer.render(classGraph()));
@@ -212,6 +225,16 @@ class MermaidRendererTest {
             graph.addNode(new Node("W.Light.GREEN", "STATE", "GREEN"));
             graph.addEdge(transition("t3", "W.Light.RED", "W.Light.GREEN"));
         }
+        return graph;
+    }
+
+    static Graph markdownStateGraph() {
+        Graph graph = new Graph();
+        graph.addNode(new Node("W.Order.__INIT__", "STATE", "__INIT__"));
+        graph.addNode(new Node("W.Order.IN_TRANSIT_NOW", "STATE", "IN_TRANSIT_NOW"));
+        Edge edge = new Edge("t1", "W.Order.__INIT__", "W.Order.IN_TRANSIT_NOW", "TRANSITION");
+        edge.setLabel("*go* [s](p) `x` a\\b");
+        graph.addEdge(edge);
         return graph;
     }
 

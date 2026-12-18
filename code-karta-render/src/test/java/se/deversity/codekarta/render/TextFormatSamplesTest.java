@@ -94,6 +94,9 @@ class TextFormatSamplesTest {
         s.put("state-hostile", new Sample(hostileStateGraph(),
                 List.of(FLAT + "NEW", FLAT + "DONE", FLAT),
                 List.of(HEAD, "endNEW", "endDONE", "end")));
+        s.put("state-markdown", new Sample(MermaidRendererTest.markdownStateGraph(),
+                List.of("__INIT__", "IN_TRANSIT_NOW", "*go* [s](p) `x` a\\b"),
+                List.of("__INIT__", "IN_TRANSIT_NOW")));
         s.put("module", new Sample(MermaidRendererTest.moduleGraph(),
                 List.of("app", "core", "java.base", "com.x", "requires", "exports"),
                 List.of("app", "core", "java.base", "com.x", "requires", "exports")));

@@ -11,11 +11,15 @@
 // diagram kinds code-karta writes: a check that passes because it saw no input is not a check.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-// Sets up the DOM Mermaid needs to load and to draw; must come before mermaid is imported.
-import { dotLabels, mermaidLabels } from './drawn.mjs';
+import { Graphviz } from '@hpcc-js/wasm-graphviz';
 
+// Loaded before drawn.mjs puts jsdom's document on globalThis. Since 1.32 wasm-graphviz measures
+// text on a canvas as soon as it sees a document, and jsdom has no canvas, so loading it later
+// throws "requires a Canvas 2D context". Without a document it uses Graphviz's own estimator.
+const graphviz = await Graphviz.load();
+// Sets up the DOM Mermaid needs to load and to draw; must come before mermaid is imported.
+const { dotLabels, mermaidLabels } = await import('./drawn.mjs');
 const { default: mermaid } = await import('mermaid');
-const { Graphviz } = await import('@hpcc-js/wasm-graphviz');
 // Read from disk: @hpcc-js/wasm-graphviz does not export its package.json.
 const installed = (pkg) =>
   JSON.parse(readFileSync(join(import.meta.dirname, 'node_modules', pkg, 'package.json'), 'utf8')).version;
@@ -34,9 +38,15 @@ function walk(dir) {
   });
 }
 
+// Mermaid wraps a long label at a space, which it drops, or inside a word; a line break in a drawn
+// label therefore stands for a space or for nothing. Every other character must match.
+function drawnAs(seen, expected) {
+  const lines = seen.split('\n').map((l) => l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return new RegExp(`^${lines.join(' ?')}$`).test(expected);
+}
+
 const files = dirs.flatMap(walk).filter((f) => f.endsWith('.mmd') || f.endsWith('.dot')).sort();
 mermaid.initialize({ startOnLoad: false });
-const graphviz = await Graphviz.load();
 
 const failures = [];
 const kinds = new Map();
@@ -61,7 +71,7 @@ for (const file of files) {
       const isMermaid = file.endsWith('.mmd');
       const seen = isMermaid ? await mermaidLabels(mermaid, text) : dotLabels(graphviz, text);
       const expected = readFileSync(expectFile, 'utf8').split('\n').filter((l) => l.length > 0);
-      const missing = expected.filter((l) => !seen.includes(l.replace(/\s+/g, ' ').trim()));
+      const missing = expected.filter((l) => !seen.some((s) => drawnAs(s, l.replace(/\s+/g, ' ').trim())));
       if (missing.length > 0) {
         throw new Error(`drawn without the expected label(s):\n${missing.map((m) => `  want ${JSON.stringify(m)}`).join('\n')}`
           + `\ndrawn labels:\n${seen.map((s) => `  ${JSON.stringify(s)}`).join('\n')}`);
