@@ -7,8 +7,8 @@
     "validate": "node validate.mjs"
   },
   "dependencies": {
-    "@hpcc-js/wasm-graphviz": "1.30.0",
-    "jsdom": "31.0.1",
-    "mermaid": "12.3.0"
+    "@hpcc-js/wasm-graphviz": "1.32.1",
+    "jsdom": "31.3.0",
+    "mermaid": "13.0.0"
   }
 }

@@ -28,14 +28,20 @@ window.Element.prototype.getBoundingClientRect = function () {
 
 const collapse = (s) => s.replace(/\s+/g, ' ').trim();
 
-/** The text of each drawn label in an SVG string: every <text> and HTML label <foreignObject>. */
+/**
+ * The text of each drawn label in an SVG string: every <text> and HTML label <foreignObject>. A
+ * label Mermaid wrapped has one positioned <tspan> per line; its lines are joined with a newline.
+ */
 function labels(svg) {
   const host = window.document.createElement('div');
   // Parsed as SVG/XML by DOMParser, never inserted into a live page: this is our own output in jsdom.
   const doc = new window.DOMParser().parseFromString(svg, 'image/svg+xml');
   host.appendChild(window.document.importNode(doc.documentElement, true));
   return [...host.querySelectorAll('text, foreignObject')]
-    .map((e) => collapse(e.textContent ?? ''))
+    .map((e) => {
+      const lines = [...e.children].filter((c) => c.tagName === 'tspan' && c.hasAttribute('y'));
+      return (lines.length > 1 ? lines : [e]).map((l) => collapse(l.textContent ?? '')).join('\n').trim();
+    })
     .filter((t) => t.length > 0);
 }
 

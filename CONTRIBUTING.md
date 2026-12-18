@@ -25,7 +25,7 @@ cd codekarta
 
 Use the wrapper rather than a system Maven. The SpotBugs plugin declares a Maven 3.8.9
 prerequisite and fails with a bare `PluginIncompatibleException` on anything older; the wrapper
-pins 3.9.11. Build on JDK 21 through 25, not 26 or newer: JaCoCo cannot instrument class files
+pins 3.9.16. Build on JDK 21 through 25, not 26 or newer: JaCoCo cannot instrument class files
 from a much newer JDK and reports it as an error that reads like a defect here. `./mvnw validate`
 checks both and says which one is wrong.
 

@@ -1,7 +1,7 @@
 # CLI Reference
 
 ```bash
-java -jar code-karta-cli/target/code-karta-cli-0.4.0-all.jar \
+java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
   --input <path> \
   --output <dir> \
   [--output-name <file>] \
@@ -18,7 +18,7 @@ java -jar code-karta-cli/target/code-karta-cli-0.4.0-all.jar \
   [--max-members <n>] \
   [--version]
 
-java -jar code-karta-cli/target/code-karta-cli-0.4.0-all.jar --batch <file>
+java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar --batch <file>
 ```
 
 ## Flags
@@ -31,7 +31,7 @@ java -jar code-karta-cli/target/code-karta-cli-0.4.0-all.jar --batch <file>
 | `--output <dir>` | `./output` | Directory where the SVG file is written. Created if missing. |
 | `--viewer` | off | Also writes `viewer.html` into `--output`: one self-contained page browsing every `.svg` under it, nested `--split-packages` trees included, with search, edge-type toggles, zoom and pan. The diagrams are embedded in the page, so it works opened from disk and offline. Without `--input` it rebuilds the viewer from what `--output` already holds. See [`VIEWER.md`](VIEWER.md). |
 | `--output-name <file>` | derived | File name to write inside `--output`, instead of the name derived from the input (`class-diagram.svg` and friends). Lets several runs share one output directory. Must be a plain file name — a name with separators or `..` is refused. The run fails rather than write through a symbolic link already in `--output` under that name. |
-| `--format svg\|json\|mermaid\|dot` | `svg` | `json` writes the parsed graph itself instead of a picture of it: nodes, edges, groups and layout coordinates, for feeding into your own tooling. `mermaid` writes Mermaid text (`.mmd`) to paste into a fenced `mermaid` block in Markdown, where GitHub, GitLab and MkDocs draw it inline and a change diffs as text; `dot` writes Graphviz DOT (`.dot`). Neither is laid out: Mermaid and Graphviz do that. CI parses every diagram kind in both formats with Mermaid 12.3.0 and Graphviz 16.1.0 (the `@hpcc-js/wasm-graphviz` 1.30.0 build); see [`QUALITY.md`](QUALITY.md). The derived file name takes the format's extension; an explicit `--output-name` is used as given. |
+| `--format svg\|json\|mermaid\|dot` | `svg` | `json` writes the parsed graph itself instead of a picture of it: nodes, edges, groups and layout coordinates, for feeding into your own tooling. `mermaid` writes Mermaid text (`.mmd`) to paste into a fenced `mermaid` block in Markdown, where GitHub, GitLab and MkDocs draw it inline and a change diffs as text; `dot` writes Graphviz DOT (`.dot`). Neither is laid out: Mermaid and Graphviz do that. CI parses every diagram kind in both formats with Mermaid 13.0.0 and Graphviz 16.1.2 (the `@hpcc-js/wasm-graphviz` 1.32.1 build); see [`QUALITY.md`](QUALITY.md). The derived file name takes the format's extension; an explicit `--output-name` is used as given. |
 | `--sequence-only` | off | Emits only `CALLS` edges. For directory input, parses all Java files together into one stitched sequence graph. On a large code base a few calls can resolve differently from run to run, so the output is not always byte-identical: JavaParser's symbol solver breaks ties between equally applicable methods in an order that varies (#295). A single file, and code-karta-sized trees, are stable. |
 | `--state-machine` | off | Emits `STATE` nodes and `TRANSITION` edges from enum constants, switch cases (including `case A -> B` arrow rules of a switch expression), state assignments, and `transition(from, to, event)` calls. |
 | `--modules-only` | off | Cross-module diagram. Reads `module-info.java` when the project declares JPMS modules, and otherwise the build reactor — Maven `<modules>` (including those declared inside `<profiles>`) or Gradle `include(...)` — with `HAS` for aggregation and `REQUIRES` for intra-reactor dependencies, from `project(":x")` and type-safe accessors such as `projects.coreModel` alike. |
@@ -56,7 +56,7 @@ a flag that needs a value and has none (or has another flag in its place), a `--
 Nothing is written. Layout and format names are case-insensitive.
 
 ```
-$ java -jar code-karta-cli-0.4.0-all.jar --input src --sequnce-only
+$ java -jar code-karta-cli-0.5.0-all.jar --input src --sequnce-only
 Error: unknown argument '--sequnce-only'.
 Usage: karta --input <path> ...
 ```
@@ -86,8 +86,8 @@ Usage: karta --input <path> ...
 `--input` accepts any directory, including the root of a checkout you did not write:
 
 ```bash
-java -jar code-karta-cli-0.4.0-all.jar --input ~/src/some-project --output out --split-packages
-java -jar code-karta-cli-0.4.0-all.jar --input ~/src/some-project --output out --modules-only
+java -jar code-karta-cli-0.5.0-all.jar --input ~/src/some-project --output out --split-packages
+java -jar code-karta-cli-0.5.0-all.jar --input ~/src/some-project --output out --modules-only
 ```
 
 Every directory walk, for every diagram type, reads what ships and skips the rest:

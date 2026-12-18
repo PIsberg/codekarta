@@ -6,7 +6,7 @@
 
     <groupId>se.deversity.codekarta</groupId>
     <artifactId>code-karta</artifactId>
-    <version>0.4.0</version>
+    <version>0.5.0</version>
     <packaging>pom</packaging>
 
     <name>CodeKarta</name>
@@ -63,11 +63,11 @@
         <library.release>17</library.release>
         <maven.compiler.release>${library.release}</maven.compiler.release>
         <pmd.plugin.version>3.28.0</pmd.plugin.version>
-        <pmd.version>7.29.0</pmd.version>
+        <pmd.version>7.30.0</pmd.version>
         <spotbugs.plugin.version>4.10.5.0</spotbugs.plugin.version>
         <checkstyle.plugin.version>3.6.0</checkstyle.plugin.version>
-        <checkstyle.version>14.4.0</checkstyle.version>
-        <errorprone.version>2.53.0</errorprone.version>
+        <checkstyle.version>14.5.0</checkstyle.version>
+        <errorprone.version>2.54.0</errorprone.version>
         <jacoco.version>0.8.16</jacoco.version>
         <!-- Coverage and mutation floors. Both are reactor-wide defaults that a module may raise
              in its own pom; no module may lower one. See docs/QUALITY.md for the measured
@@ -76,13 +76,13 @@
         <pitest.mutation.minimum>20</pitest.mutation.minimum>
         <skipDiagrams>false</skipDiagrams>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <jackson.version>2.23.0</jackson.version>
-        <javaparser.version>3.28.2</javaparser.version>
+        <jackson.version>2.23.1</jackson.version>
+        <javaparser.version>3.29.0</javaparser.version>
         <junit.version>6.1.3</junit.version>
         <elk.version>0.12.2</elk.version>
         <!-- ELK 0.12.x no longer drags in xbase.lib transitively but still needs it at runtime -->
-        <xtext.version>2.44.0</xtext.version>
-        <vibetags.version>1.4.2</vibetags.version>
+        <xtext.version>2.45.0</xtext.version>
+        <vibetags.version>1.5.0</vibetags.version>
         <enforcer.plugin.version>3.7.0</enforcer.plugin.version>
         <!-- The Maven API the plugin compiles against, which is also the oldest Maven that can run
              it. 3.9.x rather than the newest: a plugin that requires a brand-new Maven is one an
@@ -90,7 +90,7 @@
         <maven.api.version>3.9.11</maven.api.version>
         <maven.plugin.tools.version>3.16.0</maven.plugin.tools.version>
         <maven.invoker.plugin.version>3.10.1</maven.invoker.plugin.version>
-        <groovy.version>6.0.0</groovy.version>
+        <groovy.version>6.0.1</groovy.version>
     </properties>
 
     <dependencyManagement>
@@ -153,7 +153,7 @@
             <dependency>
                 <groupId>org.htmlunit</groupId>
                 <artifactId>htmlunit</artifactId>
-                <version>5.8.0</version>
+                <version>5.10.0</version>
                 <scope>test</scope>
             </dependency>
             <dependency>
@@ -226,7 +226,7 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
-                    <version>3.6.1</version>
+                    <version>3.7.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
@@ -359,7 +359,7 @@
                  PluginIncompatibleException on anything older. JaCoCo cannot instrument class files
                  from a much newer JDK than the one it targets and reports instrumentation errors.
                  Both cost real debugging time, so fail on the toolchain first with a message that
-                 names the toolchain. ./mvnw pins Maven 3.9.11 so this rule is satisfiable without
+                 names the toolchain. ./mvnw pins Maven 3.9.16 so this rule is satisfiable without
                  a manual install. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -373,7 +373,7 @@
                             <rules>
                                 <requireMavenVersion>
                                     <version>[3.8.9,)</version>
-                                    <message>Maven 3.8.9 or newer is required, because the SpotBugs plugin declares it as a prerequisite. Use ./mvnw, which pins 3.9.11.</message>
+                                    <message>Maven 3.8.9 or newer is required, because the SpotBugs plugin declares it as a prerequisite. Use ./mvnw, which pins 3.9.16.</message>
                                 </requireMavenVersion>
                                 <requireJavaVersion>
                                     <version>[21,26)</version>
@@ -442,7 +442,7 @@
                     <plugin>
                         <groupId>org.pitest</groupId>
                         <artifactId>pitest-maven</artifactId>
-                        <version>1.30.2</version>
+                        <version>1.31.0</version>
                         <configuration>
                             <targetClasses>
                                 <param>se.deversity.codekarta.*</param>

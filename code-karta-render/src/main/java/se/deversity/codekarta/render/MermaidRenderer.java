@@ -142,14 +142,14 @@ public final class MermaidRenderer {
                 String machine = prefix(node.getId());
                 name = machine.substring(machine.lastIndexOf('.') + 1) + "." + name;
             }
-            line(out, "state \"" + escape(name) + "\" as " + ids.get(node.getId()));
+            line(out, "state \"" + escapeMarkdown(name) + "\" as " + ids.get(node.getId()));
         }
         for (Edge edge : graph.getEdges()) {
             String source = ids.get(edge.getSourceId());
             String target = ids.get(edge.getTargetId());
             if (source != null && target != null) {
                 line(out, source + " --> " + target
-                        + (edge.getLabel() != null ? " : " + escape(edge.getLabel()) : ""));
+                        + (edge.getLabel() != null ? " : " + escapeMarkdown(edge.getLabel()) : ""));
             }
         }
         return out.toString();
@@ -219,6 +219,28 @@ public final class MermaidRenderer {
                 case '|' -> out.append("#124;");
                 case '\n', '\r' -> out.append(' ');
                 default -> out.append(c);
+            }
+        }
+        return out.toString();
+    }
+
+    /**
+     * A state name or transition label. Mermaid 13 reads both as Markdown, so {@code __INIT__} was
+     * drawn {@code INIT} and {@code [s](p)} as a link. An underscore between two letters or digits
+     * is never emphasis and stays as it is, so {@code IN_TRANSIT} reads the same in the text.
+     */
+    static String escapeMarkdown(String text) {
+        String escaped = escape(text);
+        StringBuilder out = new StringBuilder(escaped.length());
+        for (int i = 0; i < escaped.length(); i++) {
+            char c = escaped.charAt(i);
+            boolean insideWord = i > 0 && i < escaped.length() - 1
+                    && Character.isLetterOrDigit(escaped.charAt(i - 1))
+                    && Character.isLetterOrDigit(escaped.charAt(i + 1));
+            if ("*`[\\".indexOf(c) >= 0 || c == '_' && !insideWord) {
+                out.append('#').append((int) c).append(';');
+            } else {
+                out.append(c);
             }
         }
         return out.toString();

@@ -1,14 +1,14 @@
 // Every version here mirrors a <property> in pom.xml. scripts/check-build-parity.py fails the
 // build when the two disagree, because CI runs the Maven and Gradle suites as separate jobs and
 // a split makes them test different dependency sets without saying so.
-val vibetagsVersion = "1.4.2"
+val vibetagsVersion = "1.5.0"
 val jspecifyVersion = "1.0.1"
 val junitVersion = "6.1.3"
-val htmlunitVersion = "5.8.0"
+val htmlunitVersion = "5.10.0"
 
 allprojects {
     group = "se.deversity.codekarta"
-    version = "0.4.0" // keep in step with the Maven version — the docs name the built jar
+    version = "0.5.0" // keep in step with the Maven version — the docs name the built jar
 
     repositories {
         // mavenLocal() is opt-in (-PuseMavenLocal) rather than always on. With it first in the

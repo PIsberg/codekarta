@@ -11,10 +11,12 @@ each version heading is the complete record.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-18
+
 ### Known issues
 
 - **`--sequence-only` on a directory of a large code base is not always byte-identical between
-  runs.** JavaParser 3.28.2 builds a type's method candidates in a `HashSet` of fresh,
+  runs.** JavaParser (3.29.0 included) builds a type's method candidates in a `HashSet` of fresh,
   identity-hashed declarations, and breaks ties between equally applicable methods by that order,
   so a few calls (an override against the method it overrides, same-arity overloads, an ambiguous
   call that sometimes resolves) can land differently from run to run: 1 to 8 of about 7,900 calls
@@ -23,6 +25,13 @@ each version heading is the complete record.
 
 ### Fixed
 
+- **`--format mermaid` state diagrams draw their labels literally in Mermaid 13.** Mermaid 13 reads
+  state names and transition labels as Markdown, so `__INIT__` was drawn `INIT` and `[s](p)` as a
+  link, `s`. `*`, `[`, a backtick, a backslash and an underscore at the edge of a word are now entity
+  codes there; `IN_TRANSIT` is written as before. Found by the parse check when Mermaid was bumped.
+- **The release key check accepts the key as keys.openpgp.org serves it.** That server withholds an
+  unverified user ID, which gpg reports as an invalid key, so `check-signing-key.sh --public`
+  failed on a key Maven Central accepts. A revoked key served that way still fails.
 - **`--format mermaid` class diagrams parse.** Every field line (`n0 : id: long`) was rejected
   by Mermaid 11 and 12: Mermaid reads the first colon as the member separator and fails on a
   second, so any class diagram with a field failed to render in Markdown. A colon in member text is
@@ -36,8 +45,8 @@ each version heading is the complete record.
 ### Added
 
 - **CI parses `--format mermaid` and `--format dot` output with the real parsers.** The job
-  "Mermaid and DOT output parse" runs Mermaid 12.3.0 and Graphviz 16.1.0
-  (`@hpcc-js/wasm-graphviz` 1.30.0, pinned in `scripts/format-check/package-lock.json`) over every
+  "Mermaid and DOT output parse" runs Mermaid 13.0.0 and Graphviz 16.1.2
+  (`@hpcc-js/wasm-graphviz` 1.32.1, pinned in `scripts/format-check/package-lock.json`) over every
   diagram kind: `TextFormatSamplesTest`'s fixtures, each also with labels full of quotes,
   semicolons, hashes, brackets, pipes and colons, and the CLI's output for every line of
   `diagrams.txt` plus whole-tree class, sequence and module runs, 48 files in all. It fails when a
@@ -94,10 +103,18 @@ each version heading is the complete record.
 
 ### Changed
 
+- **JavaParser 3.28.2 to 3.29.0 resolves more calls, so sequence diagrams can change.** In
+  `docs/diagrams/sequence-diagram.svg` calls that landed on a stand-in `MethodIds` lifeline now
+  reach the real class. A committed `--sequence-only` diagram may regenerate with a diff.
+- **Dependencies at their latest stable releases.** Shipped: JavaParser 3.29.0, Jackson 2.23.1, ELK
+  0.12.2, Xtext 2.45.0. Build and test only: VibeTags 1.5.0, Error Prone 2.54.0, PMD 7.30.0,
+  Checkstyle 14.5.0, SpotBugs plugin 4.10.5.0, JaCoCo 0.8.16, PIT 1.31.0, Surefire 3.7.0,
+  exec-maven-plugin 3.8.0, Groovy 6.0.1, ArchUnit 1.5.1, HtmlUnit 5.10.0, Gradle 9.9.4, and Maven
+  3.9.16 in `./mvnw`. The Maven plugin still runs on Maven 3.9.11 and newer.
 - **The HTML viewer is tested in a browser.** `HtmlViewerBrowserTest` opens a generated viewer
   from a `file://` URL in headless HtmlUnit and drives it: diagram switching, search, edge-type
   toggles, deep links, and the SVG sanitizer against a hostile diagram, with every alert collected.
-  Removing the sanitizer, or only its event-handler check, fails it. HtmlUnit 5.8.0 is a new
+  Removing the sanitizer, or only its event-handler check, fails it. HtmlUnit 5.10.0 is a new
   test-scope dependency of `code-karta-render`, in both builds and in the parity check. (#291)
 - **The CLI rejects arguments it does not understand, and exits 1.** An unknown flag (a misspelt
   `--sequnce-only` used to produce a class diagram), a valued flag with no value, an unknown
@@ -568,7 +585,8 @@ First published release, under the `se.deversity.codekarta` group on Maven Centr
   the per-module rules.
 - GitHub Actions for build, test, and Maven Central publishing.
 
-[Unreleased]: https://github.com/PIsberg/codekarta/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/PIsberg/codekarta/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/PIsberg/codekarta/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/PIsberg/codekarta/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/PIsberg/codekarta/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/PIsberg/codekarta/compare/v0.1.0...v0.2.0

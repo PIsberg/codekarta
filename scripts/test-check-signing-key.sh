@@ -46,6 +46,22 @@ gen "Forever <forever@example.invalid>" never
 gpg --armor --export "Forever <forever@example.invalid>" > "$work/forever.asc"
 expect 0 "usable signing key" "a published key with no expiry passes" -- \
     env KEY_URL="$(url_of "$work/forever.asc")" "$check" --public "$(fpr_of 'Forever <forever@example.invalid>')"
+
+# keys.openpgp.org withholds a user ID whose address was never verified, and gpg calls a key without
+# one invalid ("i"). That is how it serves the real release key, which Central accepts.
+without_uid() { gpg --armor --export-options export-minimal --export-filter keep-uid="uid = none" --export "$1"; }
+without_uid "Forever <forever@example.invalid>" > "$work/nouid.asc"
+expect 0 "without a user ID" "a published key served without its user ID passes" -- \
+    env KEY_URL="$(url_of "$work/nouid.asc")" "$check" --public "$(fpr_of 'Forever <forever@example.invalid>')"
+
+# ...but "i" also hides a revocation, so that has to be looked for separately.
+gen "Revoked <revoked@example.invalid>" never
+revoked="$(fpr_of 'Revoked <revoked@example.invalid>')"
+sed 's/^:---/---/' "$GNUPGHOME/openpgp-revocs.d/$revoked.rev" | gpg --batch --import 2>/dev/null
+without_uid "$revoked" > "$work/revoked.asc"
+expect 1 "revoked" "a revoked key served without its user ID fails" -- \
+    env KEY_URL="$(url_of "$work/revoked.asc")" "$check" --public "$revoked"
+
 expect 1 "did not serve" "a key the lookup cannot find fails" -- \
     env KEY_URL="$(url_of "$work/missing.asc")" "$check" --public 0000000000000000000000000000000000000000
 
