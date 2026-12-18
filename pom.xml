@@ -359,7 +359,7 @@
                  PluginIncompatibleException on anything older. JaCoCo cannot instrument class files
                  from a much newer JDK than the one it targets and reports instrumentation errors.
                  Both cost real debugging time, so fail on the toolchain first with a message that
-                 names the toolchain. ./mvnw pins Maven 3.9.11 so this rule is satisfiable without
+                 names the toolchain. ./mvnw pins Maven 3.9.16 so this rule is satisfiable without
                  a manual install. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -373,7 +373,7 @@
                             <rules>
                                 <requireMavenVersion>
                                     <version>[3.8.9,)</version>
-                                    <message>Maven 3.8.9 or newer is required, because the SpotBugs plugin declares it as a prerequisite. Use ./mvnw, which pins 3.9.11.</message>
+                                    <message>Maven 3.8.9 or newer is required, because the SpotBugs plugin declares it as a prerequisite. Use ./mvnw, which pins 3.9.16.</message>
                                 </requireMavenVersion>
                                 <requireJavaVersion>
                                     <version>[21,26)</version>
