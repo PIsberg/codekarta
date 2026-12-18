@@ -63,11 +63,11 @@
         <library.release>17</library.release>
         <maven.compiler.release>${library.release}</maven.compiler.release>
         <pmd.plugin.version>3.28.0</pmd.plugin.version>
-        <pmd.version>7.29.0</pmd.version>
+        <pmd.version>7.30.0</pmd.version>
         <spotbugs.plugin.version>4.10.5.0</spotbugs.plugin.version>
         <checkstyle.plugin.version>3.6.0</checkstyle.plugin.version>
-        <checkstyle.version>14.4.0</checkstyle.version>
-        <errorprone.version>2.53.0</errorprone.version>
+        <checkstyle.version>14.5.0</checkstyle.version>
+        <errorprone.version>2.54.0</errorprone.version>
         <jacoco.version>0.8.16</jacoco.version>
         <!-- Coverage and mutation floors. Both are reactor-wide defaults that a module may raise
              in its own pom; no module may lower one. See docs/QUALITY.md for the measured
