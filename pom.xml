@@ -90,7 +90,7 @@
         <maven.api.version>3.9.11</maven.api.version>
         <maven.plugin.tools.version>3.16.0</maven.plugin.tools.version>
         <maven.invoker.plugin.version>3.10.1</maven.invoker.plugin.version>
-        <groovy.version>6.0.0</groovy.version>
+        <groovy.version>6.0.1</groovy.version>
     </properties>
 
     <dependencyManagement>
@@ -226,7 +226,7 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
-                    <version>3.6.1</version>
+                    <version>3.7.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
@@ -442,7 +442,7 @@
                     <plugin>
                         <groupId>org.pitest</groupId>
                         <artifactId>pitest-maven</artifactId>
-                        <version>1.30.2</version>
+                        <version>1.31.0</version>
                         <configuration>
                             <targetClasses>
                                 <param>se.deversity.codekarta.*</param>
