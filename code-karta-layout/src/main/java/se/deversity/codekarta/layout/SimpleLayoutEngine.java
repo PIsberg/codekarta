@@ -58,8 +58,9 @@ public class SimpleLayoutEngine implements LayoutEngine {
 
 
     /**
-     * Space between two group blocks, horizontally and vertically. Wider than twice the 14px
-     * padding SvgRenderer draws around a group, so neighbouring frames stay apart.
+     * Space between two group blocks, horizontally and vertically. Wider than the 16px
+     * SvgRenderer draws around a group plus the 28px title band above the next one, so neighbouring
+     * frames stay apart.
      */
     static final double GROUP_GAP = 80.0;
 

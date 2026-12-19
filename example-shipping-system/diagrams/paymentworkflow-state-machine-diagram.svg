@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1266" viewBox="0 0 960 1266">
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="1266" viewBox="0 0 560 1266">
 <defs>
 <style>
 svg { font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
@@ -52,22 +52,22 @@ text { font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe
   <path d="M0,0 L8,4 L0,8 Z" fill="#0369a1"/>
 </marker>
 </defs>
-<rect width="960" height="1266" fill="#f9fafb"/>
-<rect width="960" height="1266" fill="url(#dotGrid)"/>
-<path class="edge-line" data-source="PaymentWorkflow.State.PENDING" data-target="PaymentWorkflow.State.AUTHORIZING" data-type="TRANSITION" d="M150.0 146.0 Q131.3 198.0 150.0 250.0" fill="none" stroke="#0369a1" stroke-width="1.6" marker-end="url(#marker-filled-0369a1)"/>
-<text class="edge-label" data-source="PaymentWorkflow.State.PENDING" data-target="PaymentWorkflow.State.AUTHORIZING" data-type="TRANSITION" x="140.6" y="192.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0369a1" font-style="italic">initiate</text>
-<path class="edge-line" data-source="PaymentWorkflow.State.AUTHORIZING" data-target="PaymentWorkflow.State.AUTHORIZED" data-type="TRANSITION" d="M150.0 336.0 Q131.3 388.0 150.0 440.0" fill="none" stroke="#0369a1" stroke-width="1.6" marker-end="url(#marker-filled-0369a1)"/>
-<text class="edge-label" data-source="PaymentWorkflow.State.AUTHORIZING" data-target="PaymentWorkflow.State.AUTHORIZED" data-type="TRANSITION" x="140.6" y="382.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0369a1" font-style="italic">authOk</text>
-<path class="edge-line" data-source="PaymentWorkflow.State.AUTHORIZING" data-target="PaymentWorkflow.State.DECLINED" data-type="TRANSITION" d="M150.0 336.0 Q249.1 594.6 410.0 820.0" fill="none" stroke="#0369a1" stroke-width="1.6" marker-end="url(#marker-filled-0369a1)"/>
-<text class="edge-label" data-source="PaymentWorkflow.State.AUTHORIZING" data-target="PaymentWorkflow.State.DECLINED" data-type="TRANSITION" x="264.5" y="580.3" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0369a1" font-style="italic">authDenied</text>
-<path class="edge-line" data-source="PaymentWorkflow.State.AUTHORIZED" data-target="PaymentWorkflow.State.CAPTURING" data-type="TRANSITION" d="M150.0 526.0 Q131.3 578.0 150.0 630.0" fill="none" stroke="#0369a1" stroke-width="1.6" marker-end="url(#marker-filled-0369a1)"/>
-<text class="edge-label" data-source="PaymentWorkflow.State.AUTHORIZED" data-target="PaymentWorkflow.State.CAPTURING" data-type="TRANSITION" x="140.6" y="572.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0369a1" font-style="italic">capture</text>
-<path class="edge-line" data-source="PaymentWorkflow.State.CAPTURING" data-target="PaymentWorkflow.State.CAPTURED" data-type="TRANSITION" d="M150.0 716.0 Q131.3 768.0 150.0 820.0" fill="none" stroke="#0369a1" stroke-width="1.6" marker-end="url(#marker-filled-0369a1)"/>
-<text class="edge-label" data-source="PaymentWorkflow.State.CAPTURING" data-target="PaymentWorkflow.State.CAPTURED" data-type="TRANSITION" x="140.6" y="762.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0369a1" font-style="italic">captureOk</text>
-<path class="edge-line" data-source="PaymentWorkflow.State.CAPTURING" data-target="PaymentWorkflow.State.DECLINED" data-type="TRANSITION" d="M240.0 673.0 Q256.4 777.9 320.0 863.0" fill="none" stroke="#0369a1" stroke-width="1.6" marker-end="url(#marker-filled-0369a1)"/>
-<text class="edge-label" data-source="PaymentWorkflow.State.CAPTURING" data-target="PaymentWorkflow.State.DECLINED" data-type="TRANSITION" x="268.2" y="767.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0369a1" font-style="italic">captureFailed</text>
-<path class="edge-line" data-source="PaymentWorkflow.State.CAPTURED" data-target="PaymentWorkflow.State.REFUNDED" data-type="TRANSITION" d="M150.0 906.0 Q131.3 958.0 150.0 1010.0" fill="none" stroke="#0369a1" stroke-width="1.6" marker-end="url(#marker-filled-0369a1)"/>
-<text class="edge-label" data-source="PaymentWorkflow.State.CAPTURED" data-target="PaymentWorkflow.State.REFUNDED" data-type="TRANSITION" x="140.6" y="952.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0369a1" font-style="italic">refund</text>
+<rect x="0" y="0" width="560" height="1266" fill="#f9fafb"/>
+<rect x="0" y="0" width="560" height="1266" fill="url(#dotGrid)"/>
+<path class="edge-line" data-source="PaymentWorkflow.State.PENDING" data-target="PaymentWorkflow.State.AUTHORIZING" data-type="TRANSITION" d="M150.0 146.0 L150.0 250.0" fill="none" stroke="#0369a1" stroke-width="1.6" marker-end="url(#marker-filled-0369a1)"/>
+<text class="edge-label" data-source="PaymentWorkflow.State.PENDING" data-target="PaymentWorkflow.State.AUTHORIZING" data-type="TRANSITION" x="150.0" y="201.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0369a1" font-style="italic">initiate</text>
+<path class="edge-line" data-source="PaymentWorkflow.State.AUTHORIZING" data-target="PaymentWorkflow.State.AUTHORIZED" data-type="TRANSITION" d="M138.0 336.0 L150.0 440.0" fill="none" stroke="#0369a1" stroke-width="1.6" marker-end="url(#marker-filled-0369a1)"/>
+<text class="edge-label" data-source="PaymentWorkflow.State.AUTHORIZING" data-target="PaymentWorkflow.State.AUTHORIZED" data-type="TRANSITION" x="144.0" y="391.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0369a1" font-style="italic">authOk</text>
+<path class="edge-line" data-source="PaymentWorkflow.State.AUTHORIZING" data-target="PaymentWorkflow.State.DECLINED" data-type="TRANSITION" d="M162.0 336.0 L162.0 372.0 Q162.0 380.0 170.0 380.0 L296.0 380.0 Q304.0 380.0 304.0 388.0 L304.0 768.0 Q304.0 776.0 312.0 776.0 L414.0 776.0 Q422.0 776.0 422.0 784.0 L422.0 820.0" fill="none" stroke="#0369a1" stroke-width="1.6" marker-end="url(#marker-filled-0369a1)"/>
+<text class="edge-label" data-source="PaymentWorkflow.State.AUTHORIZING" data-target="PaymentWorkflow.State.DECLINED" data-type="TRANSITION" x="304.0" y="569.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0369a1" font-style="italic">authDenied</text>
+<path class="edge-line" data-source="PaymentWorkflow.State.AUTHORIZED" data-target="PaymentWorkflow.State.CAPTURING" data-type="TRANSITION" d="M150.0 526.0 L150.0 630.0" fill="none" stroke="#0369a1" stroke-width="1.6" marker-end="url(#marker-filled-0369a1)"/>
+<text class="edge-label" data-source="PaymentWorkflow.State.AUTHORIZED" data-target="PaymentWorkflow.State.CAPTURING" data-type="TRANSITION" x="150.0" y="581.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0369a1" font-style="italic">capture</text>
+<path class="edge-line" data-source="PaymentWorkflow.State.CAPTURING" data-target="PaymentWorkflow.State.CAPTURED" data-type="TRANSITION" d="M138.0 716.0 L150.0 820.0" fill="none" stroke="#0369a1" stroke-width="1.6" marker-end="url(#marker-filled-0369a1)"/>
+<text class="edge-label" data-source="PaymentWorkflow.State.CAPTURING" data-target="PaymentWorkflow.State.CAPTURED" data-type="TRANSITION" x="144.0" y="771.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0369a1" font-style="italic">captureOk</text>
+<path class="edge-line" data-source="PaymentWorkflow.State.CAPTURING" data-target="PaymentWorkflow.State.DECLINED" data-type="TRANSITION" d="M162.0 716.0 L398.0 820.0" fill="none" stroke="#0369a1" stroke-width="1.6" marker-end="url(#marker-filled-0369a1)"/>
+<text class="edge-label" data-source="PaymentWorkflow.State.CAPTURING" data-target="PaymentWorkflow.State.DECLINED" data-type="TRANSITION" x="280.0" y="771.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0369a1" font-style="italic">captureFailed</text>
+<path class="edge-line" data-source="PaymentWorkflow.State.CAPTURED" data-target="PaymentWorkflow.State.REFUNDED" data-type="TRANSITION" d="M150.0 906.0 L150.0 1010.0" fill="none" stroke="#0369a1" stroke-width="1.6" marker-end="url(#marker-filled-0369a1)"/>
+<text class="edge-label" data-source="PaymentWorkflow.State.CAPTURED" data-target="PaymentWorkflow.State.REFUNDED" data-type="TRANSITION" x="150.0" y="961.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#0369a1" font-style="italic">refund</text>
 <g id="PaymentWorkflow.State.PENDING">
   <title>PENDING [STATE]</title>
   <rect class="node-rect" x="60.0" y="60.0" width="180.0" height="86.0" rx="28.0" fill="url(#grad-STATE)" stroke="#0369a1" stroke-width="1.8" filter="url(#nodeShadow)"/>
@@ -110,10 +110,10 @@ text { font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe
   <text class="node-label" x="410.0" y="854.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#0369a1" font-style="italic">«state»</text>
   <text class="node-label" x="410.0" y="869.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">DECLINED</text>
 </g>
-<rect x="724.0" y="1156.0" width="220.0" height="76.0" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1" filter="url(#nodeShadow)"/>
-<text x="740.0" y="1176.0" font-family="sans-serif" font-size="11" font-weight="bold" fill="#374151">Legend</text>
-<line x1="740.0" y1="1200.0" x2="776.0" y2="1200.0" stroke="#0369a1" stroke-width="2" marker-end="url(#marker-filled-0369a1)"/>
-<text x="784.0" y="1204.0" font-family="sans-serif" font-size="11" fill="#374151">transition</text>
+<rect x="324.0" y="1156.0" width="220.0" height="76.0" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1" filter="url(#nodeShadow)"/>
+<text x="340.0" y="1176.0" font-family="sans-serif" font-size="11" font-weight="bold" fill="#374151">Legend</text>
+<line x1="340.0" y1="1200.0" x2="376.0" y2="1200.0" stroke="#0369a1" stroke-width="2" marker-end="url(#marker-filled-0369a1)"/>
+<text x="384.0" y="1204.0" font-family="sans-serif" font-size="11" fill="#374151">transition</text>
 <script type="text/javascript">
 <![CDATA[
 document.addEventListener('DOMContentLoaded', () => {
@@ -180,6 +180,6 @@ document.addEventListener('DOMContentLoaded', () => {
 ]]>
 </script>
 <a class="diagram-attribution" href="https://github.com/PIsberg/codekarta" target="_blank" rel="noopener noreferrer">
-  <text x="944.0" y="1250.0" text-anchor="end" font-family="sans-serif" font-size="11" fill="#6b7280" text-decoration="underline">Created with https://github.com/PIsberg/codekarta</text>
+  <text x="544.0" y="1250.0" text-anchor="end" font-family="sans-serif" font-size="11" fill="#6b7280" text-decoration="underline">Created with https://github.com/PIsberg/codekarta</text>
 </a>
 </svg>

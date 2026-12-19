@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="694" viewBox="0 0 1340 694">
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="530" viewBox="0 0 1340 530">
 <defs>
 <style>
 svg { font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
@@ -55,18 +55,18 @@ text { font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe
   <path d="M0,0 L8,4 L0,8" fill="none" stroke="#065f46" stroke-width="1.2"/>
 </marker>
 </defs>
-<rect width="1340" height="694" fill="#f9fafb"/>
-<rect width="1340" height="694" fill="url(#dotGrid)"/>
-<path class="edge-line" data-source="se.deversity.codekarta.shipping" data-target="java.base" data-type="REQUIRES" d="M240.0 103.0 Q530.5 227.9 840.0 293.0" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#marker-filled-6d28d9)"/>
-<text class="edge-label" data-source="se.deversity.codekarta.shipping" data-target="java.base" data-type="REQUIRES" x="535.3" y="206.9" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#6d28d9" font-style="italic">requires</text>
-<path class="edge-line" data-source="se.deversity.codekarta.shipping" data-target="java.logging" data-type="REQUIRES" d="M240.0 103.0 Q256.4 207.9 320.0 293.0" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#marker-filled-6d28d9)"/>
-<text class="edge-label" data-source="se.deversity.codekarta.shipping" data-target="java.logging" data-type="REQUIRES" x="268.2" y="197.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#6d28d9" font-style="italic">requires</text>
-<path class="edge-line" data-source="se.deversity.codekarta.shipping" data-target="se.deversity.codekarta.shipping.domain" data-type="EXPORTS" d="M240.0 103.0 Q396.3 222.6 580.0 293.0" fill="none" stroke="#065f46" stroke-width="1.6" stroke-dasharray="4,4" marker-end="url(#marker-open-065f46)"/>
-<text class="edge-label" data-source="se.deversity.codekarta.shipping" data-target="se.deversity.codekarta.shipping.domain" data-type="EXPORTS" x="403.1" y="204.3" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#065f46" font-style="italic">exports</text>
-<path class="edge-line" data-source="se.deversity.codekarta.shipping" data-target="se.deversity.codekarta.shipping.core" data-type="EXPORTS" d="M240.0 103.0 Q662.8 230.5 1100.0 293.0" fill="none" stroke="#065f46" stroke-width="1.6" stroke-dasharray="4,4" marker-end="url(#marker-open-065f46)"/>
-<text class="edge-label" data-source="se.deversity.codekarta.shipping" data-target="se.deversity.codekarta.shipping.core" data-type="EXPORTS" x="666.4" y="208.3" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#065f46" font-style="italic">exports</text>
-<path class="edge-line" data-source="se.deversity.codekarta.shipping" data-target="se.deversity.codekarta.shipping.state" data-type="EXPORTS" d="M150.0 146.0 Q131.3 198.0 150.0 250.0" fill="none" stroke="#065f46" stroke-width="1.6" stroke-dasharray="4,4" marker-end="url(#marker-open-065f46)"/>
-<text class="edge-label" data-source="se.deversity.codekarta.shipping" data-target="se.deversity.codekarta.shipping.state" data-type="EXPORTS" x="140.6" y="192.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#065f46" font-style="italic">exports</text>
+<rect x="0" y="0" width="1340" height="530" fill="#f9fafb"/>
+<rect x="0" y="0" width="1340" height="530" fill="url(#dotGrid)"/>
+<path class="edge-line" data-source="se.deversity.codekarta.shipping" data-target="java.base" data-type="REQUIRES" d="M174.0 146.0 L930.0 250.0" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#marker-filled-6d28d9)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.shipping" data-target="java.base" data-type="REQUIRES" x="552.0" y="201.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#6d28d9" font-style="italic">requires</text>
+<path class="edge-line" data-source="se.deversity.codekarta.shipping" data-target="java.logging" data-type="REQUIRES" d="M126.0 146.0 L410.0 250.0" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#marker-filled-6d28d9)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.shipping" data-target="java.logging" data-type="REQUIRES" x="268.0" y="201.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#6d28d9" font-style="italic">requires</text>
+<path class="edge-line" data-source="se.deversity.codekarta.shipping" data-target="se.deversity.codekarta.shipping.domain" data-type="EXPORTS" d="M150.0 146.0 L670.0 250.0" fill="none" stroke="#065f46" stroke-width="1.6" stroke-dasharray="4,4" marker-end="url(#marker-open-065f46)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.shipping" data-target="se.deversity.codekarta.shipping.domain" data-type="EXPORTS" x="410.0" y="201.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#065f46" font-style="italic">exports</text>
+<path class="edge-line" data-source="se.deversity.codekarta.shipping" data-target="se.deversity.codekarta.shipping.core" data-type="EXPORTS" d="M198.0 146.0 L1190.0 250.0" fill="none" stroke="#065f46" stroke-width="1.6" stroke-dasharray="4,4" marker-end="url(#marker-open-065f46)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.shipping" data-target="se.deversity.codekarta.shipping.core" data-type="EXPORTS" x="694.0" y="201.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#065f46" font-style="italic">exports</text>
+<path class="edge-line" data-source="se.deversity.codekarta.shipping" data-target="se.deversity.codekarta.shipping.state" data-type="EXPORTS" d="M102.0 146.0 L150.0 250.0" fill="none" stroke="#065f46" stroke-width="1.6" stroke-dasharray="4,4" marker-end="url(#marker-open-065f46)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.shipping" data-target="se.deversity.codekarta.shipping.state" data-type="EXPORTS" x="126.0" y="201.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#065f46" font-style="italic">exports</text>
 <g id="se.deversity.codekarta.shipping">
   <title>se.deversity.codekarta.shipping [MODULE]</title>
   <rect class="node-rect" x="60.0" y="60.0" width="180.0" height="86.0" rx="6.0" fill="url(#grad-MODULE)" stroke="#6d28d9" stroke-width="1.8" filter="url(#nodeShadow)"/>
@@ -109,12 +109,12 @@ text { font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe
   <text class="node-label" x="150.0" y="291.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">se.deversity.codekarta.shipping</text>
   <text class="node-label" x="150.0" y="305.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">state</text>
 </g>
-<rect x="1104.0" y="560.0" width="220.0" height="100.0" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1" filter="url(#nodeShadow)"/>
-<text x="1120.0" y="580.0" font-family="sans-serif" font-size="11" font-weight="bold" fill="#374151">Legend</text>
-<line x1="1120.0" y1="604.0" x2="1156.0" y2="604.0" stroke="#6d28d9" stroke-width="2" marker-end="url(#marker-filled-6d28d9)"/>
-<text x="1164.0" y="608.0" font-family="sans-serif" font-size="11" fill="#374151">requires</text>
-<line x1="1120.0" y1="628.0" x2="1156.0" y2="628.0" stroke="#065f46" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#marker-open-065f46)"/>
-<text x="1164.0" y="632.0" font-family="sans-serif" font-size="11" fill="#374151">exports</text>
+<rect x="1104.0" y="396.0" width="220.0" height="100.0" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1" filter="url(#nodeShadow)"/>
+<text x="1120.0" y="416.0" font-family="sans-serif" font-size="11" font-weight="bold" fill="#374151">Legend</text>
+<line x1="1120.0" y1="440.0" x2="1156.0" y2="440.0" stroke="#6d28d9" stroke-width="2" marker-end="url(#marker-filled-6d28d9)"/>
+<text x="1164.0" y="444.0" font-family="sans-serif" font-size="11" fill="#374151">requires</text>
+<line x1="1120.0" y1="464.0" x2="1156.0" y2="464.0" stroke="#065f46" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#marker-open-065f46)"/>
+<text x="1164.0" y="468.0" font-family="sans-serif" font-size="11" fill="#374151">exports</text>
 <script type="text/javascript">
 <![CDATA[
 document.addEventListener('DOMContentLoaded', () => {
@@ -181,6 +181,6 @@ document.addEventListener('DOMContentLoaded', () => {
 ]]>
 </script>
 <a class="diagram-attribution" href="https://github.com/PIsberg/codekarta" target="_blank" rel="noopener noreferrer">
-  <text x="1324.0" y="678.0" text-anchor="end" font-family="sans-serif" font-size="11" fill="#6b7280" text-decoration="underline">Created with https://github.com/PIsberg/codekarta</text>
+  <text x="1324.0" y="514.0" text-anchor="end" font-family="sans-serif" font-size="11" fill="#6b7280" text-decoration="underline">Created with https://github.com/PIsberg/codekarta</text>
 </a>
 </svg>

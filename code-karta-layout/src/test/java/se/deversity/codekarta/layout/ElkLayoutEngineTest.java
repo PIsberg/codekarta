@@ -154,6 +154,60 @@ class ElkLayoutEngineTest {
         assertNotNull(graph.findNode("Free").getX(),    "ungrouped node must receive x");
     }
 
+    /**
+     * SvgRenderer draws a frame 16px around a group's members and 28px above them, for its title
+     * (issue #315), and a plain box 86px tall. Neither may reach into the next group.
+     */
+    @Test
+    void groupFramesWithTheirTitleBandDoNotOverlap() {
+        Graph graph = new Graph();
+        for (String id : java.util.List.of("a1", "a2", "b1", "b2", "c1")) {
+            graph.addNode(new Node(id, "CLASS", id));
+        }
+        graph.addEdge(new Edge("e1", "a1", "a2", "HAS"));
+        graph.addEdge(new Edge("e2", "a2", "b1", "HAS"));
+        graph.addEdge(new Edge("e3", "b1", "b2", "HAS"));
+        graph.addEdge(new Edge("e4", "b2", "c1", "HAS"));
+        java.util.List<double[]> frames = new java.util.ArrayList<>();
+        for (String pkg : java.util.List.of("a", "b", "c")) {
+            Group group = new Group(pkg, pkg);
+            graph.getNodes().stream().map(Node::getId).filter(id -> id.startsWith(pkg)).forEach(group::addMember);
+            graph.addGroup(group);
+        }
+
+        engine.layout(graph);
+
+        for (Group group : graph.getGroups()) {
+            double[] f = {Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
+            for (String id : group.getMemberIds()) {
+                Node n = graph.findNode(id);
+                f[0] = Math.min(f[0], n.getX() - 16);
+                f[1] = Math.min(f[1], n.getY() - 28);
+                f[2] = Math.max(f[2], n.getX() + n.getWidth() + 16);
+                f[3] = Math.max(f[3], n.getY() + 86 + 16);
+            }
+            for (double[] g : frames) {
+                assertFalse(f[0] < g[2] && g[0] < f[2] && f[1] < g[3] && g[1] < f[3],
+                        java.util.Arrays.toString(f) + " overlaps " + java.util.Arrays.toString(g));
+            }
+            frames.add(f);
+        }
+    }
+
+    /** 20px between layers, ELK's default, left 4px between plain boxes for an edge and its label. */
+    @Test
+    void layersAreFarEnoughApartForAnEdgeAndItsLabel() {
+        Graph graph = new Graph();
+        graph.addNode(new Node("A", "CLASS", "A"));
+        graph.addNode(new Node("B", "CLASS", "B"));
+        graph.addEdge(new Edge("a-b", "A", "B", "HAS"));
+
+        engine.layout(graph);
+
+        double gap = graph.findNode("B").getY() - (graph.findNode("A").getY() + 86);
+        assertTrue(gap >= 60, "gap between the drawn boxes: " + gap);
+    }
+
     // ELK resolves its layout algorithms through ServiceLoader, so the realistic ways it breaks
     // are a missing or shaded-away SPI entry (ServiceConfigurationError) and a dependency built
     // for a newer JDK than the one running (UnsupportedClassVersionError, a LinkageError). Both

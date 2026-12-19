@@ -5,6 +5,8 @@ import se.deversity.codekarta.core.model.Graph;
 import se.deversity.codekarta.core.model.Group;
 import se.deversity.codekarta.core.model.Node;
 import se.deversity.codekarta.core.model.NodeDimensions;
+import org.eclipse.elk.alg.layered.options.LayeredOptions;
+import org.eclipse.elk.core.math.ElkPadding;
 import org.eclipse.elk.core.IGraphLayoutEngine;
 import org.eclipse.elk.core.RecursiveGraphLayoutEngine;
 import org.eclipse.elk.core.options.CoreOptions;
@@ -48,6 +50,16 @@ public class ElkLayoutEngine implements LayoutEngine {
 
     private static final double NODE_WIDTH  = NodeDimensions.DEFAULT_WIDTH;
 
+    /** ELK's defaults, 20px both ways, leave no room to draw an edge and its label between boxes. */
+    private static final double NODE_GAP  = 60.0;
+    private static final double LAYER_GAP = 90.0;
+
+    /**
+     * Around a group's members: the frame SvgRenderer draws, 28px above them for the title and 16px
+     * on the other sides, plus 16px below because it draws a plain box 86px tall, not 70.
+     */
+    private static final ElkPadding GROUP_PADDING = new ElkPadding(28, 16, 32, 16);
+
     @Override
     @AIPerformance(constraint = "Layout runs synchronously in the CLI pipeline — avoid O(n²) or heap-allocating operations on the full node list. ELK's layered algorithm is already O(n log n); the fallback SimpleLayoutEngine is O(n).")
     public Graph layout(Graph graph) {
@@ -77,6 +89,7 @@ public class ElkLayoutEngine implements LayoutEngine {
         ElkNode root = ElkGraphUtil.createGraph();
         root.setProperty(CoreOptions.ALGORITHM, "org.eclipse.elk.layered");
         root.setProperty(CoreOptions.DIRECTION, Direction.DOWN);
+        setSpacing(root);
 
         // Build reverse lookup: nodeId → groupId
         Map<String, String> nodeToGroup = new HashMap<>();
@@ -96,6 +109,8 @@ public class ElkLayoutEngine implements LayoutEngine {
                 // Not inherited from the root: without it a compound node lays its members out in
                 // ELK's default direction, so a chain inside a package came out as one row.
                 compound.setProperty(CoreOptions.DIRECTION, Direction.DOWN);
+                compound.setProperty(CoreOptions.PADDING, new ElkPadding(GROUP_PADDING));
+                setSpacing(compound);
                 groupElkNodes.put(group.getId(), compound);
             }
         }
@@ -155,5 +170,11 @@ public class ElkLayoutEngine implements LayoutEngine {
         }
 
         return graph;
+    }
+
+    private static void setSpacing(ElkNode parent) {
+        parent.setProperty(CoreOptions.SPACING_NODE_NODE, NODE_GAP);
+        parent.setProperty(CoreOptions.SPACING_COMPONENT_COMPONENT, NODE_GAP);
+        parent.setProperty(LayeredOptions.SPACING_NODE_NODE_BETWEEN_LAYERS, LAYER_GAP);
     }
 }

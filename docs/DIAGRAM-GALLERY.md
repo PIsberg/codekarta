@@ -134,7 +134,7 @@ Two layout engines implement `LayoutEngine` and are selected with `--layout`.
 | Flag | Engine | Algorithm |
 |---|---|---|
 | `--layout simple` | `SimpleLayoutEngine` | Breadth-first depth levels arranged in a row/column grid. This is the default. |
-| `--layout elk` | `ElkLayoutEngine` | Eclipse Layout Kernel layered layout with crossing reduction and routed edges. Falls back to simple layout on failure. |
+| `--layout elk` | `ElkLayoutEngine` | Eclipse Layout Kernel layered layout with crossing reduction. Falls back to simple layout on failure. |
 
 ELK is recommended for large or dense graphs where the simple grid becomes too wide.
 
