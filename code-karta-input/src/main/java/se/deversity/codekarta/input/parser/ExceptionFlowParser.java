@@ -69,7 +69,7 @@ public class ExceptionFlowParser {
         Graph graph = new Graph();
         try {
             CompilationUnit cu = ParserSupport.parseJava21(sourceFile);
-            Set<String> externalTypes = SequenceFilterUtil.externalTypeNames(cu);
+            Set<String> externalTypes = SequenceFilterUtil.externalTypeNames(cu, customExcludes);
 
             ParserSupport.forEachIncludedClass(cu, customExcludes, graph, (classDecl, className) -> {
 
@@ -78,7 +78,6 @@ public class ExceptionFlowParser {
                 // methodId → declared exception simple names
                 Map<String, Set<String>> methodThrows = new LinkedHashMap<>();
 
-                Map<String, String> returnTypes = ParserSupport.returnTypesOf(classDecl);
                 Map<String, TypeDeclaration<?>> fileTypes = CallSequenceParser.typesByName(cu);
 
                 // ── Pass 1 ────────────────────────────────────────────────
@@ -91,8 +90,8 @@ public class ExceptionFlowParser {
                         return;
                     }
                     graph.addNodeIfAbsent(new Node(methodId, NodeType.METHOD, label));
-                    SingleFileCallees callees = new SingleFileCallees(className, classDecl, returnTypes,
-                            CallSequenceParser.receiverTypes(classDecl, method, returnTypes),
+                    SingleFileCallees callees = new SingleFileCallees(className, classDecl,
+                            new ReceiverTypes(className, classDecl, method, fileTypes),
                             fileTypes, externalTypes, customExcludes);
 
                     // Collect declared throws

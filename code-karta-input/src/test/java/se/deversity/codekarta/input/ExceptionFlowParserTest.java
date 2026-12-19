@@ -46,6 +46,27 @@ class ExceptionFlowParserTest {
             assertNotNull(e.getLabel(), "every CALLS edge must carry a sequence label"));
     }
 
+    /** Both single-file parsers resolve receivers the same way: no lane for a variable name or an inline JDK type (#313). */
+    @Test
+    void lambdaPatternAndInlineJdkReceiversAreResolvedAsInCallSequences(@TempDir Path dir) throws Exception {
+        Graph graph = parser.parse(write(dir, "E.java", """
+                import java.util.List;
+                public class E {
+                    void go(List<Repo> repos, Object x, java.util.Properties props) throws Exception {
+                        repos.forEach(r -> r.fetch());
+                        if (x instanceof Repo found) { found.fetch(); }
+                        props.load(System.in);
+                    }
+                }
+                class Repo { void fetch() {} }
+                """));
+
+        assertEquals(java.util.Set.of("Repo.fetch"), graph.getEdges().stream()
+                .filter(e -> EdgeType.CALLS.equals(e.getType()))
+                .map(e -> e.getTargetId())
+                .collect(java.util.stream.Collectors.toSet()));
+    }
+
     // ── Catch boundary groups ────────────────────────────────────────────────
 
     @Test

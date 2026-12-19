@@ -1,5 +1,7 @@
 package se.deversity.codekarta.input.parser;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.Set;
 import se.deversity.vibetags.annotations.AIContext;
 
@@ -90,19 +92,39 @@ final class SequenceFilterUtil {
      * plus the implicit java.lang types. Used by the single-file parsers (which
      * have no symbol resolution) to keep stdlib receivers such as
      * {@code System}, {@code Files}, or {@code MemorySegment} out of diagrams.
+     *
+     * <p>An imported type whose qualified name matches {@code customExcludes} counts too. Calls on
+     * it carry only its simple name, so {@code --exclude org.lib.*} could not reach it later.
      */
-    static Set<String> externalTypeNames(com.github.javaparser.ast.CompilationUnit cu) {
+    static Set<String> externalTypeNames(com.github.javaparser.ast.CompilationUnit cu, Set<String> customExcludes) {
         Set<String> names = new java.util.HashSet<>(JAVA_LANG_TYPES);
         cu.getImports().forEach(imp -> {
             String qualified = imp.getNameAsString();
-            for (String prefix : EXTERNAL_PACKAGE_PREFIXES) {
-                if (qualified.startsWith(prefix)) {
-                    names.add(qualified.substring(qualified.lastIndexOf('.') + 1));
-                    break;
-                }
+            if (isInExternalPackage(qualified) || FilterMatcher.matchesAny(qualified, customExcludes)) {
+                names.add(qualified.substring(qualified.lastIndexOf('.') + 1));
             }
         });
         return names;
+    }
+
+    /**
+     * The simple name a receiver of type {@code typeName} is drawn under, or null when it is not a
+     * participant: an external type by simple name, one written in full where it is used
+     * ({@code java.util.Properties}, which no import announces), or a type nested in one
+     * ({@code Map.Entry}). Deciding on the name as written keeps a project's own {@code Date}
+     * in the diagram next to a {@code java.util.Date} (issue #313).
+     */
+    static @Nullable String participantOf(@Nullable String typeName, Set<String> externalTypes) {
+        if (typeName == null || isInExternalPackage(typeName)) {
+            return null;
+        }
+        int dot = typeName.indexOf('.');
+        String outermost = dot < 0 ? typeName : typeName.substring(0, dot);
+        return externalTypes.contains(outermost) ? null : typeName.substring(typeName.lastIndexOf('.') + 1);
+    }
+
+    private static boolean isInExternalPackage(String qualifiedName) {
+        return EXTERNAL_PACKAGE_PREFIXES.stream().anyMatch(qualifiedName::startsWith);
     }
 
     private SequenceFilterUtil() {}

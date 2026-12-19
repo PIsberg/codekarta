@@ -19,9 +19,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 /**
@@ -117,21 +115,6 @@ public final class ParserSupport {
             graph.addNodeIfAbsent(new Node(className, nodeTypeOf(classDecl), className));
             body.accept(classDecl, className);
         });
-    }
-
-    /**
-     * Method name → raw return type (generics stripped), used to resolve
-     * chained local calls such as {@code resolveLayout(x).layout(g)}. Only methods the type
-     * declares itself: a nested or anonymous class's method is not callable unqualified here.
-     */
-    public static Map<String, String> returnTypesOf(TypeDeclaration<?> classDecl) {
-        Map<String, String> returnTypes = new HashMap<>();
-        classDecl.getMethods().forEach(m -> {
-            String rt = m.getType().asString();
-            int lt = rt.indexOf('<');
-            returnTypes.put(m.getNameAsString(), lt > 0 ? rt.substring(0, lt).trim() : rt.trim());
-        });
-        return returnTypes;
     }
 
     /**
