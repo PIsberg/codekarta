@@ -22,7 +22,8 @@ The page, `viewer.html` in the output directory, offers:
   15% and unrelated edges to 8%, so a dependency chain reads out of a dense graph.
 - **A toggle per edge type** found in the current diagram, to isolate one structural concern.
 - **Zoom and pan**: mouse wheel or the buttons, drag to pan, "Fit" to start over.
-- **A dark theme**, remembered between visits where the browser allows it.
+- **A dark theme**, remembered between visits where the browser allows it. Diagrams bring their own
+  dark colours; an SVG from code-karta 0.5.0 or earlier, or from another tool, stays light.
 - **Deep links**: the address ends in `#<diagram>`, so a link opens that diagram.
 
 ## How it is built

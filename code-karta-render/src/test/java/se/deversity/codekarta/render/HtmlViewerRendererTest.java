@@ -167,4 +167,13 @@ class HtmlViewerRendererTest {
         }
         return out.toString();
     }
+
+    /** Inverting a diagram turned its shadows into halos and its exception red into another colour (issue #316). */
+    @Test
+    void theDarkThemeLeavesTheColoursToTheDiagram() {
+        String page = new HtmlViewerRenderer().render(java.util.List.of());
+
+        assertFalse(page.contains("invert("), "no filter over the diagram");
+        assertTrue(page.contains("document.body.classList.toggle(\"dark\")"), "the class the diagrams' own dark rules look for");
+    }
 }

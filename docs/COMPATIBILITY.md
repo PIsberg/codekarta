@@ -29,6 +29,7 @@ These are the things a break in which counts as a breaking change.
 | `SvgRenderer.render(Graph)` and `render(Graph, String)` | `code-karta-render` | |
 | `JsonRenderer.render(Graph)` and the JSON it produces | `code-karta-render` | The schema is the IR field names, already listed above. Indentation and key order are stable but are not themselves a contract. |
 | CSS class names in the emitted SVG | `code-karta-render` | `.node-rect`, `.node-label`, `.edge-line`, `.edge-label`, `.group-rect`. Consumers theme against these. |
+| `--karta-*` CSS variables in the emitted SVG | `code-karta-render` | The names in `Palette`. Their values, light and dark, can change. |
 | CLI flags | `code-karta-cli` | Documented in [`CLI.md`](CLI.md). Removing or repurposing one is breaking. Adding one is not. |
 | CLI exit codes | `code-karta-cli` | `0` success, `1` usage error, `2` runtime failure. |
 | `KartaCli.run`, `KartaCli.runPerPackage`, `RunOptions` | `code-karta-cli` | The programmatic entry points. Public because the Maven plugin drives them: a capability reachable only through `main(String[])` is one an embedding caller has to shell out to. Build options with `RunOptions.builder()` (or `existing.toBuilder()`): a new option adds a builder method, while the record's canonical constructor gains a component and breaks positional callers. |

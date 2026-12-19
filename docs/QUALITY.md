@@ -105,7 +105,7 @@ to run noise in PIT's timeouts does not.
 lines and killed 24.3% of its mutants: the tests called the renderer and asserted little more than
 that an `<svg` came back. `SvgRendererGeometryTest` and `SequenceDiagramGeometryTest` now pin
 the computed geometry (canvas size, box and compartment heights, label placement and ellipsis,
-edge anchors, legend rows, frame bounds, lifelines, activation bars, arrows) and the
+edge anchors, legend entries, frame bounds, lifelines, activation bars, arrows) and the
 markup (escaping, CSS override, markers), working each expected number out from the renderer's
 constants in a comment. That took the module to 90.0%. Line coverage alone would have called it
 well tested before and after.

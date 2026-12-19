@@ -29,7 +29,7 @@ import java.util.Set;
 @AIParallelTests(reason = "SvgRendererTest builds its own Graph per case and asserts on returned strings — nothing is written to disk and no static renderer state exists. Keep it that way so the suite stays safe under Surefire forkCount > 1.")
 public class SvgRenderer {
 
-    /** Room for the legend box and for the attribution line. */
+    /** Room for a few legend entries and for the attribution line. */
     private static final double MIN_WIDTH    = 320.0;
     /** Most and least space between the drawing and the edge of the canvas. */
     private static final double PADDING      = 60.0;
@@ -37,8 +37,7 @@ public class SvgRenderer {
     /** A group's frame around its members; the top holds the title. ElkLayoutEngine.GROUP_PADDING leaves this room. */
     private static final double FRAME_PAD    = 16.0;
     private static final double FRAME_TOP    = 28.0;
-    private static final double LEGEND_ROW_H = 24.0;
-    private static final double LEGEND_PAD   = 16.0;
+    private static final double LEGEND_INSET = 16.0;
     static final double ATTRIBUTION_H        = 34.0;
     static final double ATTRIBUTION_PAD      = 16.0;
     static final String ATTRIBUTION_TEXT     = "Created with https://github.com/PIsberg/codekarta";
@@ -121,8 +120,9 @@ public class SvgRenderer {
             return new SequenceDiagramRenderer(this).render(graph, cssOverride);
         }
 
-        Set<String> legendTypes = collectLegendTypes(graph);
-        double      legendH     = legendHeight(legendTypes);
+        Set<String> initial     = endStates(graph, true);
+        Set<String> terminal    = endStates(graph, false);
+        Legend      legend      = legend(graph, !initial.isEmpty(), !terminal.isEmpty());
         Map<Integer, EdgeRouter.Route> routes = new EdgeRouter(boxes(graph)).route(graph.getEdges(), this::edgeLabel);
         EdgeRouter.Box drawn    = computeBounds(graph, routes);
         // The canvas starts at 0,0 unless something is drawn left of or above it, and leaves the
@@ -131,7 +131,8 @@ public class SvgRenderer {
         double      top         = Math.floor(Math.min(0, drawn.y() - MIN_PADDING));
         double      svgW        = Math.ceil(Math.max(MIN_WIDTH, drawn.right() + Math.min(PADDING, drawn.x() - left) - left));
         double      legendTop   = drawn.bottom() + Math.min(PADDING, drawn.y() - top);
-        double      svgH        = Math.ceil(legendTop + legendH + ATTRIBUTION_H - top);
+        double      legendW     = svgW - 2 * LEGEND_INSET;
+        double      svgH        = Math.ceil(legendTop + legend.height(legendW) + ATTRIBUTION_H - top);
 
         StringBuilder sb = new StringBuilder();
         sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
@@ -154,9 +155,11 @@ public class SvgRenderer {
 
         for (Group group : graph.getGroups()) sb.append(renderGroup(group, graph));
         routes.forEach((i, route) -> sb.append(renderEdge(graph.getEdges().get(i), route)));
-        for (Node  node  : graph.getNodes())  sb.append(renderNode(node));
+        for (Node node : graph.getNodes()) {
+            sb.append(renderNode(node, initial.contains(node.getId()), terminal.contains(node.getId())));
+        }
 
-        if (!legendTypes.isEmpty()) sb.append(renderLegend(legendTypes, left + svgW, legendTop));
+        sb.append(legend.render(left + LEGEND_INSET, legendTop, legendW));
         sb.append(embeddedJs());
         sb.append(renderAttribution(left + svgW, top + svgH));
         // The trailing newline is not cosmetic. Generated SVGs get committed, and every
@@ -169,11 +172,15 @@ public class SvgRenderer {
 
     // ------------------------------------------------------------------ node
 
+    String renderNode(Node node) {
+        return renderNode(node, false, false);
+    }
+
     @AILoadBearing(
         invariant = "A node with a null x or y renders as the empty string rather than raising or substituting a default position.",
         breaksIf = "Throwing here turns a partially-laid-out graph into no diagram at all, and defaulting the coordinate to 0 stacks every unpositioned node on the origin — both are worse than the node being absent. The LayoutEngine contract deliberately leaves unresolvable positions null and names this skip as the counterpart.",
         suppressAudit = true)
-    String renderNode(Node node) {
+    private String renderNode(Node node, boolean initial, boolean terminal) {
         if (node.getX() == null || node.getY() == null) return "";
         double x  = node.getX();
         double y  = node.getY();
@@ -188,7 +195,7 @@ public class SvgRenderer {
         Map<String, String> props = node.getProperties();
         // JDK/stdlib modules get a muted palette so they don't visually compete with project modules
         String rawLabel = node.getLabel() != null ? node.getLabel() : node.getId();
-        if ("MODULE".equals(type) && rawLabel.startsWith("java.")) {
+        if (isJdkModule(type, rawLabel)) {
             fill = "#f3f4f6";
             stroke = "#9ca3af";
         }
@@ -216,8 +223,40 @@ public class SvgRenderer {
         } else {
             appendBoxLabel(sb, x + w / 2, y, h, w, rawLabel, stereo, stroke);
         }
+        if (initial) {
+            sb.append(String.format(Locale.ROOT,
+                "  <circle class=\"state-initial\" cx=\"%.1f\" cy=\"%.1f\" r=\"5.0\" fill=\"%s\"/>\n",
+                x + w / 2, y + 14, stroke));
+        }
+        if (terminal) {
+            sb.append(String.format(Locale.ROOT,
+                "  <rect class=\"state-final\" x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.1f\" " +
+                "rx=\"%.1f\" fill=\"none\" stroke=\"%s\" stroke-width=\"1.2\"/>\n",
+                x + 4, y + 4, w - 8, h - 8, rx - 4, stroke));
+        }
         sb.append("</g>\n");
         return sb.toString();
+    }
+
+    private static boolean isJdkModule(String type, String label) {
+        return "MODULE".equals(type) && label.startsWith("java.");
+    }
+
+    /**
+     * The states transitions only leave ({@code initial}), where a machine starts, or only enter,
+     * where it ends. A transition back to the same state counts for neither.
+     */
+    private static Set<String> endStates(Graph graph, boolean initial) {
+        Set<String> touched = new LinkedHashSet<>();
+        Set<String> excluded = new LinkedHashSet<>();
+        for (Edge edge : graph.getEdges()) {
+            if ("TRANSITION".equals(edge.getType()) && !edge.getSourceId().equals(edge.getTargetId())) {
+                touched.add(initial ? edge.getSourceId() : edge.getTargetId());
+                excluded.add(initial ? edge.getTargetId() : edge.getSourceId());
+            }
+        }
+        touched.removeAll(excluded);
+        return touched;
     }
 
     private void appendCompartments(StringBuilder sb, double x, double y, double w,
@@ -236,13 +275,22 @@ public class SvgRenderer {
             curY += COMPARTMENT_PADDING;
             for (String line : text.split("\n")) {
                 sb.append(String.format(Locale.ROOT,
-                    "  <text x=\"%.1f\" y=\"%.1f\" font-family=\"sans-serif\" font-size=\"10\" " +
-                    "fill=\"#374151\" dominant-baseline=\"central\">%s</text>\n",
-                    x + 8, curY + COMPARTMENT_LINE_H / 2, escapeXml(truncate(line, maxCompartmentChars(w)))));
+                    "  <text class=\"member\" x=\"%.1f\" y=\"%.1f\" font-family=\"monospace\" font-size=\"10\" " +
+                    "fill=\"#1f2937\" dominant-baseline=\"central\">%s</text>\n",
+                    x + 8, curY + COMPARTMENT_LINE_H / 2, memberText(line, maxCompartmentChars(w))));
                 curY += COMPARTMENT_LINE_H;
             }
             curY += COMPARTMENT_PADDING;
         }
+    }
+
+    /** A member line, {@code name: Type}, its type set apart; shortened to fit, with the whole line as a tooltip. */
+    private String memberText(String line, int maxChars) {
+        String shown = truncate(line, maxChars);
+        String tooltip = shown.equals(line) ? "" : "<title>" + escapeXml(line) + "</title>";
+        int type = shown.lastIndexOf(": ");
+        return tooltip + (type < 0 ? escapeXml(shown) : escapeXml(shown.substring(0, type))
+                + "<tspan fill=\"#4b5563\">" + escapeXml(shown.substring(type)) + "</tspan>");
     }
 
     double computeCompartmentHeight(Map<String, String> props) {
@@ -465,42 +513,31 @@ public class SvgRenderer {
         return types;
     }
 
-    private double legendHeight(Set<String> types) {
-        if (types.isEmpty()) return 0;
-        return LEGEND_PAD * 2 + types.size() * LEGEND_ROW_H + 20;
+    /** The kinds of box and edge drawn; empty when there is a single kind of box and no edge. */
+    private Legend legend(Graph graph, boolean initial, boolean terminal) {
+        Legend legend = new Legend();
+        for (Node node : graph.getNodes()) {
+            String type = node.getType() != null ? node.getType() : "CLASS";
+            if (node.getX() == null || node.getY() == null || !NODE_STROKE.containsKey(type)) continue;
+            if (isJdkModule(type, node.getLabel() != null ? node.getLabel() : node.getId())) {
+                legend.addBox("java.* module", "#f3f4f6", "#9ca3af", 3);
+            } else {
+                legend.addBox(kindName(type), "url(#grad-" + type + ")", NODE_STROKE.get(type), "STATE".equals(type) ? 6 : 3);
+            }
+        }
+        if (initial) legend.addDot("initial state", NODE_STROKE.get("STATE"));
+        if (terminal) legend.addDoubleBox("final state", "url(#grad-STATE)", NODE_STROKE.get("STATE"));
+        Set<String> edgeTypes = collectLegendTypes(graph);
+        if (edgeTypes.isEmpty() && legend.size() < 2) return new Legend();
+        for (String type : edgeTypes) {
+            String color = EDGE_COLOR.get(type);
+            legend.addArrow(kindName(type), color, EDGE_DASH.get(type), markerIdFor(type, color));
+        }
+        return legend;
     }
 
-    private String renderLegend(Set<String> types, double svgWidth, double top) {
-        double boxW = 220, boxH = legendHeight(types);
-        double bx = svgWidth - boxW - LEGEND_PAD, by = top;
-        StringBuilder sb = new StringBuilder();
-        sb.append(String.format(Locale.ROOT,
-            "<rect x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.1f\" rx=\"6\" " +
-            "fill=\"#ffffff\" stroke=\"#d1d5db\" stroke-width=\"1\" filter=\"url(#nodeShadow)\"/>\n",
-            bx, by, boxW, boxH));
-        sb.append(String.format(Locale.ROOT,
-            "<text x=\"%.1f\" y=\"%.1f\" font-family=\"sans-serif\" font-size=\"11\" " +
-            "font-weight=\"bold\" fill=\"#374151\">Legend</text>\n",
-            bx + LEGEND_PAD, by + LEGEND_PAD + 4));
-        int i = 0;
-        for (String type : types) {
-            double ry    = by + LEGEND_PAD + 20 + i * LEGEND_ROW_H;
-            String color = EDGE_COLOR.getOrDefault(type, "#6b7280");
-            String dash  = EDGE_DASH.get(type);
-            String dashA = dash != null ? String.format(" stroke-dasharray=\"%s\"", dash) : "";
-            sb.append(String.format(Locale.ROOT,
-                "<line x1=\"%.1f\" y1=\"%.1f\" x2=\"%.1f\" y2=\"%.1f\" " +
-                "stroke=\"%s\" stroke-width=\"2\"%s marker-end=\"url(#%s)\"/>\n",
-                bx + LEGEND_PAD, ry + 8, bx + LEGEND_PAD + 36, ry + 8,
-                color, dashA, markerIdFor(type, color)));
-            sb.append(String.format(Locale.ROOT,
-                "<text x=\"%.1f\" y=\"%.1f\" font-family=\"sans-serif\" font-size=\"11\" " +
-                "fill=\"#374151\">%s</text>\n",
-                bx + LEGEND_PAD + 44, ry + 12,
-                escapeXml(type.toLowerCase(Locale.ROOT).replace('_', ' '))));
-            i++;
-        }
-        return sb.toString();
+    private static String kindName(String type) {
+        return type.toLowerCase(Locale.ROOT).replace('_', ' ');
     }
 
     // ------------------------------------------------------------------ CSS & SVG filters
@@ -512,11 +549,13 @@ public class SvgRenderer {
              + ".node-rect:hover { stroke-width: 2.2 !important; filter: drop-shadow(0 8px 16px rgba(15, 23, 42, 0.12)) !important; }\n"
              + ".edge-line { stroke-linecap: round; stroke-linejoin: round; transition: stroke-width 0.2s ease; }\n"
              + ".edge-line:hover { stroke-width: 2.5 !important; }\n"
-             + ".edge-label { paint-order: stroke; stroke: #f9fafb; stroke-width: 3; font-weight: 500; }\n"
+             + ".edge-label { paint-order: stroke; stroke: var(--karta-bg, #f9fafb); stroke-width: 3; font-weight: 500; }\n"
              + ".diagram-attribution { fill: #9ca3af; text-decoration: none; transition: fill 0.2s ease; }\n"
              + ".diagram-attribution:hover { fill: #4b5563; text-decoration: underline; }\n"
              + ".group-rect { transition: stroke-width 0.2s ease; }\n"
-             + ".node-label { pointer-events: none; }\n";
+             + ".node-label { pointer-events: none; }\n"
+             + ".member { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace !important; }\n"
+             + Palette.css();
     }
 
     String renderAttribution(double svgWidth, double svgHeight) {

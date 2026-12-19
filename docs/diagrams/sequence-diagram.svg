@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="6584" height="24038" viewBox="0 0 6584 24038">
+<svg xmlns="http://www.w3.org/2000/svg" width="6584" height="24146" viewBox="0 0 6584 24146">
 <defs>
 <style>
 svg { font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
@@ -8,11 +8,59 @@ text { font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe
 .node-rect:hover { stroke-width: 2.2 !important; filter: drop-shadow(0 8px 16px rgba(15, 23, 42, 0.12)) !important; }
 .edge-line { stroke-linecap: round; stroke-linejoin: round; transition: stroke-width 0.2s ease; }
 .edge-line:hover { stroke-width: 2.5 !important; }
-.edge-label { paint-order: stroke; stroke: #f9fafb; stroke-width: 3; font-weight: 500; }
+.edge-label { paint-order: stroke; stroke: var(--karta-bg, #f9fafb); stroke-width: 3; font-weight: 500; }
 .diagram-attribution { fill: #9ca3af; text-decoration: none; transition: fill 0.2s ease; }
 .diagram-attribution:hover { fill: #4b5563; text-decoration: underline; }
 .group-rect { transition: stroke-width 0.2s ease; }
 .node-label { pointer-events: none; }
+.member { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace !important; }
+[fill="#f9fafb"] { fill: var(--karta-bg, #f9fafb); }
+[fill="#e5e7eb"] { fill: var(--karta-grid, #e5e7eb); }
+[fill="#ffffff"] { fill: var(--karta-surface, #ffffff); }
+[stop-color="#ffffff"] { stop-color: var(--karta-surface, #ffffff); }
+[fill="#f3f4f6"] { fill: var(--karta-surface-alt, #f3f4f6); }
+[stop-color="#f3f4f6"] { stop-color: var(--karta-surface-alt, #f3f4f6); }
+[stroke="#d1d5db"] { stroke: var(--karta-border, #d1d5db); }
+[fill="#9ca3af"] { fill: var(--karta-line, #9ca3af); }
+[stroke="#9ca3af"] { stroke: var(--karta-line, #9ca3af); }
+[flood-color="#0f172a"] { flood-color: var(--karta-shadow, #0f172a); }
+[fill="#1f2937"] { fill: var(--karta-text, #1f2937); }
+[fill="#4b5563"] { fill: var(--karta-text-soft, #4b5563); }
+[fill="#6b7280"] { fill: var(--karta-text-muted, #6b7280); }
+[stroke="#6b7280"] { stroke: var(--karta-text-muted, #6b7280); }
+[fill="#374151"] { fill: var(--karta-ink, #374151); }
+[stroke="#374151"] { stroke: var(--karta-ink, #374151); }
+[fill="#1d4ed8"] { fill: var(--karta-interface, #1d4ed8); }
+[stroke="#1d4ed8"] { stroke: var(--karta-interface, #1d4ed8); }
+[stop-color="#eff6ff"] { stop-color: var(--karta-interface-top, #eff6ff); }
+[stop-color="#dbeafe"] { stop-color: var(--karta-interface-fill, #dbeafe); }
+[fill="#6d28d9"] { fill: var(--karta-module, #6d28d9); }
+[stroke="#6d28d9"] { stroke: var(--karta-module, #6d28d9); }
+[stop-color="#faf5ff"] { stop-color: var(--karta-module-top, #faf5ff); }
+[stop-color="#ede9fe"] { stop-color: var(--karta-module-fill, #ede9fe); }
+[fill="#92400e"] { fill: var(--karta-method, #92400e); }
+[stroke="#92400e"] { stroke: var(--karta-method, #92400e); }
+[fill="#fffbeb"] { fill: var(--karta-method-top, #fffbeb); }
+[stop-color="#fffbeb"] { stop-color: var(--karta-method-top, #fffbeb); }
+[stop-color="#fef3c7"] { stop-color: var(--karta-method-fill, #fef3c7); }
+[fill="#065f46"] { fill: var(--karta-package, #065f46); }
+[stroke="#065f46"] { stroke: var(--karta-package, #065f46); }
+[stop-color="#ecfdf5"] { stop-color: var(--karta-package-top, #ecfdf5); }
+[stop-color="#d1fae5"] { stop-color: var(--karta-package-fill, #d1fae5); }
+[fill="#dc2626"] { fill: var(--karta-exception, #dc2626); }
+[stroke="#dc2626"] { stroke: var(--karta-exception, #dc2626); }
+[stop-color="#fef2f2"] { stop-color: var(--karta-exception-top, #fef2f2); }
+[stop-color="#fee2e2"] { stop-color: var(--karta-exception-fill, #fee2e2); }
+[fill="#0369a1"] { fill: var(--karta-state, #0369a1); }
+[stroke="#0369a1"] { stroke: var(--karta-state, #0369a1); }
+[stop-color="#f0f9ff"] { stop-color: var(--karta-state-top, #f0f9ff); }
+[stop-color="#e0f2fe"] { stop-color: var(--karta-state-fill, #e0f2fe); }
+[fill="#fef9c3"] { fill: var(--karta-frame-fill, #fef9c3); }
+[fill="#fef08a"] { fill: var(--karta-frame-tab, #fef08a); }
+[stroke="#ca8a04"] { stroke: var(--karta-frame-line, #ca8a04); }
+[fill="#713f12"] { fill: var(--karta-frame-text, #713f12); }
+.dark svg, svg.dark { --karta-bg: #0f172a; --karta-grid: #1e293b; --karta-surface: #1e293b; --karta-surface-alt: #273449; --karta-border: #475569; --karta-line: #94a3b8; --karta-shadow: #000000; --karta-text: #f1f5f9; --karta-text-soft: #cbd5e1; --karta-text-muted: #a3afc0; --karta-ink: #cbd5e1; --karta-interface: #93c5fd; --karta-interface-top: #172554; --karta-interface-fill: #1e3a8a; --karta-module: #c4b5fd; --karta-module-top: #2e1065; --karta-module-fill: #3b1a78; --karta-method: #fcd34d; --karta-method-top: #451a03; --karta-method-fill: #5b2a08; --karta-package: #6ee7b7; --karta-package-top: #022c22; --karta-package-fill: #064e3b; --karta-exception: #fca5a5; --karta-exception-top: #450a0a; --karta-exception-fill: #5f1414; --karta-state: #7dd3fc; --karta-state-top: #082f49; --karta-state-fill: #0c4a6e; --karta-frame-fill: #713f12; --karta-frame-tab: #854d0e; --karta-frame-line: #eab308; --karta-frame-text: #fef9c3; }
+@media (prefers-color-scheme: dark) { svg:root { --karta-bg: #0f172a; --karta-grid: #1e293b; --karta-surface: #1e293b; --karta-surface-alt: #273449; --karta-border: #475569; --karta-line: #94a3b8; --karta-shadow: #000000; --karta-text: #f1f5f9; --karta-text-soft: #cbd5e1; --karta-text-muted: #a3afc0; --karta-ink: #cbd5e1; --karta-interface: #93c5fd; --karta-interface-top: #172554; --karta-interface-fill: #1e3a8a; --karta-module: #c4b5fd; --karta-module-top: #2e1065; --karta-module-fill: #3b1a78; --karta-method: #fcd34d; --karta-method-top: #451a03; --karta-method-fill: #5b2a08; --karta-package: #6ee7b7; --karta-package-top: #022c22; --karta-package-fill: #064e3b; --karta-exception: #fca5a5; --karta-exception-top: #450a0a; --karta-exception-fill: #5f1414; --karta-state: #7dd3fc; --karta-state-top: #082f49; --karta-state-fill: #0c4a6e; --karta-frame-fill: #713f12; --karta-frame-tab: #854d0e; --karta-frame-line: #eab308; --karta-frame-text: #fef9c3; } }
 </style>
 <filter id="nodeShadow" x="-20%" y="-20%" width="140%" height="140%">
   <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
@@ -55,37 +103,37 @@ text { font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe
   <path d="M0,0 L8,4 L0,8 Z" fill="#dc2626"/>
 </marker>
 </defs>
-<rect width="6584" height="24038" fill="#f9fafb"/>
-<rect width="6584" height="24038" fill="url(#dotGrid)"/>
-<line x1="190.0" y1="98.0" x2="190.0" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="410.0" y1="98.0" x2="410.0" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="630.0" y1="98.0" x2="630.0" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="866.8" y1="98.0" x2="866.8" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="1086.8" y1="98.0" x2="1086.8" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="1306.8" y1="98.0" x2="1306.8" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="1526.8" y1="98.0" x2="1526.8" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="1746.8" y1="98.0" x2="1746.8" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="1966.8" y1="98.0" x2="1966.8" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="2186.8" y1="98.0" x2="2186.8" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="2406.8" y1="98.0" x2="2406.8" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="2626.8" y1="98.0" x2="2626.8" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="2846.8" y1="98.0" x2="2846.8" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="3066.8" y1="98.0" x2="3066.8" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="3286.8" y1="98.0" x2="3286.8" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="3506.8" y1="98.0" x2="3506.8" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="3726.8" y1="98.0" x2="3726.8" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="3952.2" y1="98.0" x2="3952.2" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="4172.2" y1="98.0" x2="4172.2" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="4392.2" y1="98.0" x2="4392.2" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="4612.2" y1="98.0" x2="4612.2" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="4832.2" y1="98.0" x2="4832.2" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="5052.2" y1="98.0" x2="5052.2" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="5272.2" y1="98.0" x2="5272.2" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="5492.2" y1="98.0" x2="5492.2" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="5734.0" y1="98.0" x2="5734.0" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="5954.0" y1="98.0" x2="5954.0" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="6174.0" y1="98.0" x2="6174.0" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
-<line x1="6394.0" y1="98.0" x2="6394.0" y2="23886.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<rect width="6584" height="24146" fill="#f9fafb"/>
+<rect width="6584" height="24146" fill="url(#dotGrid)"/>
+<line x1="190.0" y1="98.0" x2="190.0" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="410.0" y1="98.0" x2="410.0" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="630.0" y1="98.0" x2="630.0" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="866.8" y1="98.0" x2="866.8" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="1086.8" y1="98.0" x2="1086.8" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="1306.8" y1="98.0" x2="1306.8" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="1526.8" y1="98.0" x2="1526.8" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="1746.8" y1="98.0" x2="1746.8" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="1966.8" y1="98.0" x2="1966.8" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="2186.8" y1="98.0" x2="2186.8" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="2406.8" y1="98.0" x2="2406.8" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="2626.8" y1="98.0" x2="2626.8" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="2846.8" y1="98.0" x2="2846.8" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="3066.8" y1="98.0" x2="3066.8" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="3286.8" y1="98.0" x2="3286.8" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="3506.8" y1="98.0" x2="3506.8" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="3726.8" y1="98.0" x2="3726.8" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="3952.2" y1="98.0" x2="3952.2" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="4172.2" y1="98.0" x2="4172.2" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="4392.2" y1="98.0" x2="4392.2" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="4612.2" y1="98.0" x2="4612.2" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="4832.2" y1="98.0" x2="4832.2" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="5052.2" y1="98.0" x2="5052.2" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="5272.2" y1="98.0" x2="5272.2" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="5492.2" y1="98.0" x2="5492.2" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="5734.0" y1="98.0" x2="5734.0" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="5954.0" y1="98.0" x2="5954.0" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="6174.0" y1="98.0" x2="6174.0" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
+<line x1="6394.0" y1="98.0" x2="6394.0" y2="23994.0" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="6,4"/>
 <rect x="405.0" y="177.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="1521.8" y="339.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="2841.8" y="393.5" width="10.0" height="204.3" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
@@ -293,10 +341,10 @@ text { font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe
 <rect x="6389.0" y="23235.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="6169.0" y="23343.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="5949.0" y="23397.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
-<rect x="5487.2" y="18969.5" width="10.0" height="4454.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
-<rect x="5949.0" y="23613.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
-<rect x="5729.0" y="23721.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
-<rect x="5487.2" y="23451.5" width="10.0" height="366.3" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
+<rect x="5487.2" y="18969.5" width="10.0" height="4524.3" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
+<rect x="5949.0" y="23667.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
+<rect x="5729.0" y="23775.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
+<rect x="5487.2" y="23505.5" width="10.0" height="420.3" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="2846.8" y="471.8" width="10.0" height="126.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="410.0" y="309.8" width="10.0" height="325.7" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="2186.8" y="1227.8" width="10.0" height="126.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
@@ -355,10 +403,12 @@ text { font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe
 <rect x="5492.2" y="19263.8" width="10.0" height="487.7" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="5492.2" y="19803.8" width="10.0" height="217.7" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="5492.2" y="20127.8" width="10.0" height="3295.7" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
-<rect x="5492.2" y="23529.8" width="10.0" height="18.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
+<rect x="5492.2" y="23475.8" width="10.0" height="18.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="5492.2" y="23583.8" width="10.0" height="18.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
-<rect x="5492.2" y="23691.8" width="10.0" height="18.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
-<rect x="5492.2" y="23799.8" width="10.0" height="18.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
+<rect x="5492.2" y="23637.8" width="10.0" height="18.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
+<rect x="5492.2" y="23745.8" width="10.0" height="18.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
+<rect x="5492.2" y="23853.8" width="10.0" height="18.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
+<rect x="5492.2" y="23907.8" width="10.0" height="18.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="2851.8" y="525.8" width="10.0" height="18.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="2851.8" y="579.8" width="10.0" height="18.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="415.0" y="771.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
@@ -1365,18 +1415,22 @@ text { font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe
 <text class="edge-label" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parseLinearStateAssignments" data-target="se.deversity.codekarta.input.parser.StateMachineParser.Context.typeOf" data-type="CALLS" x="5833.1" y="23341.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">11: typeOf</text>
 <line class="edge-line" data-source="se.deversity.codekarta.input.parser.StateMachineParser.scanTransitions" data-target="se.deversity.codekarta.input.parser.StateMachineParser.ParsedFile.file" data-type="CALLS" x1="5502.2" y1="23404.0" x2="5949.0" y2="23404.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
 <text class="edge-label" data-source="se.deversity.codekarta.input.parser.StateMachineParser.scanTransitions" data-target="se.deversity.codekarta.input.parser.StateMachineParser.ParsedFile.file" data-type="CALLS" x="5723.1" y="23395.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">9: file</text>
-<path class="edge-line" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.parseFiles" data-type="CALLS" d="M5497.2 23512.0 C5533.2 23507.0 5533.2 23541.3 5502.2 23536.3" fill="none" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
-<text class="edge-label" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.parseFiles" data-type="CALLS" x="5537.2" y="23516.0" text-anchor="start" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">1: parseFiles</text>
-<path class="edge-line" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.collectStates" data-type="CALLS" d="M5497.2 23566.0 C5533.2 23561.0 5533.2 23595.3 5502.2 23590.3" fill="none" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
-<text class="edge-label" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.collectStates" data-type="CALLS" x="5537.2" y="23570.0" text-anchor="start" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">2: collectStates</text>
-<line class="edge-line" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.ParsedFile.file" data-type="CALLS" x1="5497.2" y1="23620.0" x2="5949.0" y2="23620.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
-<text class="edge-label" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.ParsedFile.file" data-type="CALLS" x="5723.1" y="23611.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">3: file</text>
-<path class="edge-line" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.addStateNodes" data-type="CALLS" d="M5497.2 23674.0 C5533.2 23669.0 5533.2 23703.3 5502.2 23698.3" fill="none" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
-<text class="edge-label" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.addStateNodes" data-type="CALLS" x="5537.2" y="23678.0" text-anchor="start" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">4: addStateNodes</text>
-<line class="edge-line" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.States.isEmpty" data-type="CALLS" x1="5497.2" y1="23728.0" x2="5729.0" y2="23728.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
-<text class="edge-label" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.States.isEmpty" data-type="CALLS" x="5613.1" y="23719.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">5: isEmpty</text>
-<path class="edge-line" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.scanTransitions" data-type="CALLS" d="M5497.2 23782.0 C5533.2 23777.0 5533.2 23811.3 5502.2 23806.3" fill="none" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
-<text class="edge-label" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.scanTransitions" data-type="CALLS" x="5537.2" y="23786.0" text-anchor="start" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">6: scanTransitions</text>
+<path class="edge-line" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parse" data-target="se.deversity.codekarta.input.parser.StateMachineParser.frameEnums" data-type="CALLS" d="M5497.2 23458.0 C5533.2 23453.0 5533.2 23487.3 5502.2 23482.3" fill="none" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parse" data-target="se.deversity.codekarta.input.parser.StateMachineParser.frameEnums" data-type="CALLS" x="5537.2" y="23462.0" text-anchor="start" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">6: frameEnums</text>
+<path class="edge-line" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.parseFiles" data-type="CALLS" d="M5497.2 23566.0 C5533.2 23561.0 5533.2 23595.3 5502.2 23590.3" fill="none" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.parseFiles" data-type="CALLS" x="5537.2" y="23570.0" text-anchor="start" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">1: parseFiles</text>
+<path class="edge-line" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.collectStates" data-type="CALLS" d="M5497.2 23620.0 C5533.2 23615.0 5533.2 23649.3 5502.2 23644.3" fill="none" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.collectStates" data-type="CALLS" x="5537.2" y="23624.0" text-anchor="start" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">2: collectStates</text>
+<line class="edge-line" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.ParsedFile.file" data-type="CALLS" x1="5497.2" y1="23674.0" x2="5949.0" y2="23674.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.ParsedFile.file" data-type="CALLS" x="5723.1" y="23665.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">3: file</text>
+<path class="edge-line" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.addStateNodes" data-type="CALLS" d="M5497.2 23728.0 C5533.2 23723.0 5533.2 23757.3 5502.2 23752.3" fill="none" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.addStateNodes" data-type="CALLS" x="5537.2" y="23732.0" text-anchor="start" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">4: addStateNodes</text>
+<line class="edge-line" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.States.isEmpty" data-type="CALLS" x1="5497.2" y1="23782.0" x2="5729.0" y2="23782.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.States.isEmpty" data-type="CALLS" x="5613.1" y="23773.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">5: isEmpty</text>
+<path class="edge-line" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.scanTransitions" data-type="CALLS" d="M5497.2 23836.0 C5533.2 23831.0 5533.2 23865.3 5502.2 23860.3" fill="none" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.scanTransitions" data-type="CALLS" x="5537.2" y="23840.0" text-anchor="start" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">6: scanTransitions</text>
+<path class="edge-line" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.frameEnums" data-type="CALLS" d="M5497.2 23890.0 C5533.2 23885.0 5533.2 23919.3 5502.2 23914.3" fill="none" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.input.parser.StateMachineParser.parsePerDirectory" data-target="se.deversity.codekarta.input.parser.StateMachineParser.frameEnums" data-type="CALLS" x="5537.2" y="23894.0" text-anchor="start" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">7: frameEnums</text>
 <g class="seq-entry">
   <rect x="165.5" y="121.0" width="49.0" height="18" rx="9" fill="#fffbeb" stroke="#92400e" stroke-width="0.9"/>
   <text x="190.0" y="130.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="10" font-weight="bold" fill="#92400e">parse</text>
@@ -1436,10 +1490,10 @@ text { font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe
   <rect x="5467.7" y="18967.0" width="49.0" height="18" rx="9" fill="#fffbeb" stroke="#92400e" stroke-width="0.9"/>
   <text x="5492.2" y="18976.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="10" font-weight="bold" fill="#92400e">parse</text>
 </g>
-<line class="seq-separator" x1="40.0" y1="23442.0" x2="6544.0" y2="23442.0" stroke="#d1d5db" stroke-width="1"/>
+<line class="seq-separator" x1="40.0" y1="23496.0" x2="6544.0" y2="23496.0" stroke="#d1d5db" stroke-width="1"/>
 <g class="seq-entry">
-  <rect x="5432.9" y="23449.0" width="118.6" height="18" rx="9" fill="#fffbeb" stroke="#92400e" stroke-width="0.9"/>
-  <text x="5492.2" y="23458.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="10" font-weight="bold" fill="#92400e">parsePerDirectory</text>
+  <rect x="5432.9" y="23503.0" width="118.6" height="18" rx="9" fill="#fffbeb" stroke="#92400e" stroke-width="0.9"/>
+  <text x="5492.2" y="23512.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="10" font-weight="bold" fill="#92400e">parsePerDirectory</text>
 </g>
 <g id="se.deversity.codekarta.input.JavaSourceInputParser">
   <title>se.deversity.codekarta.input.JavaSourceInputParser</title>
@@ -1617,180 +1671,180 @@ text { font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe
 </g>
 <g data-node="se.deversity.codekarta.input.JavaSourceInputParser">
   <title>se.deversity.codekarta.input.JavaSourceInputParser</title>
-  <rect class="node-rect" x="105.0" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="190.0" y="23906.9" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">se.deversity.codekarta.input</text>
-  <text class="node-label" x="190.0" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.1" font-weight="bold" fill="#1f2937">JavaSourceInputPars…</text>
+  <rect class="node-rect" x="105.0" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="190.0" y="24014.9" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">se.deversity.codekarta.input</text>
+  <text class="node-label" x="190.0" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.1" font-weight="bold" fill="#1f2937">JavaSourceInputPars…</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.ClassDiagramParser">
   <title>se.deversity.codekarta.input.parser.ClassDiagramParser</title>
-  <rect class="node-rect" x="325.0" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="410.0" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
-  <text class="node-label" x="410.0" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">ClassDiagramParser</text>
+  <rect class="node-rect" x="325.0" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="410.0" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
+  <text class="node-label" x="410.0" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">ClassDiagramParser</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.ModuleInfoParser">
   <title>se.deversity.codekarta.input.parser.ModuleInfoParser</title>
-  <rect class="node-rect" x="545.0" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="630.0" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
-  <text class="node-label" x="630.0" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">ModuleInfoParser</text>
+  <rect class="node-rect" x="545.0" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="630.0" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
+  <text class="node-label" x="630.0" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">ModuleInfoParser</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.CallSequenceParser">
   <title>se.deversity.codekarta.input.parser.CallSequenceParser</title>
-  <rect class="node-rect" x="781.8" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="866.8" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
-  <text class="node-label" x="866.8" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">CallSequenceParser</text>
+  <rect class="node-rect" x="781.8" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="866.8" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
+  <text class="node-label" x="866.8" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">CallSequenceParser</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.ExceptionFlowParser">
   <title>se.deversity.codekarta.input.parser.ExceptionFlowParser</title>
-  <rect class="node-rect" x="1001.8" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="1086.8" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
-  <text class="node-label" x="1086.8" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">ExceptionFlowParser</text>
+  <rect class="node-rect" x="1001.8" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="1086.8" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
+  <text class="node-label" x="1086.8" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">ExceptionFlowParser</text>
 </g>
 <g data-node="se.deversity.codekarta.input.MultiFileSequenceParser">
   <title>se.deversity.codekarta.input.MultiFileSequenceParser</title>
-  <rect class="node-rect" x="1221.8" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="1306.8" y="23907.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">se.deversity.codekarta.input</text>
-  <text class="node-label" x="1306.8" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11.1" font-weight="bold" fill="#1f2937">MultiFileSequenceParser</text>
+  <rect class="node-rect" x="1221.8" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="1306.8" y="24015.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">se.deversity.codekarta.input</text>
+  <text class="node-label" x="1306.8" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11.1" font-weight="bold" fill="#1f2937">MultiFileSequenceParser</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.ParserSupport">
   <title>se.deversity.codekarta.input.parser.ParserSupport</title>
-  <rect class="node-rect" x="1441.8" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="1526.8" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
-  <text class="node-label" x="1526.8" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">ParserSupport</text>
+  <rect class="node-rect" x="1441.8" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="1526.8" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
+  <text class="node-label" x="1526.8" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">ParserSupport</text>
 </g>
 <g data-node="se.deversity.codekarta.input.MultiFileSequenceParser.ParsedSources">
   <title>se.deversity.codekarta.input.MultiFileSequenceParser.ParsedSources</title>
-  <rect class="node-rect" x="1661.8" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="1746.8" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">….input.MultiFileSequenceParser</text>
-  <text class="node-label" x="1746.8" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">ParsedSources</text>
+  <rect class="node-rect" x="1661.8" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="1746.8" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">….input.MultiFileSequenceParser</text>
+  <text class="node-label" x="1746.8" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">ParsedSources</text>
 </g>
 <g data-node="se.deversity.codekarta.input.MultiFileSequenceParser.ParsedFile">
   <title>se.deversity.codekarta.input.MultiFileSequenceParser.ParsedFile</title>
-  <rect class="node-rect" x="1881.8" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="1966.8" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">….input.MultiFileSequenceParser</text>
-  <text class="node-label" x="1966.8" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">ParsedFile</text>
+  <rect class="node-rect" x="1881.8" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="1966.8" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">….input.MultiFileSequenceParser</text>
+  <text class="node-label" x="1966.8" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">ParsedFile</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.FilterMatcher">
   <title>se.deversity.codekarta.input.parser.FilterMatcher</title>
-  <rect class="node-rect" x="2101.8" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="2186.8" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
-  <text class="node-label" x="2186.8" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">FilterMatcher</text>
+  <rect class="node-rect" x="2101.8" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="2186.8" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
+  <text class="node-label" x="2186.8" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">FilterMatcher</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.MethodIds">
   <title>se.deversity.codekarta.input.parser.MethodIds</title>
-  <rect class="node-rect" x="2321.8" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="2406.8" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
-  <text class="node-label" x="2406.8" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">MethodIds</text>
+  <rect class="node-rect" x="2321.8" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="2406.8" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
+  <text class="node-label" x="2406.8" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">MethodIds</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.CallOrder">
   <title>se.deversity.codekarta.input.parser.CallOrder</title>
-  <rect class="node-rect" x="2541.8" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="2626.8" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
-  <text class="node-label" x="2626.8" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">CallOrder</text>
+  <rect class="node-rect" x="2541.8" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="2626.8" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
+  <text class="node-label" x="2626.8" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">CallOrder</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.SourceTree">
   <title>se.deversity.codekarta.input.parser.SourceTree</title>
-  <rect class="node-rect" x="2761.8" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="2846.8" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
-  <text class="node-label" x="2846.8" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">SourceTree</text>
+  <rect class="node-rect" x="2761.8" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="2846.8" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
+  <text class="node-label" x="2846.8" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">SourceTree</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.BuildReactorParser">
   <title>se.deversity.codekarta.input.parser.BuildReactorParser</title>
-  <rect class="node-rect" x="2981.8" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="3066.8" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
-  <text class="node-label" x="3066.8" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">BuildReactorParser</text>
+  <rect class="node-rect" x="2981.8" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="3066.8" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
+  <text class="node-label" x="3066.8" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">BuildReactorParser</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.SequenceFilterUtil">
   <title>se.deversity.codekarta.input.parser.SequenceFilterUtil</title>
-  <rect class="node-rect" x="3201.8" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="3286.8" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
-  <text class="node-label" x="3286.8" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">SequenceFilterUtil</text>
+  <rect class="node-rect" x="3201.8" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="3286.8" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
+  <text class="node-label" x="3286.8" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">SequenceFilterUtil</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.SingleFileCallees">
   <title>se.deversity.codekarta.input.parser.SingleFileCallees</title>
-  <rect class="node-rect" x="3421.8" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="3506.8" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
-  <text class="node-label" x="3506.8" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">SingleFileCallees</text>
+  <rect class="node-rect" x="3421.8" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="3506.8" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
+  <text class="node-label" x="3506.8" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">SingleFileCallees</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.ReceiverTypes">
   <title>se.deversity.codekarta.input.parser.ReceiverTypes</title>
-  <rect class="node-rect" x="3641.8" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="3726.8" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
-  <text class="node-label" x="3726.8" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">ReceiverTypes</text>
+  <rect class="node-rect" x="3641.8" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="3726.8" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
+  <text class="node-label" x="3726.8" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">ReceiverTypes</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.SingleFileCallees.Callee">
   <title>se.deversity.codekarta.input.parser.SingleFileCallees.Callee</title>
-  <rect class="node-rect" x="3867.2" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="3952.2" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…input.parser.SingleFileCallees</text>
-  <text class="node-label" x="3952.2" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">Callee</text>
+  <rect class="node-rect" x="3867.2" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="3952.2" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…input.parser.SingleFileCallees</text>
+  <text class="node-label" x="3952.2" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">Callee</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.ClassDiagramParser.ParsedUnit">
   <title>se.deversity.codekarta.input.parser.ClassDiagramParser.ParsedUnit</title>
-  <rect class="node-rect" x="4087.2" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="4172.2" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…nput.parser.ClassDiagramParser</text>
-  <text class="node-label" x="4172.2" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">ParsedUnit</text>
+  <rect class="node-rect" x="4087.2" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="4172.2" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…nput.parser.ClassDiagramParser</text>
+  <text class="node-label" x="4172.2" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">ParsedUnit</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.ClassDiagramParser.TypeIndex">
   <title>se.deversity.codekarta.input.parser.ClassDiagramParser.TypeIndex</title>
-  <rect class="node-rect" x="4307.2" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="4392.2" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…nput.parser.ClassDiagramParser</text>
-  <text class="node-label" x="4392.2" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">TypeIndex</text>
+  <rect class="node-rect" x="4307.2" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="4392.2" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…nput.parser.ClassDiagramParser</text>
+  <text class="node-label" x="4392.2" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">TypeIndex</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.ClassDiagramParser.Scope">
   <title>se.deversity.codekarta.input.parser.ClassDiagramParser.Scope</title>
-  <rect class="node-rect" x="4527.2" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="4612.2" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…nput.parser.ClassDiagramParser</text>
-  <text class="node-label" x="4612.2" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">Scope</text>
+  <rect class="node-rect" x="4527.2" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="4612.2" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…nput.parser.ClassDiagramParser</text>
+  <text class="node-label" x="4612.2" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">Scope</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.ClassDiagramParser.Member">
   <title>se.deversity.codekarta.input.parser.ClassDiagramParser.Member</title>
-  <rect class="node-rect" x="4747.2" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="4832.2" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…nput.parser.ClassDiagramParser</text>
-  <text class="node-label" x="4832.2" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">Member</text>
+  <rect class="node-rect" x="4747.2" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="4832.2" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…nput.parser.ClassDiagramParser</text>
+  <text class="node-label" x="4832.2" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">Member</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.JdkTypes">
   <title>se.deversity.codekarta.input.parser.JdkTypes</title>
-  <rect class="node-rect" x="4967.2" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="5052.2" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
-  <text class="node-label" x="5052.2" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">JdkTypes</text>
+  <rect class="node-rect" x="4967.2" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="5052.2" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
+  <text class="node-label" x="5052.2" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">JdkTypes</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.ReceiverTypes.Binding">
   <title>se.deversity.codekarta.input.parser.ReceiverTypes.Binding</title>
-  <rect class="node-rect" x="5187.2" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="5272.2" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…rta.input.parser.ReceiverTypes</text>
-  <text class="node-label" x="5272.2" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">Binding</text>
+  <rect class="node-rect" x="5187.2" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="5272.2" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…rta.input.parser.ReceiverTypes</text>
+  <text class="node-label" x="5272.2" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">Binding</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.StateMachineParser">
   <title>se.deversity.codekarta.input.parser.StateMachineParser</title>
-  <rect class="node-rect" x="5407.2" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="5492.2" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
-  <text class="node-label" x="5492.2" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">StateMachineParser</text>
+  <rect class="node-rect" x="5407.2" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="5492.2" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…versity.codekarta.input.parser</text>
+  <text class="node-label" x="5492.2" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">StateMachineParser</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.StateMachineParser.States">
   <title>se.deversity.codekarta.input.parser.StateMachineParser.States</title>
-  <rect class="node-rect" x="5649.0" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="5734.0" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…nput.parser.StateMachineParser</text>
-  <text class="node-label" x="5734.0" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">States</text>
+  <rect class="node-rect" x="5649.0" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="5734.0" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…nput.parser.StateMachineParser</text>
+  <text class="node-label" x="5734.0" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">States</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.StateMachineParser.ParsedFile">
   <title>se.deversity.codekarta.input.parser.StateMachineParser.ParsedFile</title>
-  <rect class="node-rect" x="5869.0" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="5954.0" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…nput.parser.StateMachineParser</text>
-  <text class="node-label" x="5954.0" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">ParsedFile</text>
+  <rect class="node-rect" x="5869.0" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="5954.0" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…nput.parser.StateMachineParser</text>
+  <text class="node-label" x="5954.0" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">ParsedFile</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.StateMachineParser.Context">
   <title>se.deversity.codekarta.input.parser.StateMachineParser.Context</title>
-  <rect class="node-rect" x="6089.0" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="6174.0" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…nput.parser.StateMachineParser</text>
-  <text class="node-label" x="6174.0" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">Context</text>
+  <rect class="node-rect" x="6089.0" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="6174.0" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…nput.parser.StateMachineParser</text>
+  <text class="node-label" x="6174.0" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">Context</text>
 </g>
 <g data-node="se.deversity.codekarta.input.parser.StateMachineParser.Ref">
   <title>se.deversity.codekarta.input.parser.StateMachineParser.Ref</title>
-  <rect class="node-rect" x="6309.0" y="23886.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
-  <text class="node-label" x="6394.0" y="23906.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…nput.parser.StateMachineParser</text>
-  <text class="node-label" x="6394.0" y="23920.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">Ref</text>
+  <rect class="node-rect" x="6309.0" y="23994.0" width="170.0" height="58.0" rx="6" fill="url(#grad-CLASS)" stroke="#374151" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="6394.0" y="24014.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">…nput.parser.StateMachineParser</text>
+  <text class="node-label" x="6394.0" y="24028.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">Ref</text>
 </g>
 <a class="diagram-attribution" href="https://github.com/PIsberg/codekarta" target="_blank" rel="noopener noreferrer">
-  <text x="6568.0" y="24022.0" text-anchor="end" font-family="sans-serif" font-size="11" fill="#6b7280" text-decoration="underline">Created with https://github.com/PIsberg/codekarta</text>
+  <text x="6568.0" y="24130.0" text-anchor="end" font-family="sans-serif" font-size="11" fill="#6b7280" text-decoration="underline">Created with https://github.com/PIsberg/codekarta</text>
 </a>
 <script type="text/javascript">
 <![CDATA[

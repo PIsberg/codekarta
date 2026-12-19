@@ -158,7 +158,7 @@ class SequenceDiagramRendererTest {
         Graph graph = twoMethodGraph();
         String svg = renderer.render(graph);
         // Activation bars are plain rects with amber stroke
-        assertTrue(svg.contains("#92400e"), "activation bar must use CALLS/METHOD amber color");
+        assertTrue(svg.contains("fill=\"#ffffff\" stroke=\"#92400e\" stroke-width=\"0.9\""), "activation bar must use CALLS/METHOD amber color");
     }
 
     @Test
@@ -231,7 +231,7 @@ class SequenceDiagramRendererTest {
 
         assertTrue(svg.contains("seq-marker-exc"), "exception marker must be defined");
         // Red color for EXCEPTION_PROPAGATION
-        assertTrue(svg.contains("#dc2626"), "exception arrow must use red color");
+        assertTrue(svg.contains("stroke=\"#dc2626\" stroke-width=\"1.6\""), "exception arrow must use red color");
     }
 
     // ------------------------------------------------------------------ helpers

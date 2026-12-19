@@ -20,6 +20,7 @@ import com.github.javaparser.ast.type.Type;
 import se.deversity.codekarta.core.model.Edge;
 import se.deversity.codekarta.core.model.EdgeType;
 import se.deversity.codekarta.core.model.Graph;
+import se.deversity.codekarta.core.model.Group;
 import se.deversity.codekarta.core.model.Node;
 import se.deversity.codekarta.core.model.NodeType;
 import org.jspecify.annotations.Nullable;
@@ -91,6 +92,7 @@ public class StateMachineParser {
             for (ParsedFile file : parsed) {
                 scanTransitions(file, states, graph);
             }
+            frameEnums(graph);
         } catch (Exception e) {
             log.warning("Failed to parse state machine input " + path + ": " + e.getMessage());
         }
@@ -124,12 +126,25 @@ public class StateMachineParser {
                 if (!states.isEmpty()) {
                     files.forEach(file -> scanTransitions(file, states, graph));
                 }
+                frameEnums(graph);
                 graphs.put(dir, graph);
             });
         } catch (Exception e) {
             log.warning("Failed to parse state machine input " + root + ": " + e.getMessage());
         }
         return graphs;
+    }
+
+    /** With states of several enums in {@code graph}, one group per enum, so that each machine is told apart. */
+    private static void frameEnums(Graph graph) {
+        Map<String, Group> frames = new LinkedHashMap<>();
+        for (Node state : graph.getNodes()) {
+            String enumKey = state.getId().substring(0, state.getId().lastIndexOf('.'));
+            frames.computeIfAbsent(enumKey, key -> new Group(key, key)).addMember(state.getId());
+        }
+        if (frames.size() > 1) {
+            frames.values().forEach(graph::addGroup);
+        }
     }
 
     private List<ParsedFile> parseFiles(Path path) throws java.io.IOException {

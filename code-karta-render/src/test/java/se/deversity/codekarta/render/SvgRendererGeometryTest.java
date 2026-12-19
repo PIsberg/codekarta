@@ -48,9 +48,9 @@ class SvgRendererGeometryTest {
 
         graph.addNode(placed("B", "CLASS", 0, 0, 160, null));
         graph.addEdge(new Edge("e", "A", "B", "EXTENDS"));
-        // B at the origin: 24 + 1160 + 24 wide; 24 + 786 + 24 + 34 tall, and one legend row of
-        // 16 * 2 + 24 + 20 = 76
-        assertTrue(renderer.render(graph).contains("width=\"1208\" height=\"944\" viewBox=\"-24 -24 1208 944\""));
+        // B at the origin: 24 + 1160 + 24 wide; 24 + 786 + 24 + 34 tall, and a legend of one row,
+        // 8 * 2 + 20 = 36
+        assertTrue(renderer.render(graph).contains("width=\"1208\" height=\"904\" viewBox=\"-24 -24 1208 904\""));
     }
 
     @Test
@@ -179,10 +179,10 @@ class SvgRendererGeometryTest {
         // 44 header + (1 + 6 * 2 + 2 * 15) + (1 + 6 * 2 + 15) = 115
         assertTrue(svg.contains("width=\"160.0\" height=\"115.0\""), svg);
         assertTrue(svg.contains("<line x1=\"0.0\" y1=\"44.0\" x2=\"160.0\" y2=\"44.0\""), "separator under the header");
-        assertTrue(svg.contains("<text x=\"8.0\" y=\"57.5\""), "first field");
-        assertTrue(svg.contains("<text x=\"8.0\" y=\"72.5\""), "second field");
+        assertTrue(svg.contains("<text class=\"member\" x=\"8.0\" y=\"57.5\""), "first field");
+        assertTrue(svg.contains("<text class=\"member\" x=\"8.0\" y=\"72.5\""), "second field");
         assertTrue(svg.contains("<line x1=\"0.0\" y1=\"86.0\" x2=\"160.0\" y2=\"86.0\""), "separator before methods");
-        assertTrue(svg.contains("<text x=\"8.0\" y=\"99.5\""), "the method");
+        assertTrue(svg.contains("<text class=\"member\" x=\"8.0\" y=\"99.5\""), "the method");
         assertEquals(115.0, renderer.nodeRenderH(node));
     }
 
@@ -268,13 +268,14 @@ class SvgRendererGeometryTest {
 
         String svg = renderer.render(graph);
 
-        // boxes 0..160 by 0..386, on a canvas from -24 to 296; legend 16 * 2 + 2 * 24 + 20 = 100
-        // tall, 24px below the boxes and 16px in from the right
-        assertTrue(svg.contains("<rect x=\"60.0\" y=\"410.0\" width=\"220.0\" height=\"100.0\""), "legend box");
-        assertTrue(svg.contains("<text x=\"76.0\" y=\"430.0\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"bold\" fill=\"#374151\">Legend</text>"));
-        assertTrue(svg.contains("<line x1=\"76.0\" y1=\"454.0\" x2=\"112.0\" y2=\"454.0\" stroke=\"#374151\" stroke-width=\"2\" marker-end=\"url(#marker-open-374151)\"/>"));
-        assertTrue(svg.contains("<line x1=\"76.0\" y1=\"478.0\" x2=\"112.0\" y2=\"478.0\" stroke=\"#1d4ed8\" stroke-width=\"2\" stroke-dasharray=\"8,4\" marker-end=\"url(#marker-hollow-1d4ed8)\"/>"));
-        assertTrue(svg.contains("<text x=\"120.0\" y=\"458.0\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#374151\">has</text>"));
+        // boxes 0..160 by 0..386, on a canvas from -24 to 296; the legend starts 16px into it and
+        // 24px below the boxes. An entry is a 28px sample, 6px and 6.2px a letter, 16px from the next.
+        assertTrue(svg.contains("<rect x=\"-8.0\" y=\"410.0\" width=\"261.6\" height=\"36.0\""), svg);
+        assertTrue(svg.contains("<rect x=\"0.0\" y=\"422.0\" width=\"28.0\" height=\"12.0\" rx=\"3.0\" fill=\"url(#grad-CLASS)\" stroke=\"#374151\""));
+        assertTrue(svg.contains("<text x=\"34.0\" y=\"432.0\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#374151\">class</text>"));
+        assertTrue(svg.contains("<line x1=\"81.0\" y1=\"428.0\" x2=\"109.0\" y2=\"428.0\" stroke=\"#374151\" stroke-width=\"1.6\" marker-end=\"url(#marker-open-374151)\"/>"));
+        assertTrue(svg.contains("<text x=\"115.0\" y=\"432.0\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#374151\">has</text>"));
+        assertTrue(svg.contains("<line x1=\"149.6\" y1=\"428.0\" x2=\"177.6\" y2=\"428.0\" stroke=\"#1d4ed8\" stroke-width=\"1.6\" stroke-dasharray=\"8,4\" marker-end=\"url(#marker-hollow-1d4ed8)\"/>"));
         assertTrue(svg.contains(">implements</text>"));
         assertFalse(svg.contains(">requires</text>"), "an edge to an unplaced node is not in the legend");
         assertFalse(svg.contains(">weird</text>"), "an unknown edge type is not in the legend");

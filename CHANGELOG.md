@@ -11,8 +11,21 @@ each version heading is the complete record.
 
 ## [Unreleased]
 
+### Added
+
+- **Dark diagrams.** Every colour is a CSS variable (`--karta-bg`, `--karta-text`, ...) with a dark value,
+  used inside an element of class `dark` and, for an SVG opened on its own or shown through `<img>`,
+  when the reader's system is dark. The viewer's dark theme uses them instead of inverting the
+  diagram. (#316)
+- **State diagrams mark where a machine starts and ends**, with a dot and a double border. When several
+  enums are drawn, each has its own frame, which is a `Group` in JSON and a cluster in DOT. (#316)
+- **The legend names the kinds of boxes too**, and is one strip instead of a box of at least 76px.
+  Sequence diagrams with exceptions or try/catch frames have one. (#316)
+
 ### Changed
 
+- **Members in class boxes are easier to scan**: a monospace font, types in a softer colour than names,
+  and the whole line as a tooltip where it is shortened. (#316)
 - **Sequence diagrams show who is calling.** Each call tree starts with the name of its entry method and
   is separated from the one before, and an activation bar spans everything a method does instead of
   26px at each callee. Diagrams over 1,500px tall repeat the participant headers at the bottom. (#314)
