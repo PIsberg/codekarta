@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Exact geometry and markup of class-style diagrams. {@code SvgRendererTest} checks that things
  * are drawn; this class checks where and how, because a renderer that executes every line but is
  * only asked whether {@code <svg} appeared let 3 of every 4 mutants live (issue #273). Expected
- * values are worked out from the renderer's own constants (padding 60, minimum canvas 960x560,
+ * values are worked out from the renderer's own constants (padding 24 to 60, minimum width 320,
  * default box height 86, compartment header 44, line 15, padding 6, attribution band 34).
  */
 class SvgRendererGeometryTest {
@@ -30,12 +30,13 @@ class SvgRendererGeometryTest {
     // ------------------------------------------------------------------ canvas
 
     @Test
-    void aSmallDiagramGetsTheMinimumCanvasPlusTheAttributionBand() {
+    void aSmallDiagramGetsTheMinimumWidthAndEvenPadding() {
         Graph graph = new Graph();
         graph.addNode(placed("A", "CLASS", 10, 10, 160, null));
 
-        // height: max(560, max(500, 10 + 86) + 60 + 0 legend + 34)
-        assertTrue(renderer.render(graph).contains("width=\"960\" height=\"594\" viewBox=\"0 0 960 594\""));
+        // 10px from the origin is less than the 24px minimum, so the canvas starts at -14.
+        // height: 14 + 10 + 86 + 24 + 0 legend + 34
+        assertTrue(renderer.render(graph).contains("width=\"320\" height=\"168\" viewBox=\"-14 -14 320 168\""));
     }
 
     @Test
@@ -47,8 +48,9 @@ class SvgRendererGeometryTest {
 
         graph.addNode(placed("B", "CLASS", 0, 0, 160, null));
         graph.addEdge(new Edge("e", "A", "B", "EXTENDS"));
-        // one legend row: 16 * 2 + 24 + 20 = 76
-        assertTrue(renderer.render(graph).contains("width=\"1220\" height=\"956\""));
+        // B at the origin: 24 + 1160 + 24 wide; 24 + 786 + 24 + 34 tall, and one legend row of
+        // 16 * 2 + 24 + 20 = 76
+        assertTrue(renderer.render(graph).contains("width=\"1208\" height=\"944\" viewBox=\"-24 -24 1208 944\""));
     }
 
     @Test
@@ -58,7 +60,7 @@ class SvgRendererGeometryTest {
 
         String svg = renderer.render(graph);
 
-        assertTrue(svg.contains("<text x=\"944.0\" y=\"578.0\" text-anchor=\"end\""), "16px in from 960x594");
+        assertTrue(svg.contains("<text x=\"290.0\" y=\"138.0\" text-anchor=\"end\""), "16px in from 306,154");
         assertTrue(svg.contains("href=\"" + SvgRenderer.ATTRIBUTION_URL + "\""));
         assertTrue(svg.endsWith("</svg>\n"));
     }
@@ -266,12 +268,13 @@ class SvgRendererGeometryTest {
 
         String svg = renderer.render(graph);
 
-        // bounds 900 x 500 (the minimums); legend 16 * 2 + 2 * 24 + 20 = 100 tall at y 560
-        assertTrue(svg.contains("<rect x=\"724.0\" y=\"560.0\" width=\"220.0\" height=\"100.0\""), "legend box");
-        assertTrue(svg.contains("<text x=\"740.0\" y=\"580.0\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"bold\" fill=\"#374151\">Legend</text>"));
-        assertTrue(svg.contains("<line x1=\"740.0\" y1=\"604.0\" x2=\"776.0\" y2=\"604.0\" stroke=\"#374151\" stroke-width=\"2\" marker-end=\"url(#marker-open-374151)\"/>"));
-        assertTrue(svg.contains("<line x1=\"740.0\" y1=\"628.0\" x2=\"776.0\" y2=\"628.0\" stroke=\"#1d4ed8\" stroke-width=\"2\" stroke-dasharray=\"8,4\" marker-end=\"url(#marker-hollow-1d4ed8)\"/>"));
-        assertTrue(svg.contains("<text x=\"784.0\" y=\"608.0\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#374151\">has</text>"));
+        // boxes 0..160 by 0..386, on a canvas from -24 to 296; legend 16 * 2 + 2 * 24 + 20 = 100
+        // tall, 24px below the boxes and 16px in from the right
+        assertTrue(svg.contains("<rect x=\"60.0\" y=\"410.0\" width=\"220.0\" height=\"100.0\""), "legend box");
+        assertTrue(svg.contains("<text x=\"76.0\" y=\"430.0\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"bold\" fill=\"#374151\">Legend</text>"));
+        assertTrue(svg.contains("<line x1=\"76.0\" y1=\"454.0\" x2=\"112.0\" y2=\"454.0\" stroke=\"#374151\" stroke-width=\"2\" marker-end=\"url(#marker-open-374151)\"/>"));
+        assertTrue(svg.contains("<line x1=\"76.0\" y1=\"478.0\" x2=\"112.0\" y2=\"478.0\" stroke=\"#1d4ed8\" stroke-width=\"2\" stroke-dasharray=\"8,4\" marker-end=\"url(#marker-hollow-1d4ed8)\"/>"));
+        assertTrue(svg.contains("<text x=\"120.0\" y=\"458.0\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#374151\">has</text>"));
         assertTrue(svg.contains(">implements</text>"));
         assertFalse(svg.contains(">requires</text>"), "an edge to an unplaced node is not in the legend");
         assertFalse(svg.contains(">weird</text>"), "an unknown edge type is not in the legend");
@@ -305,32 +308,29 @@ class SvgRendererGeometryTest {
 
         String svg = renderer.renderEdge(new Edge("e", "A", "B", "EXTENDS"), graph);
 
-        // centres 43 and 343 apart: bow min(40, 300 * 0.18) = 40, to the left of travel
-        assertTrue(svg.contains("d=\"M80.0 86.0 Q51.5 193.0 80.0 300.0\""), svg);
+        assertTrue(svg.contains("d=\"M80.0 86.0 L80.0 300.0\""), svg);
         assertTrue(svg.contains("marker-end=\"url(#marker-hollow-374151)\""));
-        assertTrue(svg.contains("x=\"65.7\" y=\"187.0\""), "the label sits on the curve, 6px up");
+        assertTrue(svg.contains("x=\"80.0\" y=\"196.5\""), "the label is centred on 80,193: baseline 3.5px below");
         assertTrue(svg.contains(">extends</text>"), "a relation label replaces the edge label");
     }
 
     @Test
     void anUpwardEdgeRunsFromTheTopOfTheSourceToTheBottomOfTheTarget() {
         assertTrue(renderer.renderEdge(new Edge("e", "A", "B", "HAS"), twoBoxes(0, 300, 0, 0))
-                .contains("d=\"M80.0 300.0 Q108.5 193.0 80.0 86.0\""));
+                .contains("d=\"M80.0 300.0 L80.0 86.0\""));
     }
 
     @Test
     void sidewaysEdgesLeaveFromTheFacingSide() {
         assertTrue(renderer.renderEdge(new Edge("e", "A", "B", "HAS"), twoBoxes(0, 0, 400, 0))
-                .contains("d=\"M160.0 43.0 Q280.0 67.0 400.0 43.0\""), "rightwards: 240 / 400 of a 40px bow");
+                .contains("d=\"M160.0 43.0 L400.0 43.0\""), "rightwards");
         assertTrue(renderer.renderEdge(new Edge("e", "A", "B", "HAS"), twoBoxes(400, 0, 0, 0))
-                .contains("d=\"M400.0 43.0 Q280.0 19.0 160.0 43.0\""), "leftwards");
+                .contains("d=\"M400.0 43.0 L160.0 43.0\""), "leftwards");
     }
 
     @Test
-    void aShortEdgeBowsLessAndDashedTypesAreDashed() {
+    void dashedTypesAreDashed() {
         String svg = renderer.renderEdge(new Edge("e", "A", "B", "IMPLEMENTS"), twoBoxes(0, 0, 0, 100));
-        // centres 100 apart: bow 100 * 0.18 = 18, scaled by the 14px gap between the anchors
-        assertTrue(svg.contains("d=\"M80.0 86.0 Q77.5 93.0 80.0 100.0\""), svg);
         assertTrue(svg.contains("stroke=\"#1d4ed8\" stroke-width=\"1.6\" stroke-dasharray=\"8,4\""));
     }
 
@@ -353,7 +353,7 @@ class SvgRendererGeometryTest {
     // ------------------------------------------------------------------ groups
 
     @Test
-    void aGroupFrameWrapsItsPlacedMembersWith14pxOfPadding() {
+    void aGroupFrameWrapsItsPlacedMembersWithABandForItsTitle() {
         Graph graph = new Graph();
         graph.addNode(placed("A", "CLASS", 100, 100, 160, null));
         graph.addNode(placed("B", "CLASS", 400, 300, 160, null));
@@ -370,8 +370,8 @@ class SvgRendererGeometryTest {
 
         String svg = renderer.render(graph);
 
-        assertTrue(svg.contains("<rect class=\"group-rect\" x=\"86.0\" y=\"86.0\" width=\"488.0\" height=\"314.0\""), svg);
-        assertTrue(svg.contains("<text x=\"92.0\" y=\"99.0\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#6b7280\" font-style=\"italic\">pkg</text>"));
+        assertTrue(svg.contains("<rect class=\"group-rect\" x=\"84.0\" y=\"72.0\" width=\"492.0\" height=\"330.0\""), svg);
+        assertTrue(svg.contains("<text x=\"92.0\" y=\"89.0\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#6b7280\" font-style=\"italic\">pkg</text>"));
         assertFalse(svg.contains(">nothing placed</text>"), "a group with no placed member draws no frame");
     }
 

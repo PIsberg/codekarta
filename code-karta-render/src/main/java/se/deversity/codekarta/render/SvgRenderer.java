@@ -12,8 +12,10 @@ import se.deversity.vibetags.annotations.AILoadBearing;
 import se.deversity.vibetags.annotations.AIParallelTests;
 import se.deversity.vibetags.annotations.AIPublicAPI;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -27,9 +29,14 @@ import java.util.Set;
 @AIParallelTests(reason = "SvgRendererTest builds its own Graph per case and asserts on returned strings — nothing is written to disk and no static renderer state exists. Keep it that way so the suite stays safe under Surefire forkCount > 1.")
 public class SvgRenderer {
 
-    private static final double MIN_WIDTH    = 960.0;
-    private static final double MIN_HEIGHT   = 560.0;
+    /** Room for the legend box and for the attribution line. */
+    private static final double MIN_WIDTH    = 320.0;
+    /** Most and least space between the drawing and the edge of the canvas. */
     private static final double PADDING      = 60.0;
+    private static final double MIN_PADDING  = 24.0;
+    /** A group's frame around its members; the top holds the title. ElkLayoutEngine.GROUP_PADDING leaves this room. */
+    private static final double FRAME_PAD    = 16.0;
+    private static final double FRAME_TOP    = 28.0;
     private static final double LEGEND_ROW_H = 24.0;
     private static final double LEGEND_PAD   = 16.0;
     static final double ATTRIBUTION_H        = 34.0;
@@ -116,15 +123,21 @@ public class SvgRenderer {
 
         Set<String> legendTypes = collectLegendTypes(graph);
         double      legendH     = legendHeight(legendTypes);
-        double[]    bounds      = computeBounds(graph);
-        double      svgW        = Math.max(MIN_WIDTH,  bounds[0] + PADDING);
-        double      svgH        = Math.max(MIN_HEIGHT, bounds[1] + PADDING + legendH + ATTRIBUTION_H);
+        Map<Integer, EdgeRouter.Route> routes = new EdgeRouter(boxes(graph)).route(graph.getEdges(), this::edgeLabel);
+        EdgeRouter.Box drawn    = computeBounds(graph, routes);
+        // The canvas starts at 0,0 unless something is drawn left of or above it, and leaves the
+        // same space after the drawing as before it.
+        double      left        = Math.floor(Math.min(0, drawn.x() - MIN_PADDING));
+        double      top         = Math.floor(Math.min(0, drawn.y() - MIN_PADDING));
+        double      svgW        = Math.ceil(Math.max(MIN_WIDTH, drawn.right() + Math.min(PADDING, drawn.x() - left) - left));
+        double      legendTop   = drawn.bottom() + Math.min(PADDING, drawn.y() - top);
+        double      svgH        = Math.ceil(legendTop + legendH + ATTRIBUTION_H - top);
 
         StringBuilder sb = new StringBuilder();
         sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
         sb.append(String.format(Locale.ROOT,
             "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%.0f\" height=\"%.0f\" " +
-            "viewBox=\"0 0 %.0f %.0f\">\n", svgW, svgH, svgW, svgH));
+            "viewBox=\"%.0f %.0f %.0f %.0f\">\n", svgW, svgH, left, top, svgW, svgH));
 
         sb.append("<defs>\n");
         sb.append("<style>\n").append(cssOverride != null ? cssOverride : defaultCss()).append("</style>\n");
@@ -135,24 +148,17 @@ public class SvgRenderer {
         sb.append("</defs>\n");
 
         sb.append(String.format(Locale.ROOT,
-            "<rect width=\"%.0f\" height=\"%.0f\" fill=\"#f9fafb\"/>\n", svgW, svgH));
+            "<rect x=\"%.0f\" y=\"%.0f\" width=\"%.0f\" height=\"%.0f\" fill=\"#f9fafb\"/>\n", left, top, svgW, svgH));
         sb.append(String.format(Locale.ROOT,
-            "<rect width=\"%.0f\" height=\"%.0f\" fill=\"url(#dotGrid)\"/>\n", svgW, svgH));
+            "<rect x=\"%.0f\" y=\"%.0f\" width=\"%.0f\" height=\"%.0f\" fill=\"url(#dotGrid)\"/>\n", left, top, svgW, svgH));
 
         for (Group group : graph.getGroups()) sb.append(renderGroup(group, graph));
-        // Edges between the same two nodes in the same direction share a source, target and bow;
-        // the n-th one bows further out so each path and label stays distinct (issue #272).
-        // Opposite directions already bow to opposite sides.
-        Map<String, Integer> parallel = new LinkedHashMap<>();
-        for (Edge  edge  : graph.getEdges()) {
-            int index = parallel.merge(edge.getSourceId() + " -> " + edge.getTargetId(), 1, Integer::sum) - 1;
-            sb.append(renderEdge(edge, graph, index));
-        }
+        routes.forEach((i, route) -> sb.append(renderEdge(graph.getEdges().get(i), route)));
         for (Node  node  : graph.getNodes())  sb.append(renderNode(node));
 
-        if (!legendTypes.isEmpty()) sb.append(renderLegend(legendTypes, svgW, bounds[1] + PADDING));
+        if (!legendTypes.isEmpty()) sb.append(renderLegend(legendTypes, left + svgW, legendTop));
         sb.append(embeddedJs());
-        sb.append(renderAttribution(svgW, svgH));
+        sb.append(renderAttribution(left + svgW, top + svgH));
         // The trailing newline is not cosmetic. Generated SVGs get committed, and every
         // end-of-file-fixer hook (pre-commit, editorconfig, git's own "\ No newline at end
         // of file") rewrites a file that lacks one — so a regenerated diagram would show a
@@ -330,102 +336,77 @@ public class SvgRenderer {
     }
     // ------------------------------------------------------------------ edge
 
+    /** {@code edge} as it is drawn when it is the only one in the graph; empty when an end is not drawn. */
     String renderEdge(Edge edge, Graph graph) {
-        return renderEdge(edge, graph, 0);
+        EdgeRouter.Route route = new EdgeRouter(boxes(graph)).route(List.of(edge), this::edgeLabel).get(0);
+        return route == null ? "" : renderEdge(edge, route);
     }
 
-    /** Extra bow, in pixels, for each further edge between the same two nodes in the same direction. */
-    static final double PARALLEL_BOW_STEP = 26.0;
-
-    /**
-     * @param parallelIndex 0 for the first edge from this source to this target, 1 for the
-     *                      second, and so on; each step bows the curve {@link #PARALLEL_BOW_STEP}
-     *                      further out
-     */
-    String renderEdge(Edge edge, Graph graph, int parallelIndex) {
-        Node src    = graph.findNode(edge.getSourceId());
-        Node target = graph.findNode(edge.getTargetId());
-        if (src == null || target == null || src.getX() == null || target.getX() == null) return "";
-
-        double sw = src.getWidth()    != null ? src.getWidth()    : RENDER_NODE_W;
-        double sh = nodeRenderH(src);
-        double tw = target.getWidth() != null ? target.getWidth() : RENDER_NODE_W;
-        double th = nodeRenderH(target);
-
-        double srcCX = src.getX() + sw / 2, srcCY = src.getY() + sh / 2;
-        double tgtCX = target.getX() + tw / 2, tgtCY = target.getY() + th / 2;
-        double dx = tgtCX - srcCX, dy = tgtCY - srcCY;
-
-        double sx, sy, tx, ty;
-        if (Math.abs(dy) >= Math.abs(dx)) {
-            if (dy > 0) { sx = srcCX; sy = src.getY() + sh; tx = tgtCX; ty = target.getY(); }
-            else         { sx = srcCX; sy = src.getY();      tx = tgtCX; ty = target.getY() + th; }
-        } else {
-            if (dx > 0) { sx = src.getX() + sw; sy = srcCY; tx = target.getX();      ty = tgtCY; }
-            else         { sx = src.getX();      sy = srcCY; tx = target.getX() + tw; ty = tgtCY; }
-        }
-
+    private String renderEdge(Edge edge, EdgeRouter.Route route) {
         String type     = edge.getType() != null ? edge.getType() : "";
         String color    = EDGE_COLOR.getOrDefault(type, "#6b7280");
         String dash     = EDGE_DASH.get(type);
         String markerId = markerIdFor(type, color);
 
-        // Perpendicular bow — reduces crossing confusion vs straight lines
-        double mx  = (sx + tx) / 2, my = (sy + ty) / 2;
-        double len = Math.max(1.0, Math.sqrt(dx * dx + dy * dy));
-        double bow = Math.min(40.0, len * 0.18) + parallelIndex * PARALLEL_BOW_STEP;
-        double cx  = mx - (ty - sy) / len * bow;
-        double cy  = my + (tx - sx) / len * bow;
-
         StringBuilder sb = new StringBuilder();
         String dashAttr = dash != null ? String.format(Locale.ROOT, " stroke-dasharray=\"%s\"", dash) : "";
         sb.append(String.format(Locale.ROOT,
-            "<path class=\"edge-line\" data-source=\"%s\" data-target=\"%s\" data-type=\"%s\" d=\"M%.1f %.1f Q%.1f %.1f %.1f %.1f\" " +
+            "<path class=\"edge-line\" data-source=\"%s\" data-target=\"%s\" data-type=\"%s\" d=\"%s\" " +
             "fill=\"none\" stroke=\"%s\" stroke-width=\"1.6\"%s marker-end=\"url(#%s)\"/>\n",
-            escapeXml(edge.getSourceId()), escapeXml(edge.getTargetId()), escapeXml(type), sx, sy, cx, cy, tx, ty, color, dashAttr, markerId));
+            escapeXml(edge.getSourceId()), escapeXml(edge.getTargetId()), escapeXml(type), route.path(), color, dashAttr, markerId));
 
-        String relLabel = EDGE_RELATION_LABEL.getOrDefault(type,
-                          edge.getLabel() != null ? edge.getLabel() : null);
-        if (relLabel != null) {
-            double lx = (sx + 2 * cx + tx) / 4;
-            double ly = (sy + 2 * cy + ty) / 4 - 6;
+        String label = edgeLabel(edge);
+        if (label != null) {
             sb.append(String.format(Locale.ROOT,
                 "<text class=\"edge-label\" data-source=\"%s\" data-target=\"%s\" data-type=\"%s\" x=\"%.1f\" y=\"%.1f\" text-anchor=\"middle\" " +
                 "font-family=\"sans-serif\" font-size=\"10\" fill=\"%s\" " +
                 "font-style=\"italic\">%s</text>\n",
-                escapeXml(edge.getSourceId()), escapeXml(edge.getTargetId()), escapeXml(type), lx, ly, color, escapeXml(relLabel)));
+                escapeXml(edge.getSourceId()), escapeXml(edge.getTargetId()), escapeXml(type),
+                route.label().x(), route.label().y() + LABEL_BASELINE, color, escapeXml(label)));
         }
         return sb.toString();
+    }
+
+    /** From the middle of a line of 10px text down to its baseline. */
+    private static final double LABEL_BASELINE = 3.5;
+
+    private @Nullable String edgeLabel(Edge edge) {
+        String relation = edge.getType() == null ? null : EDGE_RELATION_LABEL.get(edge.getType());
+        return relation != null ? relation : edge.getLabel();
     }
 
     // ------------------------------------------------------------------ group
 
     private String renderGroup(Group group, Graph graph) {
-        double minX = Double.MAX_VALUE, minY = Double.MAX_VALUE;
-        double maxX = -Double.MAX_VALUE, maxY = -Double.MAX_VALUE;
-        boolean any = false;
-        for (String memberId : group.getMemberIds()) {
-            Node node = graph.findNode(memberId);
-            if (node == null || node.getX() == null) continue;
-            double w = node.getWidth() != null ? node.getWidth() : RENDER_NODE_W;
-            double h = nodeRenderH(node);
-            minX = Math.min(minX, node.getX());
-            minY = Math.min(minY, node.getY());
-            maxX = Math.max(maxX, node.getX() + w);
-            maxY = Math.max(maxY, node.getY() + h);
-            any  = true;
-        }
-        if (!any) return "";
-        double pad = 14;
+        EdgeRouter.Box frame = groupFrame(group, graph);
+        if (frame == null) return "";
         return String.format(Locale.ROOT,
             "<rect class=\"group-rect\" x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.1f\" " +
             "rx=\"8\" fill=\"#f3f4f6\" fill-opacity=\"0.5\" stroke=\"#9ca3af\" " +
             "stroke-dasharray=\"6,4\" stroke-width=\"1.2\"/>\n" +
             "<text x=\"%.1f\" y=\"%.1f\" font-family=\"sans-serif\" font-size=\"11\" " +
             "fill=\"#6b7280\" font-style=\"italic\">%s</text>\n",
-            minX - pad, minY - pad, maxX - minX + 2 * pad, maxY - minY + 2 * pad,
-            minX - pad + 6, minY - pad + 13,
+            frame.x(), frame.y(), frame.right() - frame.x(), frame.bottom() - frame.y(),
+            frame.x() + 8, frame.y() + 17,
             escapeXml(group.getLabel() != null ? group.getLabel() : group.getId()));
+    }
+
+    /** The frame around a group's drawn members, or null when none is drawn. */
+    private EdgeRouter.@Nullable Box groupFrame(Group group, Graph graph) {
+        double minX = Double.MAX_VALUE, minY = Double.MAX_VALUE;
+        double maxX = -Double.MAX_VALUE, maxY = -Double.MAX_VALUE;
+        boolean any = false;
+        for (String memberId : group.getMemberIds()) {
+            Node node = graph.findNode(memberId);
+            EdgeRouter.Box box = node == null ? null : box(node);
+            if (box == null) continue;
+            minX = Math.min(minX, box.x());
+            minY = Math.min(minY, box.y());
+            maxX = Math.max(maxX, box.right());
+            maxY = Math.max(maxY, box.bottom());
+            any  = true;
+        }
+        return any ? new EdgeRouter.Box(minX - FRAME_PAD, minY - FRAME_TOP, maxX + FRAME_PAD, maxY + FRAME_PAD) : null;
     }
 
     // ------------------------------------------------------------------ markers
@@ -648,14 +629,40 @@ public class SvgRenderer {
         return node.getHeight() != null ? Math.max(node.getHeight(), RENDER_NODE_H) : RENDER_NODE_H;
     }
 
-    private double[] computeBounds(Graph graph) {
-        double maxX = MIN_WIDTH - PADDING, maxY = MIN_HEIGHT - PADDING;
+    /** The node's box at the size it is drawn, or null when the layout did not place it. */
+    private EdgeRouter.@Nullable Box box(Node node) {
+        Double x = node.getX();
+        Double y = node.getY();
+        if (x == null || y == null) return null;
+        double w = node.getWidth() != null ? node.getWidth() : RENDER_NODE_W;
+        return new EdgeRouter.Box(x, y, x + w, y + nodeRenderH(node));
+    }
+
+    private Map<String, EdgeRouter.Box> boxes(Graph graph) {
+        Map<String, EdgeRouter.Box> boxes = new LinkedHashMap<>();
         for (Node node : graph.getNodes()) {
-            if (node.getX() == null) continue;
-            maxX = Math.max(maxX, node.getX() + (node.getWidth()  != null ? node.getWidth()  : RENDER_NODE_W));
-            maxY = Math.max(maxY, node.getY() + nodeRenderH(node));
+            EdgeRouter.Box box = box(node);
+            if (box != null) boxes.put(node.getId(), box);
         }
-        return new double[]{maxX, maxY};
+        return boxes;
+    }
+
+    /** Everything drawn except the legend: boxes, group frames, edges and their labels. */
+    private EdgeRouter.Box computeBounds(Graph graph, Map<Integer, EdgeRouter.Route> routes) {
+        List<EdgeRouter.Box> drawn = new ArrayList<>(boxes(graph).values());
+        for (Group group : graph.getGroups()) {
+            EdgeRouter.Box frame = groupFrame(group, graph);
+            if (frame != null) drawn.add(frame);
+        }
+        routes.forEach((i, route) -> {
+            route.points().forEach(p -> drawn.add(new EdgeRouter.Box(p.x(), p.y(), p.x(), p.y())));
+            String label = edgeLabel(graph.getEdges().get(i));
+            if (label != null) drawn.add(EdgeRouter.labelBox(route.label(), EdgeRouter.labelWidth(label)));
+        });
+        return drawn.stream()
+                .reduce((a, b) -> new EdgeRouter.Box(Math.min(a.x(), b.x()), Math.min(a.y(), b.y()),
+                        Math.max(a.right(), b.right()), Math.max(a.bottom(), b.bottom())))
+                .orElse(new EdgeRouter.Box(0, 0, 0, 0));
     }
 
     static String truncate(String s, int maxLen) {

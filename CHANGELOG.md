@@ -20,8 +20,19 @@ each version heading is the complete record.
   diagram, in SVG and Mermaid. An arrow back to a caller names the exception: the
   `EXCEPTION_PROPAGATION` edge now carries `throws IOException` as its label in every format, its id
   includes the exception type, and a caller that calls twice gets one edge, not two. (#314)
+- **Class, module and state diagrams are as large as their content**, with a minimum width of 320px
+  instead of 960x560. The `viewBox` can start below zero, where a package frame or an edge does. (#315)
+- **`--layout elk` leaves room for edges and package titles**: 60px between boxes and 90px between
+  layers, instead of ELK's 20px. (#315)
 
 ### Fixed
+
+- **Edges go around boxes instead of through them** in class, module and state diagrams, with both
+  layout engines. Edges sharing a side of a box attach at separate points, a single edge to the next
+  box is a straight line, and a transition from a state to itself is a loop. On picocli's class diagram
+  12 of 22 edges crossed an unrelated box (5 with `--layout elk`); now none does. (#315)
+- **Edge labels no longer overlap each other or a box**, and a package title has its own band above
+  the first class. (#315)
 
 - **A class has one lifeline in directory sequence diagrams.** A static call the symbol solver could
   not resolve was drawn under the simple name, next to the qualified one. (#314)

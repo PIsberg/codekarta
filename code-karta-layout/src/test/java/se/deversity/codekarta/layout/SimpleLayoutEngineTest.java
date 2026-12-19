@@ -222,7 +222,7 @@ class SimpleLayoutEngineTest {
     /**
      * Placing nodes by depth alone scattered a package's classes among other packages' classes,
      * so the frame SvgRenderer draws around each group's members swallowed unrelated nodes. Each
-     * group's frame (its members' bounds plus the renderer's 14px padding) must be clear of every
+     * group's frame (its members' bounds plus the renderer's padding) must be clear of every
      * other group's frame.
      */
     @Test
@@ -261,7 +261,7 @@ class SimpleLayoutEngineTest {
         return group;
     }
 
-    /** Members' bounds grown by the 14px padding SvgRenderer.renderGroup draws: {minX, minY, maxX, maxY}. */
+    /** Members' bounds grown by the 16px padding and 28px title band SvgRenderer.renderGroup draws: {minX, minY, maxX, maxY}. */
     private static double[] frame(Graph graph, String... ids) {
         double[] f = { Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE };
         for (String id : ids) {
@@ -271,7 +271,7 @@ class SimpleLayoutEngineTest {
             f[2] = Math.max(f[2], n.getX() + n.getWidth());
             f[3] = Math.max(f[3], n.getY() + RenderedSize.estimateHeight(n));
         }
-        return new double[] { f[0] - 14, f[1] - 14, f[2] + 14, f[3] + 14 };
+        return new double[] { f[0] - 16, f[1] - 28, f[2] + 16, f[3] + 16 };
     }
 
     private static boolean intersects(double[] p, double[] q) {

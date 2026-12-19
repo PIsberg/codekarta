@@ -127,11 +127,11 @@ Implementations mutate the same `Graph` instance and return it for chaining. The
 | Engine | Use case |
 |---|---|
 | `SimpleLayoutEngine` | Default pure-Java layout. Uses root discovery plus breadth-first depth levels and a row/column grid. With groups, each group is laid out as its own block and the blocks are packed side by side, so package frames never overlap. Predictable and dependency-light. |
-| `ElkLayoutEngine` | Large or dense graphs. Uses Eclipse Layout Kernel layered layout for crossing reduction and routed edges. Falls back to simple layout if ELK fails. |
+| `ElkLayoutEngine` | Large or dense graphs. Uses Eclipse Layout Kernel layered layout for crossing reduction. Only its node positions are used; `SvgRenderer` routes the edges. Falls back to simple layout if ELK fails. |
 
 Both engines size nodes for what the renderer will draw. `SvgRenderer` draws a class or interface with member compartments as tall as its members need, whatever height layout assigned, so each engine reserves `RenderedSize.estimateHeight(node)` (package-private in `code-karta-layout`): the compartment height for a node with `fields` or `methods`, otherwise `NodeDimensions.DEFAULT_HEIGHT`. `SimpleLayoutEngine` uses it as the row pitch, and `ElkLayoutEngine` gives it to ELK as the node height. Layout may not reference render, so the formula mirrors `SvgRenderer.computeCompartmentHeight`; `@AIKeepInSync` names the pair, and `RenderedOverlapTest` lays out the same wide classes with both engines and fails if any two boxes overlap at their rendered height.
 
-`ElkLayoutEngine` sets `DIRECTION = DOWN` on the root and on every compound (package) node. ELK does not inherit the option, so without the second setting the members of a package were laid out in one row.
+`ElkLayoutEngine` sets `DIRECTION = DOWN` on the root and on every compound (package) node. ELK does not inherit the option, so without the second setting the members of a package were laid out in one row. Spacing is set on both for the same reason: 60px between nodes and 90px between layers, because ELK's default of 20px left 4px between plain boxes for an edge and its label. A compound's padding is the frame `SvgRenderer` draws around it: 28px on top for the package title and 16px on the other sides, plus 16px below because a plain box is drawn 86px tall and laid out as 70.
 
 CLI selection:
 
@@ -153,12 +153,14 @@ Rendering behavior:
 
 | Graph content | Renderer behavior |
 |---|---|
-| Class/module graph | UML-like boxes, curved edges, groups, arrow markers, legend |
+| Class/module graph | UML-like boxes, edges routed around them, groups, arrow markers, legend |
 | `METHOD` nodes plus integer-labelled `CALLS` edges | Delegates to `SequenceDiagramRenderer` |
 | `STATE` nodes plus `TRANSITION` edges | Rounded state nodes with labelled transition arrows |
 | Node `properties.fields` or `properties.methods` | Renders UML compartments |
 | `Group` entries | Renders bounding regions |
 | Missing node coordinates | Skips those nodes safely |
+
+`EdgeRouter` decides where the edges of a class, module or state diagram run, from the boxes as they are drawn, so both layout engines get the same treatment and the IR carries no bend points. An edge attaches to the side facing the other box, and edges sharing a side are spread along it, up to 24px apart, in the order of the boxes they lead to. It is a straight line when that is clear of every other box. Otherwise `RoutingGrid` finds a way along lines beside the boxes, preferring few bends and lines no other edge uses. The search is bounded per diagram; an edge with no way round, or past the bound, is drawn straight. A label moves along its edge until it is clear of every box and earlier label, and stays in the middle when no such place exists. The canvas fits what is drawn, at least 320px wide, and its `viewBox` starts below zero when a frame or an edge does.
 
 `SequenceDiagramRenderer` derives participant lanes from method node IDs and ignores node coordinates, so `KartaCli` skips layout for an interaction graph rendered to SVG (not for `--format json`, which carries coordinates). `MermaidRenderer` and `DotRenderer` (`--format mermaid|dot`) write diagram source text and never need layout. It renders ordered messages, self-calls, exception propagation arrows, and try/catch frames when present. Each call tree starts with a row naming its entry method, with a line between one tree and the next. An activation bar spans everything a method does, from the call that starts it to its last call, and is nested when the method's lifeline is already active. A `throws` arrow follows the call it comes out of. A label longer than 40 characters loses its last parameters and keeps the full text as a tooltip; lanes are 220px apart, or wider where a label between neighbours needs it. Above 1,500px the headers are repeated under the lifelines, marked `data-node` instead of `id`. A frame encloses the calls its `owner` method makes to the group's members; a group without an owner falls back to every call to them.
 
