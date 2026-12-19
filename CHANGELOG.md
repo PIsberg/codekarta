@@ -27,6 +27,10 @@ each version heading is the complete record.
 
 ### Fixed
 
+- **Calls in sequence diagrams are numbered in the order they are written.** An `else` branch was drawn
+  before its `then` branch, a loop's body before its condition, `catch` and `finally` before `try`,
+  `switch` cases before the value they switch on, and the receiver of a call after its arguments. This
+  held for single files and directories. A call still comes before the calls in its own arguments. (#338)
 - **Edges go around boxes instead of through them** in class, module and state diagrams, with both
   layout engines. Edges sharing a side of a box attach at separate points, a single edge to the next
   box is a straight line, and a transition from a state to itself is a loop. On picocli's class diagram

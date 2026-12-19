@@ -7,7 +7,6 @@ import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.expr.MethodReferenceExpr;
 import com.github.javaparser.ast.expr.ObjectCreationExpr;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
-import com.github.javaparser.ast.visitor.VoidVisitorAdapter;
 import org.jspecify.annotations.Nullable;
 import se.deversity.vibetags.annotations.AIArchitecture;
 
@@ -139,36 +138,13 @@ final class SingleFileCallees {
         return FilterMatcher.matchesAny(callee, customExcludes) ? null : new Callee(callee, label);
     }
 
-    /**
-     * Walks a method or constructor body in source order, handing every resolved call to
-     * {@code sink} before descending into it, so {@code a(b())} reports {@code a} then {@code b}.
-     */
+    /** Hands every call in a method or constructor body that resolves to {@code sink}, in {@link CallOrder}. */
     static void forEachCall(Node body, SingleFileCallees callees, java.util.function.Consumer<Callee> sink) {
-        body.accept(new VoidVisitorAdapter<Void>() {
-            @Override
-            public void visit(MethodCallExpr call, Void arg) {
-                report(call);
-                super.visit(call, arg);
+        CallOrder.forEachCall(body, expr -> {
+            Callee callee = callees.of(expr);
+            if (callee != null) {
+                sink.accept(callee);
             }
-
-            @Override
-            public void visit(MethodReferenceExpr ref, Void arg) {
-                report(ref);
-                super.visit(ref, arg);
-            }
-
-            @Override
-            public void visit(ObjectCreationExpr creation, Void arg) {
-                report(creation);
-                super.visit(creation, arg);
-            }
-
-            private void report(Expression expr) {
-                Callee callee = callees.of(expr);
-                if (callee != null) {
-                    sink.accept(callee);
-                }
-            }
-        }, null);
+        });
     }
 }

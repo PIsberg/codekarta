@@ -72,15 +72,15 @@ text { font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe
 <rect x="405.0" y="393.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="405.0" y="501.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="845.0" y="555.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
-<rect x="1065.0" y="609.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
+<rect x="845.0" y="609.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="1065.0" y="663.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="1065.0" y="717.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
-<rect x="1285.0" y="771.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
-<rect x="1505.0" y="825.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
-<rect x="1285.0" y="879.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
-<rect x="1725.0" y="933.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
-<rect x="1285.0" y="987.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
-<rect x="845.0" y="1041.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
+<rect x="1065.0" y="771.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
+<rect x="1285.0" y="825.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
+<rect x="1505.0" y="879.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
+<rect x="1285.0" y="933.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
+<rect x="1725.0" y="987.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
+<rect x="1285.0" y="1041.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="185.0" y="231.5" width="10.0" height="836.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="845.0" y="1149.5" width="10.0" height="26.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
 <rect x="185.0" y="1095.5" width="10.0" height="80.0" fill="#ffffff" stroke="#92400e" stroke-width="0.9"/>
@@ -97,26 +97,26 @@ text { font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe
 <text class="edge-label" data-source="CallSequenceParser.parse" data-target="CallSequenceParser.typesByName" data-type="CALLS" x="235.0" y="458.0" text-anchor="start" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">4: typesByName</text>
 <line class="edge-line" data-source="CallSequenceParser.typesByName" data-target="ParserSupport.methodBearingTypes" data-type="CALLS" x1="200.0" y1="508.0" x2="405.0" y2="508.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
 <text class="edge-label" data-source="CallSequenceParser.typesByName" data-target="ParserSupport.methodBearingTypes" data-type="CALLS" x="300.0" y="499.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">1: methodBearingTypes</text>
-<line class="edge-line" data-source="CallSequenceParser.parse" data-target="MethodIds.labelOf" data-type="CALLS" x1="195.0" y1="562.0" x2="845.0" y2="562.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
-<text class="edge-label" data-source="CallSequenceParser.parse" data-target="MethodIds.labelOf" data-type="CALLS" x="520.0" y="553.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">5: labelOf</text>
-<line class="edge-line" data-source="CallSequenceParser.parse" data-target="FilterMatcher.matchesAny" data-type="CALLS" x1="195.0" y1="616.0" x2="1065.0" y2="616.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
-<text class="edge-label" data-source="CallSequenceParser.parse" data-target="FilterMatcher.matchesAny" data-type="CALLS" x="630.0" y="607.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">6: matchesAny</text>
+<line class="edge-line" data-source="CallSequenceParser.parse" data-target="MethodIds.callables" data-type="CALLS" x1="195.0" y1="562.0" x2="845.0" y2="562.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
+<text class="edge-label" data-source="CallSequenceParser.parse" data-target="MethodIds.callables" data-type="CALLS" x="520.0" y="553.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">5: callables</text>
+<line class="edge-line" data-source="CallSequenceParser.parse" data-target="MethodIds.labelOf" data-type="CALLS" x1="195.0" y1="616.0" x2="845.0" y2="616.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
+<text class="edge-label" data-source="CallSequenceParser.parse" data-target="MethodIds.labelOf" data-type="CALLS" x="520.0" y="607.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">6: labelOf</text>
 <line class="edge-line" data-source="CallSequenceParser.parse" data-target="FilterMatcher.matchesAny" data-type="CALLS" x1="195.0" y1="670.0" x2="1065.0" y2="670.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
 <text class="edge-label" data-source="CallSequenceParser.parse" data-target="FilterMatcher.matchesAny" data-type="CALLS" x="630.0" y="661.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">7: matchesAny</text>
 <line class="edge-line" data-source="CallSequenceParser.parse" data-target="FilterMatcher.matchesAny" data-type="CALLS" x1="195.0" y1="724.0" x2="1065.0" y2="724.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
 <text class="edge-label" data-source="CallSequenceParser.parse" data-target="FilterMatcher.matchesAny" data-type="CALLS" x="630.0" y="715.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">8: matchesAny</text>
-<line class="edge-line" data-source="CallSequenceParser.parse" data-target="Graph.addNodeIfAbsent" data-type="CALLS" x1="195.0" y1="778.0" x2="1285.0" y2="778.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
-<text class="edge-label" data-source="CallSequenceParser.parse" data-target="Graph.addNodeIfAbsent" data-type="CALLS" x="740.0" y="769.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">9: addNodeIfAbsent</text>
-<line class="edge-line" data-source="CallSequenceParser.parse" data-target="SingleFileCallees.forEachCall" data-type="CALLS" x1="195.0" y1="832.0" x2="1505.0" y2="832.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
-<text class="edge-label" data-source="CallSequenceParser.parse" data-target="SingleFileCallees.forEachCall" data-type="CALLS" x="850.0" y="823.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">10: forEachCall</text>
-<line class="edge-line" data-source="CallSequenceParser.parse" data-target="Graph.addNodeIfAbsent" data-type="CALLS" x1="195.0" y1="886.0" x2="1285.0" y2="886.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
-<text class="edge-label" data-source="CallSequenceParser.parse" data-target="Graph.addNodeIfAbsent" data-type="CALLS" x="740.0" y="877.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">11: addNodeIfAbsent</text>
-<line class="edge-line" data-source="CallSequenceParser.parse" data-target="Edge.setLabel" data-type="CALLS" x1="195.0" y1="940.0" x2="1725.0" y2="940.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
-<text class="edge-label" data-source="CallSequenceParser.parse" data-target="Edge.setLabel" data-type="CALLS" x="960.0" y="931.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">12: setLabel</text>
-<line class="edge-line" data-source="CallSequenceParser.parse" data-target="Graph.addEdge" data-type="CALLS" x1="195.0" y1="994.0" x2="1285.0" y2="994.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
-<text class="edge-label" data-source="CallSequenceParser.parse" data-target="Graph.addEdge" data-type="CALLS" x="740.0" y="985.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">13: addEdge</text>
-<line class="edge-line" data-source="CallSequenceParser.parse" data-target="MethodIds.callables" data-type="CALLS" x1="195.0" y1="1048.0" x2="845.0" y2="1048.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
-<text class="edge-label" data-source="CallSequenceParser.parse" data-target="MethodIds.callables" data-type="CALLS" x="520.0" y="1039.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">14: callables</text>
+<line class="edge-line" data-source="CallSequenceParser.parse" data-target="FilterMatcher.matchesAny" data-type="CALLS" x1="195.0" y1="778.0" x2="1065.0" y2="778.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
+<text class="edge-label" data-source="CallSequenceParser.parse" data-target="FilterMatcher.matchesAny" data-type="CALLS" x="630.0" y="769.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">9: matchesAny</text>
+<line class="edge-line" data-source="CallSequenceParser.parse" data-target="Graph.addNodeIfAbsent" data-type="CALLS" x1="195.0" y1="832.0" x2="1285.0" y2="832.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
+<text class="edge-label" data-source="CallSequenceParser.parse" data-target="Graph.addNodeIfAbsent" data-type="CALLS" x="740.0" y="823.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">10: addNodeIfAbsent</text>
+<line class="edge-line" data-source="CallSequenceParser.parse" data-target="SingleFileCallees.forEachCall" data-type="CALLS" x1="195.0" y1="886.0" x2="1505.0" y2="886.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
+<text class="edge-label" data-source="CallSequenceParser.parse" data-target="SingleFileCallees.forEachCall" data-type="CALLS" x="850.0" y="877.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">11: forEachCall</text>
+<line class="edge-line" data-source="CallSequenceParser.parse" data-target="Graph.addNodeIfAbsent" data-type="CALLS" x1="195.0" y1="940.0" x2="1285.0" y2="940.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
+<text class="edge-label" data-source="CallSequenceParser.parse" data-target="Graph.addNodeIfAbsent" data-type="CALLS" x="740.0" y="931.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">12: addNodeIfAbsent</text>
+<line class="edge-line" data-source="CallSequenceParser.parse" data-target="Edge.setLabel" data-type="CALLS" x1="195.0" y1="994.0" x2="1725.0" y2="994.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
+<text class="edge-label" data-source="CallSequenceParser.parse" data-target="Edge.setLabel" data-type="CALLS" x="960.0" y="985.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">13: setLabel</text>
+<line class="edge-line" data-source="CallSequenceParser.parse" data-target="Graph.addEdge" data-type="CALLS" x1="195.0" y1="1048.0" x2="1285.0" y2="1048.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
+<text class="edge-label" data-source="CallSequenceParser.parse" data-target="Graph.addEdge" data-type="CALLS" x="740.0" y="1039.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">14: addEdge</text>
 <line class="edge-line" data-source="CallSequenceParser.calleeIn" data-target="MethodIds.forLocalCall" data-type="CALLS" x1="195.0" y1="1156.0" x2="845.0" y2="1156.0" stroke="#92400e" stroke-width="1.6" marker-end="url(#seq-marker-call)"/>
 <text class="edge-label" data-source="CallSequenceParser.calleeIn" data-target="MethodIds.forLocalCall" data-type="CALLS" x="520.0" y="1147.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e" font-style="italic">1: forLocalCall</text>
 <g class="seq-entry">
