@@ -9,7 +9,6 @@ import com.github.javaparser.ast.expr.Expression;
 import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.expr.MethodReferenceExpr;
 import com.github.javaparser.ast.expr.ObjectCreationExpr;
-import com.github.javaparser.ast.visitor.VoidVisitorAdapter;
 import com.github.javaparser.resolution.declarations.ResolvedMethodDeclaration;
 import com.github.javaparser.symbolsolver.JavaSymbolSolver;
 import com.github.javaparser.symbolsolver.resolution.typesolvers.CombinedTypeSolver;
@@ -21,6 +20,7 @@ import se.deversity.codekarta.core.model.Graph;
 import se.deversity.codekarta.core.model.Group;
 import se.deversity.codekarta.core.model.Node;
 import se.deversity.codekarta.core.model.NodeType;
+import se.deversity.codekarta.input.parser.CallOrder;
 import se.deversity.codekarta.input.parser.FilterMatcher;
 import se.deversity.codekarta.input.parser.MethodIds;
 import se.deversity.codekarta.input.parser.ParserSupport;
@@ -223,55 +223,54 @@ public class MultiFileSequenceParser {
                     graph.addNodeIfAbsent(new Node(methodId, NodeType.METHOD, label));
 
                     int[] seq = { 0 };
-                    method.accept(new VoidVisitorAdapter<Void>() {
-                        @Override
-                        public void visit(MethodCallExpr call, Void arg) {
-                            record(resolveCallee(call, className, classDecl, sources.uniqueTypes()), call.getNameAsString());
-                            super.visit(call, null);
+                    CallOrder.forEachCall(method, call -> {
+                        String calleeId = resolve(call, className, classDecl, sources.uniqueTypes());
+                        String calleeLabel = labelOf(call);
+                        if (calleeId == null) {
+                            return;
                         }
-
-                        // this::convert, processor::handle, Type::new: calls too (#271)
-                        @Override
-                        public void visit(MethodReferenceExpr ref, Void arg) {
-                            record(resolveReference(ref, className, classDecl, sources.uniqueTypes()), ref.getIdentifier());
-                            super.visit(ref, null);
+                        int dotIdx = calleeId.lastIndexOf('.');
+                        if (dotIdx == -1 || !projectClasses.contains(calleeId.substring(0, dotIdx))) {
+                            return;
                         }
-
-                        // new OrderValidator(...): a call to that project class's constructor (#271)
-                        @Override
-                        public void visit(ObjectCreationExpr creation, Void arg) {
-                            if (creation.getAnonymousClassBody().isEmpty()) {
-                                record(resolveCreation(creation), MethodIds.CONSTRUCTOR);
-                            }
-                            super.visit(creation, null);
+                        if (FilterMatcher.matchesAny(calleeLabel, customExcludes) || FilterMatcher.matchesAny(calleeId, customExcludes)) {
+                            return;
                         }
+                        graph.addNodeIfAbsent(new Node(calleeId, NodeType.METHOD, calleeLabel));
 
-                        private void record(String calleeId, String calleeLabel) {
-                            if (calleeId == null) {
-                                return;
-                            }
-                            int dotIdx = calleeId.lastIndexOf('.');
-                            if (dotIdx == -1 || !projectClasses.contains(calleeId.substring(0, dotIdx))) {
-                                return;
-                            }
-                            if (FilterMatcher.matchesAny(calleeLabel, customExcludes) || FilterMatcher.matchesAny(calleeId, customExcludes)) {
-                                return;
-                            }
-                            graph.addNodeIfAbsent(new Node(calleeId, NodeType.METHOD, calleeLabel));
-
-                            int n = ++seq[0];
-                            Edge edge = new Edge(methodId + "-calls-" + calleeId + "-" + n,
-                                    methodId, calleeId, EdgeType.CALLS);
-                            edge.setLabel(String.valueOf(n));
-                            graph.addEdge(edge);
-                        }
-                    }, null);
+                        int n = ++seq[0];
+                        Edge edge = new Edge(methodId + "-calls-" + calleeId + "-" + n,
+                                methodId, calleeId, EdgeType.CALLS);
+                        edge.setLabel(String.valueOf(n));
+                        graph.addEdge(edge);
+                    });
                 });
             });
 
         } catch (Exception e) {
             log.warning("Failed to process CU: " + e.getMessage());
         }
+    }
+
+    /** The id of what a call, a method reference or a {@code new} of a project class reaches (#271), or null. */
+    private String resolve(Expression call, String ownerClass, TypeDeclaration<?> owner,
+                           Map<String, TypeDeclaration<?>> uniqueTypes) {
+        if (call instanceof MethodCallExpr methodCall) {
+            return resolveCallee(methodCall, ownerClass, owner, uniqueTypes);
+        }
+        if (call instanceof MethodReferenceExpr ref) {
+            return resolveReference(ref, ownerClass, owner, uniqueTypes);
+        }
+        // An anonymous class's body is walked as part of the enclosing method.
+        return call instanceof ObjectCreationExpr creation && creation.getAnonymousClassBody().isEmpty()
+                ? resolveCreation(creation) : null;
+    }
+
+    private static String labelOf(Expression call) {
+        if (call instanceof MethodCallExpr methodCall) {
+            return methodCall.getNameAsString();
+        }
+        return call instanceof MethodReferenceExpr ref ? ref.getIdentifier() : MethodIds.CONSTRUCTOR;
     }
 
     /** A method reference's target, by the symbol solver, else by the name of the class it is written with. */

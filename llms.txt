@@ -138,6 +138,7 @@ AI tools reading this file should respect the guardrails defined below. These ru
 - [JavaSourceInputParser](se.deversity.codekarta.input.JavaSourceInputParser): Belongs to layer: `input`. Prohibited from referencing: [layout, render, cli]
 - [MultiFileSequenceParser](se.deversity.codekarta.input.MultiFileSequenceParser): Belongs to layer: `input`. Prohibited from referencing: [layout, render, cli]
 - [BuildReactorParser](se.deversity.codekarta.input.parser.BuildReactorParser): Belongs to layer: `input`. Prohibited from referencing: [layout, render, cli]
+- [CallOrder](se.deversity.codekarta.input.parser.CallOrder): Belongs to layer: `input`. Prohibited from referencing: [layout, render, cli]
 - [CallSequenceParser](se.deversity.codekarta.input.parser.CallSequenceParser): Belongs to layer: `input`. Prohibited from referencing: [layout, render, cli]
 - [ClassDiagramParser](se.deversity.codekarta.input.parser.ClassDiagramParser): Belongs to layer: `input`. Prohibited from referencing: [layout, render, cli]
 - [ExceptionFlowParser](se.deversity.codekarta.input.parser.ExceptionFlowParser): Belongs to layer: `input`. Prohibited from referencing: [layout, render, cli]
