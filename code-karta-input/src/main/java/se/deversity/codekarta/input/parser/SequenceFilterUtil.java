@@ -1,8 +1,17 @@
 package se.deversity.codekarta.input.parser;
 
+import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.ImportDeclaration;
+import com.github.javaparser.ast.body.TypeDeclaration;
 import org.jspecify.annotations.Nullable;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import se.deversity.vibetags.annotations.AIContext;
 
 @AIContext(
@@ -72,39 +81,57 @@ final class SequenceFilterUtil {
         return SKIP_METHODS.contains(methodName);
     }
 
-    // java.lang types are importable without an import statement, so they can't be
-    // detected via the compilation unit's import list.
-    private static final Set<String> JAVA_LANG_TYPES = Set.of(
-            "Object", "Class", "String", "StringBuilder", "StringBuffer",
-            "Integer", "Long", "Short", "Byte", "Double", "Float", "Boolean",
-            "Character", "Number", "Void", "Math", "StrictMath", "System",
-            "Thread", "Runtime", "Process", "ProcessBuilder", "Runnable",
-            "Throwable", "Exception", "Error", "RuntimeException",
-            "IllegalArgumentException", "IllegalStateException",
-            "UnsupportedOperationException", "NullPointerException",
-            "Iterable", "Comparable", "CharSequence", "Enum", "Record");
-
     private static final Set<String> EXTERNAL_PACKAGE_PREFIXES = Set.of(
             "java.", "javax.", "jdk.", "sun.", "com.sun.");
 
     /**
-     * Simple names of types the compilation unit imports from the JDK/platform,
-     * plus the implicit java.lang types. Used by the single-file parsers (which
-     * have no symbol resolution) to keep stdlib receivers such as
-     * {@code System}, {@code Files}, or {@code MemorySegment} out of diagrams.
+     * Simple names that mean a JDK type in {@code cu}. Used by the single-file parsers (which have
+     * no symbol resolution) to keep stdlib receivers such as {@code System}, {@code Files} or
+     * {@code MemorySegment} out of diagrams.
+     *
+     * <p>They are the JDK types it imports by name, and those of {@code java.lang} and of every JDK
+     * package it imports with a wildcard ({@link JdkTypes}). As in Java, a name from the latter
+     * gives way to a type the file declares, imports by name or has next to it in its package.
      *
      * <p>An imported type whose qualified name matches {@code customExcludes} counts too. Calls on
      * it carry only its simple name, so {@code --exclude org.lib.*} could not reach it later.
      */
-    static Set<String> externalTypeNames(com.github.javaparser.ast.CompilationUnit cu, Set<String> customExcludes) {
-        Set<String> names = new java.util.HashSet<>(JAVA_LANG_TYPES);
-        cu.getImports().forEach(imp -> {
-            String qualified = imp.getNameAsString();
-            if (isInExternalPackage(qualified) || FilterMatcher.matchesAny(qualified, customExcludes)) {
-                names.add(qualified.substring(qualified.lastIndexOf('.') + 1));
-            }
-        });
+    static Set<String> externalTypeNames(CompilationUnit cu, Path sourceFile, Set<String> customExcludes) {
+        Set<String> names = new HashSet<>(JdkTypes.in("java.lang"));
+        cu.getImports().stream()
+                .filter(imp -> imp.isAsterisk() && !imp.isStatic())
+                .forEach(imp -> names.addAll(JdkTypes.in(imp.getNameAsString())));
+        cu.findAll(TypeDeclaration.class).forEach(type -> names.remove(type.getNameAsString()));
+        names.removeAll(typesBeside(sourceFile));
+
+        cu.getImports().stream()
+                .filter(imp -> !imp.isAsterisk() || imp.isStatic())
+                .map(ImportDeclaration::getNameAsString)
+                .forEach(qualified -> {
+                    String name = qualified.substring(qualified.lastIndexOf('.') + 1);
+                    if (isInExternalPackage(qualified) || FilterMatcher.matchesAny(qualified, customExcludes)) {
+                        names.add(name);
+                    } else {
+                        names.remove(name);
+                    }
+                });
         return names;
+    }
+
+    /** The types of the source files in the same directory, which share the file's package. */
+    private static Set<String> typesBeside(Path sourceFile) {
+        Path dir = sourceFile.toAbsolutePath().getParent();
+        if (dir == null) {
+            return Set.of();
+        }
+        try (Stream<Path> files = Files.list(dir)) {
+            return files.map(file -> String.valueOf(file.getFileName()))
+                    .filter(name -> name.endsWith(".java"))
+                    .map(name -> name.substring(0, name.length() - ".java".length()))
+                    .collect(Collectors.toSet());
+        } catch (IOException e) {
+            return Set.of(); // the file itself was readable; without its neighbours the JDK name stands
+        }
     }
 
     /**

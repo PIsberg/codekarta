@@ -27,6 +27,10 @@ each version heading is the complete record.
 
 ### Fixed
 
+- **JDK types from a wildcard import are left out of single-file sequence diagrams**, like those imported
+  by name: `Properties` with `import java.util.*;`. So is every type of `java.lang`, where a short list
+  was used before. A project type of the same name that the file declares, imports by name or has in
+  its package is drawn, `Process` for example, which was always dropped. (#339)
 - **Calls in sequence diagrams are numbered in the order they are written.** An `else` branch was drawn
   before its `then` branch, a loop's body before its condition, `catch` and `finally` before `try`,
   `switch` cases before the value they switch on, and the receiver of a call after its arguments. This

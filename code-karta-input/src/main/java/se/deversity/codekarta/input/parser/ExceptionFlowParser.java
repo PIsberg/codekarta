@@ -67,7 +67,7 @@ public class ExceptionFlowParser {
         Graph graph = new Graph();
         try {
             CompilationUnit cu = ParserSupport.parseJava21(sourceFile);
-            Set<String> externalTypes = SequenceFilterUtil.externalTypeNames(cu, customExcludes);
+            Set<String> externalTypes = SequenceFilterUtil.externalTypeNames(cu, sourceFile, customExcludes);
 
             ParserSupport.forEachIncludedClass(cu, customExcludes, graph, (classDecl, className) -> {
 
