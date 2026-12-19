@@ -88,7 +88,7 @@ class KartaCliTest {
         String svg = Files.readString(result);
         assertTrue(svg.contains("<svg "), "output must be SVG");
         // sequence-only uses CallSequenceParser — no EXCEPTION nodes should appear
-        assertFalse(svg.contains("exception:"), "sequence-only must not emit exception-type nodes");
+        assertFalse(svg.contains("=\"exception:"), "sequence-only must not emit exception-type nodes");
     }
 
     @Test

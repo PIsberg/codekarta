@@ -162,6 +162,12 @@ class SequenceDiagramRenderer {
             }
         }
 
+        // 7. The legend, in the space between the lifelines and the attribution
+        Legend legend = legend(messages, !frames.isEmpty());
+        double legendW = svgWidth - MARGIN_X;
+        sb.append(legend.render(MARGIN_X / 2,
+                svgHeight - SvgRenderer.ATTRIBUTION_H - legend.height(legendW) - 4, legendW));
+
         sb.append(parent.renderAttribution(svgWidth, svgHeight));
         sb.append(SvgRenderer.embeddedJs());
         sb.append("</svg>\n"); // see SvgRenderer#render — committed diagrams need the final newline
@@ -513,6 +519,22 @@ class SequenceDiagramRenderer {
                 "<text x=\"%.1f\" y=\"%.1f\" font-family=\"sans-serif\" font-size=\"10\" " +
                 "fill=\"#713f12\">%s</text>\n",
                 fx, fy, tabW, fx + 4, fy + 11, lbl));
+    }
+
+    /** Empty for a diagram of nothing but calls, which need no explaining. */
+    private static Legend legend(List<Message> messages, boolean hasFrames) {
+        Legend legend = new Legend();
+        boolean hasExceptions = messages.stream().anyMatch(m -> "EXCEPTION_PROPAGATION".equals(m.type));
+        if (hasExceptions || hasFrames) {
+            legend.addArrow("call", SvgRenderer.EDGE_COLOR.get("CALLS"), null, "seq-marker-call");
+        }
+        if (hasExceptions) {
+            legend.addArrow("exception", SvgRenderer.EDGE_COLOR.get("EXCEPTION_PROPAGATION"), "6,3", "seq-marker-exc");
+        }
+        if (hasFrames) {
+            legend.addBox("try/catch", "#fef9c3", "#ca8a04", 2);
+        }
+        return legend;
     }
 
     // ------------------------------------------------------------------ markers

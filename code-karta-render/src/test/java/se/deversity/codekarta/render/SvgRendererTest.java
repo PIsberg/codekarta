@@ -267,7 +267,7 @@ class SvgRendererTest {
 
         String svg = renderer.render(graph);
 
-        assertTrue(svg.contains("name: String"), "fields compartment must appear");
+        assertTrue(svg.contains("name<tspan fill=\"#4b5563\">: String</tspan>"), "fields compartment must appear");
         assertTrue(svg.contains("getName"), "methods compartment must appear");
         // Divider line between header and fields
         assertTrue(svg.contains("stroke-width=\"0.8\""), "compartment divider line must be present");
@@ -325,9 +325,9 @@ class SvgRendererTest {
 
         String svg = renderer.render(graph);
 
-        assertFalse(svg.contains("fill=\"#ede9fe\""),
+        assertFalse(svg.contains("fill=\"url(#grad-MODULE)\""),
                 "java.* module must not use the default purple MODULE fill");
-        assertTrue(svg.contains("fill=\"#f3f4f6\""),
+        assertTrue(svg.contains("fill=\"#f3f4f6\" stroke=\"#9ca3af\""),
                 "java.* module must use the muted gray fill");
     }
 

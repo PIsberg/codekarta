@@ -114,7 +114,7 @@ To support clean diagramming in large codebases, several architectural scaling c
 *   **Configurable Filtering:** Dynamic class and method filtering is supported via `FilterMatcher`. Users can exclude unwanted frameworks, utility classes, or test classes using wildcard patterns (e.g. `*Test`, `se.deversity.codekarta.util.*`, `Order*Service`), tested against both simple and qualified names. `*` may appear anywhere and is matched without regular expressions, so a pattern cannot make matching backtrack. Every parser takes the patterns, including `StateMachineParser` (enums and states) and the two module parsers.
 *   **Sequence Depth Limiting:** `MultiFileSequenceParser` supports depth-limited stitching. It performs a post-processing BFS from sequence entry points and prunes any nodes/edges exceeding a user-defined `--max-depth`. An entry point is a method no *other* method calls, so a recursive method still starts its tree; a cycle nothing outside calls starts from its first method in graph order. `SequenceDiagramRenderer` orders messages from the same entry points, and the two are kept in step with `@AIKeepInSync`.
 
-State-machine parsing targets enum-backed workflow code. Enum constants become `STATE` nodes. Switch entries, state assignments, returns/yields, switch-expression arrow rules (`case A -> B`), and explicit `transition(from, to, event)` calls become `TRANSITION` edges. A directory is read in two passes, every enum first and then every file's transitions against all of them; state variables are recognised by declared enum type, and both ends of a transition must belong to one enum.
+State-machine parsing targets enum-backed workflow code. Enum constants become `STATE` nodes. Switch entries, state assignments, returns/yields, switch-expression arrow rules (`case A -> B`), and explicit `transition(from, to, event)` calls become `TRANSITION` edges. A directory is read in two passes, every enum first and then every file's transitions against all of them; state variables are recognised by declared enum type, and both ends of a transition must belong to one enum. When the graph holds states of several enums, each enum is a `Group`.
 
 ## Layout Tier
 
@@ -155,16 +155,21 @@ Rendering behavior:
 
 | Graph content | Renderer behavior |
 |---|---|
-| Class/module graph | UML-like boxes, edges routed around them, groups, arrow markers, legend |
+| Class/module graph | UML-like boxes, edges routed around them, groups, arrow markers |
 | `METHOD` nodes plus integer-labelled `CALLS` edges | Delegates to `SequenceDiagramRenderer` |
-| `STATE` nodes plus `TRANSITION` edges | Rounded state nodes with labelled transition arrows |
-| Node `properties.fields` or `properties.methods` | Renders UML compartments |
+| `STATE` nodes plus `TRANSITION` edges | Rounded state nodes with labelled transition arrows; a dot in a state transitions only leave, a double border on one they only enter |
+| Node `properties.fields` or `properties.methods` | Renders UML compartments in a monospace font, member types in a softer colour than names; a shortened line has the whole text as a tooltip |
 | `Group` entries | Renders bounding regions |
+| Several kinds of box, or any edge | A legend strip below the drawing, with a sample of each kind of box and edge drawn. A sequence diagram has one when it draws exceptions or try/catch frames |
 | Missing node coordinates | Skips those nodes safely |
 
 `EdgeRouter` decides where the edges of a class, module or state diagram run, from the boxes as they are drawn, so both layout engines get the same treatment and the IR carries no bend points. An edge attaches to the side facing the other box, and edges sharing a side are spread along it, up to 24px apart, in the order of the boxes they lead to. It is a straight line when that is clear of every other box. Otherwise `RoutingGrid` finds a way along lines beside the boxes, preferring few bends and lines no other edge uses. The search is bounded per diagram; an edge with no way round, or past the bound, is drawn straight. A label moves along its edge until it is clear of every box and earlier label, and stays in the middle when no such place exists. The canvas fits what is drawn, at least 320px wide, and its `viewBox` starts below zero when a frame or an edge does.
 
 `SequenceDiagramRenderer` derives participant lanes from method node IDs and ignores node coordinates, so `KartaCli` skips layout for an interaction graph rendered to SVG (not for `--format json`, which carries coordinates). `MermaidRenderer` and `DotRenderer` (`--format mermaid|dot`) write diagram source text and never need layout. It renders ordered messages, self-calls, exception propagation arrows, and try/catch frames when present. Each call tree starts with a row naming its entry method, with a line between one tree and the next. An activation bar spans everything a method does, from the call that starts it to its last call, and is nested when the method's lifeline is already active. A `throws` arrow follows the call it comes out of. A label longer than 40 characters loses its last parameters and keeps the full text as a tooltip; lanes are 220px apart, or wider where a label between neighbours needs it. Above 1,500px the headers are repeated under the lifelines, marked `data-node` instead of `id`. A frame encloses the calls its `owner` method makes to the group's members; a group without an owner falls back to every call to them.
+
+### Colours and the dark theme
+
+`Palette` holds every colour drawn. The SVG elements carry the light values as attributes, for programs that know no CSS variables, and the default stylesheet maps each to a variable such as `--karta-bg`, `--karta-surface`, `--karta-text` or `--karta-interface`. A page that inlines a diagram can set them: `svg { --karta-bg: #ffffff; }`. The dark values apply inside an element of class `dark`, and follow the reader's system when the SVG is opened on its own or through `<img>`. A CSS override passed to `render` replaces the default stylesheet, the variables and the dark theme included. `DiagramDetailsTest` fails for a colour that is drawn but missing from `Palette`, and for dark text below a 4.5:1 contrast.
 
 ### Svg Interactive Capabilities
 `HtmlViewerRenderer` builds the single-page diagram viewer (`viewer.html`, written by `--viewer`) from a list of rendered SVGs, embedding each as data so the page works from disk; see [`VIEWER.md`](VIEWER.md). It relies on structured markup in every rendered SVG:
@@ -240,7 +245,7 @@ mvn verify -DskipTests -DskipDiagrams=true
 | Add a layout algorithm | Implement `LayoutEngine`; keep dependencies out of input/render modules. |
 | Add an output format | Create a renderer that depends only on `code-karta-core`. |
 | Add a language | Implement a parser that maps that language into `Node`, `Edge`, and `Group`. |
-| Theme SVG output | Pass a CSS override to `SvgRenderer.render(graph, css)`. |
+| Theme SVG output | Set the `--karta-*` variables on an inlined SVG, or pass a CSS override to `SvgRenderer.render(graph, css)`. |
 | Add framework-aware grouping | Extend input parsers to emit `Group` entries from annotations or package rules. |
 
 When extending the project, preserve the IR boundary. New analysis belongs in input, spatial decisions belong in layout, visual decisions belong in render, and orchestration belongs in cli.

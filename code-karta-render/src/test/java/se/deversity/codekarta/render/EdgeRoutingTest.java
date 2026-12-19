@@ -239,7 +239,7 @@ class EdgeRoutingTest {
         double[] canvas = canvas(svg);
 
         assertTrue(canvas[2] <= 400, "width " + canvas[2]);
-        assertTrue(number(svg, "<rect x=\"([-0-9.]+)\"[^>]*width=\"220\\.0\"") >= canvas[0], "the legend fits");
+        assertTrue(number(svg, "<g class=\"legend\">\n<rect x=\"([-0-9.]+)\"") >= canvas[0], "the legend fits");
     }
 
     /** ELK puts a group's first box 12px from the origin, so the frame starts outside 0,0. */

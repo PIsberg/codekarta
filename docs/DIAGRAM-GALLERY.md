@@ -123,6 +123,8 @@ assignments in `run()` drive `StateMachineParser`'s linear-assignment detection:
 
 ![KartaCli pipeline state machine](diagrams/kartacli-state-machine-diagram.svg)
 
+The dot marks the state the machine starts in, the double border one it ends in.
+
 `StateMachineParser` recognises three distinct patterns, one per fixture in the shipping example —
 switch-case transitions, an explicit `transition(from, to, event)` DSL, and linear state
 assignments. See [`EXAMPLE-PROJECT.md`](EXAMPLE-PROJECT.md) for the three worked cases.

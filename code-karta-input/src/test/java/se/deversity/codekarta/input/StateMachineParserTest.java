@@ -8,6 +8,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -407,5 +408,30 @@ class StateMachineParserTest {
 
         assertTransition(graph, "Shipment.State.CREATED", "Shipment.State.DONE", "finish");
         assertTransition(graph, "Payment.State.CREATED", "Payment.State.DONE", "settle");
+    }
+
+    @Test
+    void severalEnumsAreFramedOneByOne(@TempDir Path dir) throws Exception {
+        Files.writeString(dir.resolve("Shop.java"), """
+            class Shop {
+                enum Order { NEW, PAID }
+                enum Mode { ON, OFF }
+                Order order;
+                void pay() { switch (order) { case NEW -> order = Order.PAID; default -> {} } }
+            }
+            """);
+
+        for (Graph graph : List.of(new StateMachineParser().parse(dir), new StateMachineParser().parsePerDirectory(dir).get(dir))) {
+            assertEquals(List.of("Shop.Order", "Shop.Mode"), graph.getGroups().stream().map(g -> g.getLabel()).toList());
+            assertEquals(List.of("Shop.Order.NEW", "Shop.Order.PAID"), List.copyOf(graph.getGroups().get(0).getMemberIds()));
+        }
+    }
+
+    @Test
+    void aSingleEnumNeedsNoFrame(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("Order.java");
+        Files.writeString(file, "enum Order { NEW, PAID; Order next() { return switch (this) { case NEW -> PAID; case PAID -> PAID; }; } }");
+
+        assertTrue(new StateMachineParser().parse(file).getGroups().isEmpty());
     }
 }
