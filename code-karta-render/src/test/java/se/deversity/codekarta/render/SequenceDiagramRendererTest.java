@@ -94,6 +94,26 @@ class SequenceDiagramRendererTest {
                 "EXCEPTION_PROPAGATION must be last");
     }
 
+    /** Every throws arrow was drawn after the last call of the whole diagram, away from its cause (#314). */
+    @Test
+    void anExceptionFollowsTheCallItComesOutOf() {
+        Graph graph = callGraph(new String[][] {
+                {"A.run", "B.find", "1"},
+                {"B.find", "C.load", "1"},
+                {"A.run", "C.next", "2"}},
+                "A.run", "B.find", "C.load", "C.next");
+        graph.addNode(new Node("exception:Boom", "EXCEPTION", "Boom"));
+        graph.addEdge(new Edge("x0", "A.run", "exception:Boom", "EXCEPTION_PROPAGATION"));
+        Edge propagated = new Edge("x1", "B.find", "A.run", "EXCEPTION_PROPAGATION");
+        propagated.setLabel("throws IOException");
+        graph.addEdge(propagated);
+
+        List<SequenceDiagramRenderer.Message> messages = new SequenceDiagramRenderer(renderer).orderMessages(graph);
+
+        assertEquals(List.of("1: find", "1: load", "throws IOException", "2: next", "throws Boom"),
+                messages.stream().map(SequenceDiagramRenderer.Message::label).toList());
+    }
+
     // ------------------------------------------------------------------ SVG structure
 
     @Test

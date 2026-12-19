@@ -202,6 +202,27 @@ class ExceptionFlowParserTest {
                 "outer() must propagate to exception-type node");
     }
 
+    /** The arrow back to the caller said only "throws", once per call, and two exception types shared one edge id (#314). */
+    @Test
+    void propagationToACallerNamesEachExceptionTypeOnce(@TempDir Path dir) throws Exception {
+        Graph graph = parser.parse(write(dir, "Twice.java", """
+                public class Twice {
+                    void load() throws java.io.IOException, IllegalStateException {
+                    }
+                    void run() {
+                        load();
+                        load();
+                    }
+                }
+                """));
+
+        java.util.List<se.deversity.codekarta.core.model.Edge> thrown = graph.getEdges().stream()
+                .filter(e -> EdgeType.EXCEPTION_PROPAGATION.equals(e.getType())).toList();
+        assertEquals(java.util.List.of("throws IOException", "throws IllegalStateException"),
+                thrown.stream().map(e -> e.getLabel()).toList());
+        assertEquals(2, thrown.stream().map(e -> e.getId()).distinct().count(), "edge ids are unique");
+    }
+
     // ── Fault tolerance ──────────────────────────────────────────────────────
 
     @Test

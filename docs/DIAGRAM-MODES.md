@@ -54,6 +54,9 @@ java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
 Parses one Java file into method nodes and ordered call edges. The default file mode also includes
 exception propagation and try/catch regions when the parser can identify them.
 
+Read it from the top: each call tree opens with the name of its entry method, a bar on a lifeline
+shows how long a method is active, and a red dashed `throws` arrow follows the call it comes out of.
+
 ```bash
 java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
   --input code-karta-cli/src/main/java/se/deversity/codekarta/cli/KartaCli.java \
@@ -68,7 +71,7 @@ Use `--sequence-only` when you want a cleaner call graph without exception-flow 
 java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
   --input code-karta-input/src/main/java/se/deversity/codekarta/input/parser/CallSequenceParser.java \
   --output docs/diagrams \
-  --sequence-only
+  --sequence-only --exclude com.github.javaparser.*
 ```
 
 ## Multi-File Stitched Sequence Diagram

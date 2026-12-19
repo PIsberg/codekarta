@@ -106,13 +106,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const svg = document.querySelector('svg');
   if (!svg) return;
   const nodes = Array.from(svg.querySelectorAll('g')).filter(g => g.querySelector('.node-rect'));
+  const idOf = n => n.id || n.getAttribute('data-node');
   const edges = Array.from(svg.querySelectorAll('.edge-line, .edge-label'));
   nodes.forEach(node => {
     node.style.cursor = 'pointer';
     node.addEventListener('mouseenter', () => {
-      const nodeId = node.id;
+      const nodeId = idOf(node);
       nodes.forEach(n => {
-        if (n.id !== nodeId) {
+        if (idOf(n) !== nodeId) {
           n.style.opacity = '0.15';
           n.style.transition = 'opacity 0.2s ease';
         }
@@ -145,7 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
       nodes.forEach(n => {
-        if (connectedNodeIds.has(n.id)) {
+        if (connectedNodeIds.has(idOf(n))) {
           n.style.opacity = '1';
         }
       });

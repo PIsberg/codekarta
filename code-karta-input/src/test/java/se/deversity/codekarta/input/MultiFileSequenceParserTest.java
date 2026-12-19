@@ -54,6 +54,50 @@ class MultiFileSequenceParserTest {
     }
 
     /**
+     * A call with an argument the solver cannot type falls back to the name in the source. That
+     * was the simple name, so one class had two lifelines, demo.util.Ids and Ids (#314).
+     */
+    @Test
+    void anUnresolvedStaticCallLandsOnTheQualifiedLifelineOfItsClass(@TempDir Path sourceRoot) throws Exception {
+        Files.createDirectories(sourceRoot.resolve("demo/util"));
+        Files.createDirectories(sourceRoot.resolve("demo/one"));
+        Files.createDirectories(sourceRoot.resolve("demo/two"));
+        write(sourceRoot.resolve("demo/util"), "Ids.java", """
+                package demo.util;
+                public class Ids {
+                    public static String of(String a) { return a; }
+                    public static String of(String a, int b) { return a; }
+                    public static String plain(Object a) { return ""; }
+                }
+                """);
+        write(sourceRoot.resolve("demo/one"), "Twin.java", "package demo.one; public class Twin { public static void go(Object o) {} }");
+        write(sourceRoot.resolve("demo/two"), "Twin.java", "package demo.two; public class Twin { public static void go(Object o) {} }");
+        write(sourceRoot, "App.java", """
+                import demo.util.Ids;
+                import demo.one.Twin;
+                import org.missing.Lib;
+                public class App {
+                    void run(Lib lib) {
+                        Ids.of("x");
+                        Ids.of(lib.name());
+                        Ids.of(lib.name(), 1);
+                        Ids.plain(lib.name());
+                        Twin.go(lib.name());
+                        Lib.each(Ids::plain);
+                        Lib.each(Twin::go);
+                    }
+                }
+                """);
+
+        Graph graph = parser.parse(sourceRoot);
+
+        assertEquals(java.util.List.of("demo.util.Ids.of(String)", "demo.util.Ids.of(String)",
+                        "demo.util.Ids.of(String,int)", "demo.util.Ids.plain", "Twin.go", "demo.util.Ids.plain"),
+                graph.getEdges().stream().filter(e -> "App.run".equals(e.getSourceId())).map(e -> e.getTargetId()).toList(),
+                "Twin is declared twice in the project, so its simple name is left as written");
+    }
+
+    /**
      * Solving App::check needs the overload of the method it is handed to, which can fail, or on a
      * library class depend on the JVM's reflection order: CI drew one call more than the committed
      * diagram (#295). The reference names its class, so the call is there either way.

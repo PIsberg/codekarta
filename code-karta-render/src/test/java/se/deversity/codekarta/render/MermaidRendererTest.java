@@ -44,8 +44,8 @@ class MermaidRendererTest {
                     participant p1 as B
                     participant p2 as Boom
                     p0->>p1: 1: find
-                    p0->>p0: 2: helper
                     p1--xp2: throws Boom
+                    p0->>p0: 2: helper
                 """, renderer.render(sequenceGraph()));
     }
 

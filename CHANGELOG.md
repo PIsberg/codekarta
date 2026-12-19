@@ -11,8 +11,22 @@ each version heading is the complete record.
 
 ## [Unreleased]
 
+### Changed
+
+- **Sequence diagrams show who is calling.** Each call tree starts with the name of its entry method and
+  is separated from the one before, and an activation bar spans everything a method does instead of
+  26px at each callee. Diagrams over 1,500px tall repeat the participant headers at the bottom. (#314)
+- **`throws` arrows sit next to the call they come out of**, instead of after the last call of the
+  diagram, in SVG and Mermaid. An arrow back to a caller names the exception: the
+  `EXCEPTION_PROPAGATION` edge now carries `throws IOException` as its label in every format, its id
+  includes the exception type, and a caller that calls twice gets one edge, not two. (#314)
+
 ### Fixed
 
+- **A class has one lifeline in directory sequence diagrams.** A static call the symbol solver could
+  not resolve was drawn under the simple name, next to the qualified one. (#314)
+- **Long message labels no longer run through the next lifeline.** Lanes widen to fit, and a label
+  over 40 characters is shortened, with the full text as a tooltip. (#314)
 - **Single-file sequence diagrams no longer draw lifelines for variable names or inline JDK types.**
   An untyped lambda parameter (`o -> o.ship()`) takes the element type of the collection, stream,
   optional or map it comes from when the file declares it, and the call is left out otherwise.
