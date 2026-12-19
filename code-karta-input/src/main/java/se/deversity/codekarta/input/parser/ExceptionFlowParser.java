@@ -16,12 +16,10 @@ import se.deversity.codekarta.core.model.Node;
 import se.deversity.codekarta.core.model.NodeType;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.logging.Logger;
@@ -74,7 +72,7 @@ public class ExceptionFlowParser {
             ParserSupport.forEachIncludedClass(cu, customExcludes, graph, (classDecl, className) -> {
 
                 // callee node-id → [caller method-ids] (used in pass 2)
-                Map<String, List<String>> callersOf = new HashMap<>();
+                Map<String, Set<String>> callersOf = new HashMap<>();
                 // methodId → declared exception simple names
                 Map<String, Set<String>> methodThrows = new LinkedHashMap<>();
 
@@ -108,7 +106,7 @@ public class ExceptionFlowParser {
                                 methodId, callee.id(), EdgeType.CALLS);
                         edge.setLabel(String.valueOf(n));
                         graph.addEdge(edge);
-                        callersOf.computeIfAbsent(callee.id(), k -> new ArrayList<>()).add(methodId);
+                        callersOf.computeIfAbsent(callee.id(), k -> new LinkedHashSet<>()).add(methodId);
                     });
 
                     // Walk for try-catch → catch-boundary groups
@@ -125,11 +123,8 @@ public class ExceptionFlowParser {
                             ? methodId.substring(methodId.lastIndexOf('.') + 1)
                             : methodId;
 
-                    List<String> callers = new ArrayList<>(
-                            callersOf.getOrDefault(methodId, Collections.emptyList()));
-                    callersOf.getOrDefault(simpleName, Collections.emptyList()).stream()
-                            .filter(c -> !callers.contains(c))
-                            .forEach(callers::add);
+                    Set<String> callers = new LinkedHashSet<>(callersOf.getOrDefault(methodId, Set.of()));
+                    callers.addAll(callersOf.getOrDefault(simpleName, Set.of()));
 
                     if (callers.isEmpty()) {
                         // No in-scope caller — edge to a synthetic exception-type node
@@ -139,9 +134,12 @@ public class ExceptionFlowParser {
                                 methodId + "-propagates-" + exType,
                                 methodId, exNodeId, EdgeType.EXCEPTION_PROPAGATION));
                     } else {
-                        callers.forEach(caller -> graph.addEdge(new Edge(
-                                methodId + "-propagates-to-" + caller,
-                                methodId, caller, EdgeType.EXCEPTION_PROPAGATION)));
+                        callers.forEach(caller -> {
+                            Edge edge = new Edge(methodId + "-propagates-" + exType + "-to-" + caller,
+                                    methodId, caller, EdgeType.EXCEPTION_PROPAGATION);
+                            edge.setLabel("throws " + exType.substring(exType.lastIndexOf('.') + 1));
+                            graph.addEdge(edge);
+                        });
                     }
                 }));
             });

@@ -113,7 +113,7 @@ public class MultiFileSequenceParser {
         ParsedSources sources = parseSources(sourceRoot, files);
         Graph graph = new Graph();
         for (ParsedFile parsed : sources.files()) {
-            parseFile(parsed.cu(), graph, sources.projectClasses());
+            parseFile(parsed.cu(), graph, sources);
         }
         pruneToMaxDepth(graph);
         return graph;
@@ -142,7 +142,7 @@ public class MultiFileSequenceParser {
         byDirectory.forEach((dir, cus) -> {
             Graph graph = new Graph();
             for (CompilationUnit cu : cus) {
-                parseFile(cu, graph, sources.projectClasses());
+                parseFile(cu, graph, sources);
             }
             pruneToMaxDepth(graph);
             graphs.put(dir, graph);
@@ -152,7 +152,9 @@ public class MultiFileSequenceParser {
 
     private record ParsedFile(Path file, CompilationUnit cu) {}
 
-    private record ParsedSources(List<ParsedFile> files, Set<String> projectClasses) {}
+    /** {@code uniqueTypes}: the project's types by simple name, leaving out a name that two of them share. */
+    private record ParsedSources(List<ParsedFile> files, Set<String> projectClasses,
+                                 Map<String, TypeDeclaration<?>> uniqueTypes) {}
 
     private ParsedSources parseSources(Path sourceRoot, List<Path> files) {
         CombinedTypeSolver typeSolver = new CombinedTypeSolver(new ReflectionTypeSolver(false));
@@ -182,12 +184,25 @@ public class MultiFileSequenceParser {
                 log.warning("Failed to parse " + file + ": " + e.getMessage());
             }
         }
-        return new ParsedSources(parsed, projectClasses);
+        return new ParsedSources(parsed, projectClasses, uniqueTypes(parsed));
     }
 
-    private void parseFile(CompilationUnit cu, Graph graph, Set<String> projectClasses) {
-        try {
+    private static Map<String, TypeDeclaration<?>> uniqueTypes(List<ParsedFile> files) {
+        Map<String, List<TypeDeclaration<?>>> bySimpleName = new java.util.HashMap<>();
+        files.forEach(f -> ParserSupport.methodBearingTypes(f.cu()).forEach(type ->
+                bySimpleName.computeIfAbsent(type.getNameAsString(), k -> new java.util.ArrayList<>()).add(type)));
+        Map<String, TypeDeclaration<?>> unique = new java.util.HashMap<>();
+        bySimpleName.forEach((name, types) -> {
+            if (types.size() == 1) {
+                unique.put(name, types.get(0));
+            }
+        });
+        return unique;
+    }
 
+    private void parseFile(CompilationUnit cu, Graph graph, ParsedSources sources) {
+        Set<String> projectClasses = sources.projectClasses();
+        try {
             ParserSupport.methodBearingTypes(cu).forEach(classDecl -> {
                 String className = classDecl.getFullyQualifiedName().orElse(classDecl.getNameAsString());
                 if (FilterMatcher.matchesAny(className, customExcludes)) {
@@ -211,14 +226,14 @@ public class MultiFileSequenceParser {
                     method.accept(new VoidVisitorAdapter<Void>() {
                         @Override
                         public void visit(MethodCallExpr call, Void arg) {
-                            record(resolveCallee(call, className, classDecl), call.getNameAsString());
+                            record(resolveCallee(call, className, classDecl, sources.uniqueTypes()), call.getNameAsString());
                             super.visit(call, null);
                         }
 
                         // this::convert, processor::handle, Type::new: calls too (#271)
                         @Override
                         public void visit(MethodReferenceExpr ref, Void arg) {
-                            record(resolveReference(ref, className, classDecl), ref.getIdentifier());
+                            record(resolveReference(ref, className, classDecl, sources.uniqueTypes()), ref.getIdentifier());
                             super.visit(ref, null);
                         }
 
@@ -259,15 +274,9 @@ public class MultiFileSequenceParser {
         }
     }
 
-    /**
-     * Resolves a call to a {@code Class.method} node id, or {@code null} when the
-     * callee cannot be attributed to a named type. Callers filter the result
-     * against the project-class set, so returning a variable name, a raw
-     * expression string, or a bare static-import name here would leak
-     * non-project participants into the diagram — skip those instead.
-     */
-    /** A method reference's target, by the symbol solver, else {@code this::name} or {@code Owner::name} within the owner. */
-    private String resolveReference(MethodReferenceExpr ref, String ownerClass, TypeDeclaration<?> owner) {
+    /** A method reference's target, by the symbol solver, else by the name of the class it is written with. */
+    private String resolveReference(MethodReferenceExpr ref, String ownerClass, TypeDeclaration<?> owner,
+                                    Map<String, TypeDeclaration<?>> uniqueTypes) {
         if (MethodIds.CONSTRUCTOR.equals(ref.getIdentifier())) {
             return constructorReference(ref);
         }
@@ -276,9 +285,13 @@ public class MultiFileSequenceParser {
         } catch (Exception ignored) {
             // Symbol resolution unavailable for this reference
         }
-        boolean toOwner = ref.getScope().isThisExpr()
-                || ref.getScope().toString().equals(owner.getNameAsString()); // Owner::name
-        return toOwner ? MethodIds.forReference(ownerClass, owner, ref.getIdentifier()) : null;
+        String scope = ref.getScope().toString();
+        if (ref.getScope().isThisExpr() || scope.equals(owner.getNameAsString())) { // this::name, Owner::name
+            return MethodIds.forReference(ownerClass, owner, ref.getIdentifier());
+        }
+        TypeDeclaration<?> type = uniqueTypes.get(scope); // Other::name
+        return type == null ? null
+                : MethodIds.forReference(type.getFullyQualifiedName().orElse(scope), type, ref.getIdentifier());
     }
 
     /** {@code Type::new}: the referenced type's constructor, the only or else the first declared one. */
@@ -304,7 +317,15 @@ public class MultiFileSequenceParser {
         }
     }
 
-    private String resolveCallee(MethodCallExpr call, String ownerClass, TypeDeclaration<?> owner) {
+    /**
+     * Resolves a call to a {@code Class.method} node id, or {@code null} when the
+     * callee cannot be attributed to a named type. Callers filter the result
+     * against the project-class set, so returning a variable name, a raw
+     * expression string, or a bare static-import name here would leak
+     * non-project participants into the diagram — skip those instead.
+     */
+    private String resolveCallee(MethodCallExpr call, String ownerClass, TypeDeclaration<?> owner,
+                                 Map<String, TypeDeclaration<?>> uniqueTypes) {
         try {
             ResolvedMethodDeclaration resolved = call.resolve();
             return MethodIds.forResolved(resolved);
@@ -314,11 +335,15 @@ public class MultiFileSequenceParser {
         if (call.getScope().isPresent()) {
             Expression scope = call.getScope().get();
             if (scope.isNameExpr()) {
-                return scope.asNameExpr().getNameAsString() + "." + call.getNameAsString();
+                // The qualified name every solved call to the type uses: the simple one drew the
+                // same class a second lifeline (issue #314).
+                String name = scope.asNameExpr().getNameAsString();
+                TypeDeclaration<?> type = uniqueTypes.get(name);
+                return type == null ? name + "." + call.getNameAsString()
+                        : calleeIn(type.getFullyQualifiedName().orElse(name), type, call);
             }
             if (scope.isThisExpr()) {
-                String own = MethodIds.forLocalCall(ownerClass, owner, call);
-                return own != null ? own : ownerClass + "." + call.getNameAsString();
+                return calleeIn(ownerClass, owner, call);
             }
             return null; // constructor/cast/chained expression scopes — not attributable
         }
@@ -326,8 +351,13 @@ public class MultiFileSequenceParser {
         return MethodIds.forLocalCall(ownerClass, owner, call);
     }
 
+    private static String calleeIn(String typeName, TypeDeclaration<?> type, MethodCallExpr call) {
+        String declared = MethodIds.forLocalCall(typeName, type, call);
+        return declared != null ? declared : typeName + "." + call.getNameAsString();
+    }
+
     @AIKeepInSync(
-        mirrors = "se.deversity.codekarta.render.SequenceDiagramRenderer#orderMessages",
+        mirrors = "se.deversity.codekarta.render.SequenceDiagramRenderer#walk",
         reason = "Both decide where a call tree starts: a METHOD no other method calls (self-calls do not count), then, for a cycle nothing outside calls, its first method in graph order. The tiers cannot share code (input and render may not reference each other), so they are two copies; if they disagree, --max-depth keeps a tree the renderer never draws, or the reverse (issue #229).",
         enforcedBy = "MultiFileSequenceParserTest.maxDepthKeepsTheCallTreeOfARecursiveEntryMethod / maxDepthCountsFromTheFirstMethodOfACycleWithNoOutsideCaller, and the SequenceDiagramRendererTest twins")
     private void pruneToMaxDepth(Graph graph) {
@@ -351,7 +381,7 @@ public class MultiFileSequenceParser {
         //    other method calls, then, for a cycle nothing outside calls, its first method in
         //    graph order. Depths are computed in full before pruning, so a method beyond the
         //    limit is not mistaken for an unreached cycle and restarted at 0. Kept in step with
-        //    SequenceDiagramRenderer.orderMessages, which must agree on where a tree starts.
+        //    SequenceDiagramRenderer.walk, which must agree on where a tree starts.
         java.util.Map<String, Integer> depths = new java.util.HashMap<>();
         java.util.Deque<String> queue = new java.util.ArrayDeque<>();
         for (Node node : graph.getNodes()) {
