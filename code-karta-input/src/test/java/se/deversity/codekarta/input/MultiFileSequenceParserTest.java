@@ -53,6 +53,30 @@ class MultiFileSequenceParserTest {
         assertTrue(stitched, "Service.run must have a CALLS edge targeting Repo.find (resolved or scope-based)");
     }
 
+    /**
+     * Solving App::check needs the overload of the method it is handed to, which can fail, or on a
+     * library class depend on the JVM's reflection order: CI drew one call more than the committed
+     * diagram (#295). The reference names its class, so the call is there either way.
+     */
+    @Test
+    void aReferenceToTheClassesOwnMethodIsACallEvenWhenItsTargetCannotBeSolved(@TempDir Path sourceRoot) throws Exception {
+        write(sourceRoot, "App.java", """
+                import org.missing.Lib;
+                public class App {
+                    void run() {
+                        Lib.each(App::check);
+                        Lib.each(String::trim);
+                    }
+                    static boolean check(String s) { return true; }
+                }
+                """);
+
+        Graph graph = parser.parse(sourceRoot);
+
+        assertEquals(java.util.List.of("App.run -> App.check"), graph.getEdges().stream()
+                .map(e -> e.getSourceId() + " -> " + e.getTargetId()).toList());
+    }
+
     @Test
     void callEdgesCarrySequenceLabel(@TempDir Path sourceRoot) throws Exception {
         write(sourceRoot, "A.java", """

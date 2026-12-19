@@ -269,6 +269,191 @@ class CallSequenceParserTest {
                 "the lambda's repo is an Other, not the Repo field");
     }
 
+    // --- variable names and inline JDK types are not participants (#313) ---
+
+    /** p -> p.touch() drew a lifeline called p. The element type of the receiver names it instead. */
+    @Test
+    void anUntypedLambdaParameterTakesTheElementTypeOfItsReceiver(@TempDir Path dir) throws Exception {
+        Graph graph = parser.parse(write(dir, "L.java", """
+                import java.util.List;
+                import java.util.Map;
+                import java.util.Optional;
+                public class L {
+                    private final List<? extends Order> orders = List.of();
+                    private Book book;
+                    void field() { orders.forEach(o -> o.ship()); }
+                    void viaThis() { this.orders.forEach(o -> o.ship()); }
+                    void pipeline() { orders.stream().filter(o -> o.isOpen()).sorted().forEach(o -> o.ship()); }
+                    void localMethod() { latest().ifPresent(o -> o.ship()); }
+                    void fileMethod() { book.entries().forEach(o -> o.ship()); }
+                    void map(Map<Customer, Order> m) { m.forEach((c, o) -> { c.greet(); o.ship(); }); }
+                    void mapValues(Map<Customer, Order> m) { m.values().forEach(o -> o.ship()); }
+                    void nested(List<Customer> cs) { cs.forEach(c -> c.orders().forEach(o -> o.ship())); }
+                    Optional<Order> latest() { return Optional.empty(); }
+                }
+                class Order { void ship() {} boolean isOpen() { return true; } }
+                class Customer { void greet() {} List<Order> orders() { return List.of(); } }
+                class Book { List<Order> entries() { return List.of(); } }
+                """));
+
+        assertEquals(List.of("1 L.field -> Order.ship"), orderedCallsFrom(graph, "L.field"));
+        assertEquals(List.of("1 L.viaThis -> Order.ship"), orderedCallsFrom(graph, "L.viaThis"));
+        assertTrue(hasCallEdge(graph, "L.pipeline", "Order.isOpen"));
+        assertTrue(hasCallEdge(graph, "L.pipeline", "Order.ship"));
+        assertTrue(hasCallEdge(graph, "L.localMethod", "Order.ship"));
+        assertTrue(hasCallEdge(graph, "L.fileMethod", "Order.ship"));
+        assertEquals(List.of("1 L.map -> Customer.greet", "2 L.map -> Order.ship"), orderedCallsFrom(graph, "L.map"));
+        assertEquals(List.of("1 L.mapValues -> Order.ship"), orderedCallsFrom(graph, "L.mapValues"));
+        assertTrue(hasCallEdge(graph, "L.nested", "Customer.orders"));
+        assertTrue(hasCallEdge(graph, "L.nested", "Order.ship"));
+        assertEquals(java.util.Set.of("L", "Order", "Customer", "Book"), participants(graph));
+    }
+
+    /** When nothing in the file tells the type, the call is left out rather than drawn on a lane named after the variable. */
+    @Test
+    void aCallOnAnUntypedLambdaParameterOfUnknownTypeIsSkipped(@TempDir Path dir) throws Exception {
+        Graph graph = parser.parse(write(dir, "U.java", """
+                import java.util.List;
+                public class U<T> {
+                    private List<T> items;
+                    void go(Registry registry) {
+                        registry.each(p -> p.getType());
+                        registry.all().forEach(v -> v.render());
+                        items.forEach(t -> t.render());
+                        Handler h = e -> e.render();
+                        helper();
+                    }
+                    void helper() {}
+                }
+                """));
+
+        assertEquals(java.util.Set.of("U.go -> Registry.each", "U.go -> Registry.all", "U.go -> U.helper"), callEdges(graph));
+    }
+
+    /** instanceof, switch and record patterns declare variables too; record.price() drew a lifeline called record. */
+    @Test
+    void patternVariablesTakeTheirDeclaredType(@TempDir Path dir) throws Exception {
+        Graph graph = parser.parse(write(dir, "T.java", """
+                public class T {
+                    private Order s;
+                    void test(Object x) {
+                        if (x instanceof Circle c && c.isRound()) { c.draw(); }
+                    }
+                    void early(Object x) {
+                        if (!(x instanceof Circle c)) { return; }
+                        c.draw();
+                    }
+                    void choose(Object x) {
+                        switch (x) {
+                            case Circle s -> s.draw();
+                            case Square s -> s.paint();
+                            case Pair(Circle left, var right) -> { left.draw(); right.paint(); }
+                            default -> s.ship();
+                        }
+                    }
+                }
+                record Pair(Circle left, Square right) {}
+                class Circle { boolean isRound() { return true; } void draw() {} }
+                class Square { void paint() {} }
+                class Order { void ship() {} }
+                """));
+
+        assertEquals(List.of("1 T.test -> Circle.isRound", "2 T.test -> Circle.draw"), orderedCallsFrom(graph, "T.test"));
+        assertEquals(List.of("1 T.early -> Circle.draw"), orderedCallsFrom(graph, "T.early"));
+        assertEquals(List.of("1 T.choose -> Circle.draw", "2 T.choose -> Square.paint", "3 T.choose -> Circle.draw",
+                        "4 T.choose -> Order.ship"), orderedCallsFrom(graph, "T.choose"),
+                "each case sees its own s, default sees the field, and right has no readable type");
+    }
+
+    /** A nested class reads the fields of the classes around it; commandSpec.validate() drew a lifeline called commandSpec. */
+    @Test
+    void aFieldOfAnEnclosingClassKeepsItsTypeInANestedClass(@TempDir Path dir) throws Exception {
+        Graph graph = parser.parse(write(dir, "O.java", """
+                public class O {
+                    private Repo repo;
+                    private Repo shadowed;
+                    class Inner {
+                        private Clock shadowed;
+                        void go() { repo.find(); shadowed.tick(); }
+                    }
+                }
+                class Repo { void find() {} }
+                class Clock { void tick() {} }
+                """));
+
+        assertEquals(List.of("1 Inner.go -> Repo.find", "2 Inner.go -> Clock.tick"), orderedCallsFrom(graph, "Inner.go"));
+    }
+
+    /** java.util.Properties written in place has no import to be recognised by, and Map.Entry is imported as Map. */
+    @Test
+    void jdkTypesNamedInPlaceAreNotParticipants(@TempDir Path dir) throws Exception {
+        Graph graph = parser.parse(write(dir, "J.java", """
+                import java.util.Map;
+                public class J {
+                    private static final java.util.regex.Pattern P = java.util.regex.Pattern.compile("x");
+                    void go(Map<String, String> m, java.io.InputStream in) throws Exception {
+                        java.util.Properties props = new java.util.Properties();
+                        props.load(in);
+                        P.matcher("x").find();
+                        P.asPredicate();
+                        new java.util.Properties().load(in);
+                        defaults().load(in);
+                        for (Map.Entry<String, String> e : m.entrySet()) { e.getKey(); }
+                        first(m).getValue();
+                        m.forEach(java.util.Objects::requireNonNullElse);
+                        helper();
+                    }
+                    java.util.Properties defaults() { return new java.util.Properties(); }
+                    Map.Entry<String, String> first(Map<String, String> m) { return null; }
+                    void helper() {}
+                }
+                """));
+
+        assertEquals(List.of("1 J.go -> J.defaults", "2 J.go -> J.first", "3 J.go -> J.helper"),
+                orderedCallsFrom(graph, "J.go"));
+        assertEquals(java.util.Set.of("J"), participants(graph));
+    }
+
+    /** A JDK type is written in full precisely when a project type has its simple name: that one must stay. */
+    @Test
+    void aProjectTypeSharingAnInlineJdkTypesNameIsStillDrawn(@TempDir Path dir) throws Exception {
+        Graph graph = parser.parse(write(dir, "D.java", """
+                import com.example.calendar.Date;
+                public class D {
+                    void go(Date ours, java.util.Date theirs, com.example.other.Clock clock) {
+                        ours.advance();
+                        theirs.toInstant();
+                        clock.tick();
+                    }
+                }
+                """));
+
+        assertEquals(List.of("1 D.go -> Date.advance", "2 D.go -> Clock.tick"), orderedCallsFrom(graph, "D.go"));
+    }
+
+    /** Participants carry simple names, so a package pattern could not reach an imported library type. */
+    @Test
+    void aPackageExcludeDropsReceiversImportedFromThatPackage(@TempDir Path dir) throws Exception {
+        Path file = write(dir, "X.java", """
+                import org.lib.ast.Expr;
+                import com.example.Repo;
+                public class X {
+                    void go(Expr expr, Repo repo) { expr.render(); repo.find(); }
+                }
+                """);
+
+        assertEquals(java.util.Set.of("X.go -> Expr.render", "X.go -> Repo.find"), callEdges(parser.parse(file)));
+        assertEquals(java.util.Set.of("X.go -> Repo.find"),
+                callEdges(new CallSequenceParser(java.util.Set.of("org.lib.*")).parse(file)));
+    }
+
+    /** The lifelines the renderer would draw: class nodes, and the owner part of every method id. */
+    private static java.util.Set<String> participants(Graph graph) {
+        return graph.getNodes().stream()
+                .map(n -> "METHOD".equals(n.getType()) ? n.getId().replaceFirst("\\.[^.]*$", "") : n.getId())
+                .collect(java.util.stream.Collectors.toSet());
+    }
+
     private static java.util.Set<String> callEdges(Graph graph) {
         return graph.getEdges().stream()
                 .filter(e -> "CALLS".equals(e.getType()))

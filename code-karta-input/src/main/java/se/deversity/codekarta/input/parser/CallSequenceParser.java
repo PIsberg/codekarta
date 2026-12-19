@@ -1,12 +1,7 @@
 package se.deversity.codekarta.input.parser;
 
 import com.github.javaparser.ast.CompilationUnit;
-import com.github.javaparser.ast.body.CallableDeclaration;
-import com.github.javaparser.ast.body.Parameter;
-import com.github.javaparser.ast.body.RecordDeclaration;
 import com.github.javaparser.ast.body.TypeDeclaration;
-import com.github.javaparser.ast.body.VariableDeclarator;
-import com.github.javaparser.ast.expr.Expression;
 import com.github.javaparser.ast.expr.MethodCallExpr;
 import se.deversity.codekarta.core.model.Edge;
 import se.deversity.codekarta.core.model.Graph;
@@ -43,11 +38,9 @@ public class CallSequenceParser {
         Graph graph = new Graph();
         try {
             CompilationUnit cu = ParserSupport.parseJava21(sourceFile);
-            Set<String> externalTypes = SequenceFilterUtil.externalTypeNames(cu);
+            Set<String> externalTypes = SequenceFilterUtil.externalTypeNames(cu, customExcludes);
             ParserSupport.forEachIncludedClass(cu, customExcludes, graph, (classDecl, className) -> {
 
-                // Return-type map for resolving chained local calls, e.g. resolveLayout(x).layout(g)
-                Map<String, String> returnTypes = ParserSupport.returnTypesOf(classDecl);
                 Map<String, TypeDeclaration<?>> fileTypes = typesByName(cu);
 
                 // Direct methods and constructors only: findAll would reach into nested and
@@ -61,8 +54,9 @@ public class CallSequenceParser {
                         return;
                     }
                     graph.addNodeIfAbsent(new Node(qualifiedMethod, "METHOD", label));
-                    SingleFileCallees callees = new SingleFileCallees(className, classDecl, returnTypes,
-                            receiverTypes(classDecl, method, returnTypes), fileTypes, externalTypes, customExcludes);
+                    SingleFileCallees callees = new SingleFileCallees(className, classDecl,
+                            new ReceiverTypes(className, classDecl, method, fileTypes),
+                            fileTypes, externalTypes, customExcludes);
 
                     int[] order = { 0 };
                     SingleFileCallees.forEachCall(method, callees, callee -> {
@@ -79,75 +73,6 @@ public class CallSequenceParser {
             log.warning("Failed to parse " + sourceFile + ": " + e.getMessage());
         }
         return graph;
-    }
-
-    /**
-     * Resolves a scope expression to a simple class/variable name.
-     * Returns null when the scope is too complex to represent (skip the call).
-     */
-    static String resolveScope(Expression scope, Map<String, String> returnTypes, String thisClass,
-                               Map<String, String> varTypes) {
-        if (scope.isNameExpr()) {
-            String name = scope.asNameExpr().getNameAsString();
-            if (!varTypes.containsKey(name)) {
-                return name; // not a variable in scope: a type name (static call) or unknown
-            }
-            String type = varTypes.get(name);
-            if (type == null) {
-                return name; // a variable whose type cannot be read (untyped lambda parameter)
-            }
-            return type.endsWith("[]") ? null : type; // arrays have no domain methods
-        }
-        if (scope.isThisExpr())            return thisClass;
-        if (scope.isObjectCreationExpr())  return scope.asObjectCreationExpr().getType().getNameAsString();
-        if (scope.isMethodCallExpr()) {
-            MethodCallExpr inner = scope.asMethodCallExpr();
-            // local method call as scope: resolveLayout(x).layout(g) → use declared return type
-            if (inner.getScope().isEmpty()) return returnTypes.get(inner.getNameAsString());
-        }
-        return null; // field access chains, cast expressions, etc. — skip
-    }
-
-    /**
-     * Variable name → declared raw simple type for every field of {@code classDecl} (record
-     * components included) and every parameter and local of {@code method}, catch and for-each
-     * variables included. Locals win over fields of the same name. A {@code var} takes the type
-     * of {@code new T(...)} or of a local method it is assigned from; a variable whose type
-     * cannot be read (an untyped lambda parameter, an unresolvable {@code var}) maps to
-     * {@code null}, so it is drawn by name rather than mistaken for a same-named field.
-     *
-     * <p>Without this the receiver of {@code matcher.find()} was the string {@code matcher}: it
-     * escaped the stdlib filter, which knows type names, and every variable of one type drew a
-     * lifeline of its own (issue #268).
-     */
-    static Map<String, String> receiverTypes(TypeDeclaration<?> classDecl, CallableDeclaration<?> method,
-                                             Map<String, String> returnTypes) {
-        Map<String, String> types = new HashMap<>();
-        if (classDecl instanceof RecordDeclaration record) {
-            record.getParameters().forEach(p -> types.put(p.getNameAsString(), MethodIds.simpleType(p.getType())));
-        }
-        classDecl.getFields().forEach(field -> field.getVariables().forEach(v ->
-                types.put(v.getNameAsString(), declaredType(v, returnTypes))));
-        method.findAll(Parameter.class).forEach(p -> types.put(p.getNameAsString(),
-                p.getType().isUnknownType() ? null
-                        : MethodIds.simpleType(p.getType()) + (p.isVarArgs() ? "[]" : "")));
-        method.findAll(VariableDeclarator.class).forEach(v ->
-                types.put(v.getNameAsString(), declaredType(v, returnTypes)));
-        return types;
-    }
-
-    private static String declaredType(VariableDeclarator variable, Map<String, String> returnTypes) {
-        if (!variable.getType().isVarType()) {
-            return MethodIds.simpleType(variable.getType());
-        }
-        Expression init = variable.getInitializer().orElse(null);
-        if (init != null && init.isObjectCreationExpr()) {
-            return init.asObjectCreationExpr().getType().getNameAsString();
-        }
-        if (init != null && init.isMethodCallExpr() && init.asMethodCallExpr().getScope().isEmpty()) {
-            return returnTypes.get(init.asMethodCallExpr().getNameAsString());
-        }
-        return null;
     }
 
     /** Every class, interface, record and enum in the file, by simple name. */

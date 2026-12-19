@@ -11,6 +11,21 @@ each version heading is the complete record.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Single-file sequence diagrams no longer draw lifelines for variable names or inline JDK types.**
+  An untyped lambda parameter (`o -> o.ship()`) takes the element type of the collection, stream,
+  optional or map it comes from when the file declares it, and the call is left out otherwise.
+  `instanceof`, `switch` and record pattern variables take their declared type. JDK types written in
+  full (`java.util.Properties`) and nested ones (`Map.Entry`) are filtered like imported ones, while a
+  project type of the same simple name stays. Two variables of one name in different blocks or
+  `case` branches keep their own types, and a nested class sees the fields of the classes around it. (#313)
+- **`Owner::method` is drawn as a call in directory sequence diagrams even when the symbol solver cannot
+  resolve it**, as `this::method` already was. Resolving a reference handed to a library method could
+  succeed in one JVM and fail in another, so the same sources drew one call more or less. (#313, #295)
+- **`--exclude` with a package pattern reaches imported types in single-file sequence diagrams.**
+  `--exclude com.github.javaparser.*` had no effect there, because participants carry simple names. (#313)
+
 ## [0.5.0] - 2026-12-18
 
 ### Known issues

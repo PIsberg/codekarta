@@ -16,8 +16,8 @@
 # 3. Exception-flow sequence: CLI entry point
 --input code-karta-cli/src/main/java/se/deversity/codekarta/cli/KartaCli.java --output docs/diagrams
 
-# 4. Call-sequence only: demonstrates --sequence-only
---input code-karta-input/src/main/java/se/deversity/codekarta/input/parser/CallSequenceParser.java --output docs/diagrams --sequence-only
+# 4. Call-sequence only: demonstrates --sequence-only, without the JavaParser API it calls
+--input code-karta-input/src/main/java/se/deversity/codekarta/input/parser/CallSequenceParser.java --output docs/diagrams --sequence-only --exclude com.github.javaparser.*
 
 # 5. Multi-file stitched sequence: the input parsers, with ELK layout
 --input code-karta-input/src/main/java/se/deversity/codekarta/input --output docs/diagrams --sequence-only --layout elk

@@ -266,7 +266,7 @@ public class MultiFileSequenceParser {
      * expression string, or a bare static-import name here would leak
      * non-project participants into the diagram — skip those instead.
      */
-    /** A method reference's target, by the symbol solver, else {@code this::name} within the owner. */
+    /** A method reference's target, by the symbol solver, else {@code this::name} or {@code Owner::name} within the owner. */
     private String resolveReference(MethodReferenceExpr ref, String ownerClass, TypeDeclaration<?> owner) {
         if (MethodIds.CONSTRUCTOR.equals(ref.getIdentifier())) {
             return constructorReference(ref);
@@ -276,7 +276,9 @@ public class MultiFileSequenceParser {
         } catch (Exception ignored) {
             // Symbol resolution unavailable for this reference
         }
-        return ref.getScope().isThisExpr() ? MethodIds.forReference(ownerClass, owner, ref.getIdentifier()) : null;
+        boolean toOwner = ref.getScope().isThisExpr()
+                || ref.getScope().toString().equals(owner.getNameAsString()); // Owner::name
+        return toOwner ? MethodIds.forReference(ownerClass, owner, ref.getIdentifier()) : null;
     }
 
     /** {@code Type::new}: the referenced type's constructor, the only or else the first declared one. */

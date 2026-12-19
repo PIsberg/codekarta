@@ -72,13 +72,13 @@ when JavaParser can identify them.
 
 ## 4. Parser Call Chain — Call-Only Sequence Diagram
 
-Generated from `CallSequenceParser.java` with `--sequence-only`:
+Generated from `CallSequenceParser.java` with `--sequence-only`, leaving out the JavaParser API it calls:
 
 ```bash
 java -jar karta.jar \
   --input code-karta-input/src/main/java/se/deversity/codekarta/input/parser/CallSequenceParser.java \
   --output docs/diagrams \
-  --sequence-only
+  --sequence-only --exclude com.github.javaparser.*
 ```
 
 `--sequence-only` emits ordered `CALLS` edges without exception-flow analysis. Use it when a compact

@@ -5,9 +5,8 @@ import com.github.javaparser.ast.body.TypeDeclaration;
 import com.github.javaparser.ast.expr.Expression;
 import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.expr.MethodReferenceExpr;
-import com.github.javaparser.ast.expr.NameExpr;
 import com.github.javaparser.ast.expr.ObjectCreationExpr;
-import com.github.javaparser.ast.type.Type;
+import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.github.javaparser.ast.visitor.VoidVisitorAdapter;
 import org.jspecify.annotations.Nullable;
 import se.deversity.vibetags.annotations.AIArchitecture;
@@ -33,19 +32,17 @@ final class SingleFileCallees {
 
     private final String className;
     private final TypeDeclaration<?> classDecl;
-    private final Map<String, String> returnTypes;
-    private final Map<String, String> varTypes;
+    private final ReceiverTypes receivers;
     private final Map<String, TypeDeclaration<?>> fileTypes;
     private final Set<String> externalTypes;
     private final Set<String> customExcludes;
 
-    SingleFileCallees(String className, TypeDeclaration<?> classDecl, Map<String, String> returnTypes,
-                      Map<String, String> varTypes, Map<String, TypeDeclaration<?>> fileTypes,
+    SingleFileCallees(String className, TypeDeclaration<?> classDecl, ReceiverTypes receivers,
+                      Map<String, TypeDeclaration<?>> fileTypes,
                       Set<String> externalTypes, Set<String> customExcludes) {
         this.className = className;
         this.classDecl = classDecl;
-        this.returnTypes = returnTypes;
-        this.varTypes = varTypes;
+        this.receivers = receivers;
         this.fileTypes = fileTypes;
         this.externalTypes = externalTypes;
         this.customExcludes = customExcludes;
@@ -75,18 +72,17 @@ final class SingleFileCallees {
             if (SequenceFilterUtil.shouldSkipScopedCall(name)) {
                 return null;
             }
-            String scopeName = CallSequenceParser.resolveScope(call.getScope().get(), returnTypes, className, varTypes);
-            if (scopeName == null || externalTypes.contains(scopeName)) {
+            String scopeName = SequenceFilterUtil.participantOf(receivers.of(call.getScope().get()), externalTypes);
+            if (scopeName == null) {
                 return null;
             }
             callee = CallSequenceParser.calleeIn(scopeName, call, fileTypes);
-        } else if (returnTypes.containsKey(name)) {
+        } else {
             // local method call — qualify so it joins this class's lifeline
             callee = MethodIds.forLocalCall(className, classDecl, call);
-        } else {
-            return null; // unscoped non-local call (static import etc.) — not attributable
         }
-        return accept(callee, name);
+        // null: an unscoped non-local call (static import etc.) — not attributable
+        return callee == null ? null : accept(callee, name);
     }
 
     private @Nullable Callee ofReference(MethodReferenceExpr ref) {
@@ -96,8 +92,8 @@ final class SingleFileCallees {
                 || SequenceFilterUtil.shouldSkipScopedCall(identifier))) {
             return null;
         }
-        String scopeName = referenceScope(ref.getScope());
-        if (scopeName == null || externalTypes.contains(scopeName)) {
+        String scopeName = SequenceFilterUtil.participantOf(referenceScope(ref.getScope()), externalTypes);
+        if (scopeName == null) {
             return null;
         }
         TypeDeclaration<?> declared = className.equals(scopeName) ? classDecl : fileTypes.get(scopeName);
@@ -116,19 +112,15 @@ final class SingleFileCallees {
         if (scope.isThisExpr()) {
             return className;
         }
-        String simple = null;
         if (scope.isNameExpr()) {
-            simple = scope.asNameExpr().getNameAsString();
-        } else if (scope.isTypeExpr()) {
-            Type type = scope.asTypeExpr().getType();
-            if (type.isClassOrInterfaceType() && type.asClassOrInterfaceType().getScope().isEmpty()) {
-                simple = type.asClassOrInterfaceType().getNameAsString();
-            } else if (type.isClassOrInterfaceType()) {
-                return type.asClassOrInterfaceType().getNameAsString();
-            }
+            return receivers.of(scope);
         }
-        return simple == null ? null
-                : CallSequenceParser.resolveScope(new NameExpr(simple), returnTypes, className, varTypes);
+        if (!scope.isTypeExpr() || !scope.asTypeExpr().getType().isClassOrInterfaceType()) {
+            return null;
+        }
+        ClassOrInterfaceType type = scope.asTypeExpr().getType().asClassOrInterfaceType();
+        return type.getScope().isPresent() ? type.getNameWithScope()
+                : receivers.ofName(type.getNameAsString(), scope);
     }
 
     private @Nullable Callee ofCreation(ObjectCreationExpr creation) {
