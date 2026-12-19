@@ -150,10 +150,10 @@ final class ReceiverTypes {
         Type type;
         if (declaration instanceof Parameter parameter) {
             name = parameter.getNameAsString();
-            type = typeOf(parameter);
+            type = parameterType(parameter);
         } else if (declaration instanceof VariableDeclarator variable) {
             name = variable.getNameAsString();
-            type = typeOf(variable);
+            type = variableType(variable);
         } else {
             TypePatternExpr pattern = (TypePatternExpr) declaration;
             name = pattern.getNameAsString();
@@ -189,7 +189,7 @@ final class ReceiverTypes {
         return node.getBegin().orElse(Position.HOME);
     }
 
-    private @Nullable Type typeOf(Parameter parameter) {
+    private @Nullable Type parameterType(Parameter parameter) {
         if (parameter.getType().isUnknownType() || parameter.getType().isVarType()) {
             return parameter.getParentNode().orElse(null) instanceof LambdaExpr lambda
                     ? lambdaParameter(lambda, lambda.getParameters().indexOf(parameter))
@@ -198,7 +198,7 @@ final class ReceiverTypes {
         return parameter.isVarArgs() ? new ArrayType(parameter.getType().clone()) : parameter.getType();
     }
 
-    private Type typeOf(VariableDeclarator variable) {
+    private Type variableType(VariableDeclarator variable) {
         if (!variable.getType().isVarType()) {
             return variable.getType();
         }

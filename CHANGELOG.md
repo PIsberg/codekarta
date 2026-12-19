@@ -20,6 +20,9 @@ each version heading is the complete record.
   full (`java.util.Properties`) and nested ones (`Map.Entry`) are filtered like imported ones, while a
   project type of the same simple name stays. Two variables of one name in different blocks or
   `case` branches keep their own types, and a nested class sees the fields of the classes around it. (#313)
+- **`Owner::method` is drawn as a call in directory sequence diagrams even when the symbol solver cannot
+  resolve it**, as `this::method` already was. Resolving a reference handed to a library method could
+  succeed in one JVM and fail in another, so the same sources drew one call more or less. (#313, #295)
 - **`--exclude` with a package pattern reaches imported types in single-file sequence diagrams.**
   `--exclude com.github.javaparser.*` had no effect there, because participants carry simple names. (#313)
 
