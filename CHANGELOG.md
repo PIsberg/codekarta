@@ -13,6 +13,9 @@ each version heading is the complete record.
 
 ### Added
 
+- **A Gradle plugin**, `se.deversity.codekarta`, with the Maven plugin's settings, up-to-date checks and
+  configuration cache support. It is not published yet: `docs/GRADLE-PLUGIN.md` shows how to install it
+  from a checkout. (#298)
 - **Dark diagrams.** Every colour is a CSS variable (`--karta-bg`, `--karta-text`, ...) with a dark value,
   used inside an element of class `dark` and, for an SVG opened on its own or shown through `<img>`,
   when the reader's system is dark. The viewer's dark theme uses them instead of inverting the

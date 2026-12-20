@@ -16,6 +16,7 @@ own CI job rather than inside `verify`, because it is slow, not because it is op
 | PIT | `pitest.mutation.minimum` per module | Mutation score floor, in its own CI job |
 | Build parity | [`scripts/check-build-parity.py`](../scripts/check-build-parity.py) | `pom.xml` and `build.gradle.kts` name the same versions |
 | Idempotent regeneration | `git diff --exit-code` step in [`build.yml`](../.github/workflows/build.yml) | Regenerated diagrams and guardrails match what is committed |
+| Gradle TestKit | [`CodeKartaPluginTest`](../code-karta-gradle-plugin/src/test/java/se/deversity/codekarta/gradle/CodeKartaPluginTest.java) | The Gradle plugin driven from real Gradle builds. Runs in `./gradlew test`, not in `mvn verify` |
 | Maven Invoker | [`code-karta-maven-plugin/src/it/`](../code-karta-maven-plugin/src/it/) | The plugin goal driven from real Maven builds, against the poms in [`MAVEN-PLUGIN.md`](MAVEN-PLUGIN.md) |
 | JDK corpus | [`JdkCorpusTest`](../code-karta-cli/src/test/java/se/deversity/codekarta/cli/JdkCorpusTest.java) | The pipeline over 135 files of real `java.util`, from the JDK's own `src.zip` |
 | Third-party corpus | [`corpus/corpus.json`](../corpus/corpus.json), [`run-corpus.py`](../scripts/run-corpus.py) | Four pinned projects parsed weekly by [`corpus.yml`](../.github/workflows/corpus.yml) |

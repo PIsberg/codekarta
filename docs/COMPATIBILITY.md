@@ -34,6 +34,7 @@ These are the things a break in which counts as a breaking change.
 | CLI exit codes | `code-karta-cli` | `0` success, `1` usage error, `2` runtime failure. |
 | `KartaCli.run`, `KartaCli.runPerPackage`, `RunOptions` | `code-karta-cli` | The programmatic entry points. Public because the Maven plugin drives them: a capability reachable only through `main(String[])` is one an embedding caller has to shell out to. Build options with `RunOptions.builder()` (or `existing.toBuilder()`): a new option adds a builder method, while the record's canonical constructor gains a component and breaks positional callers. |
 | Plugin goal, parameters and user properties | `code-karta-maven-plugin` | `karta:generate` and the parameter names in [`MAVEN-PLUGIN.md`](MAVEN-PLUGIN.md). `PluginDescriptorTest` fails the build when the descriptor and that table disagree. |
+| Plugin id, task and settings | `code-karta-gradle-plugin` | `se.deversity.codekarta`, `generateDiagrams` and the settings in [`GRADLE-PLUGIN.md`](GRADLE-PLUGIN.md). Not published yet, so this starts with its first release. |
 | Maven coordinates | | `se.deversity.codekarta:code-karta-{core,input,layout,render,cli,maven-plugin}` |
 
 ## What is not public
@@ -59,6 +60,7 @@ patch release.
 | `code-karta-render` | Java 17 | Java 17 and newer |
 | `code-karta-cli` | Java 17 | Java 17 and newer, with the same caveat |
 | `code-karta-maven-plugin` | Java 17 | Whatever JVM runs Maven, 17 and newer. Maven 3.9.11 or newer, declared in the descriptor as `requiredMavenVersion`. |
+| `code-karta-gradle-plugin` | Java 17 | Whatever JVM runs Gradle, 17 and newer. Gradle 8.5 or newer. |
 
 Every module targets Java 17, so an application still on 17 can depend on the library and run the
 CLI jar. Verified rather than assumed: CI compiles a consumer with JDK 17 and runs it on JDK 17,

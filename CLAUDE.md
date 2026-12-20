@@ -28,6 +28,7 @@ rather than sitting in review.
 | Build, test, run, regenerate diagrams | [`docs/BUILD.md`](docs/BUILD.md) |
 | CLI flags | [`docs/CLI.md`](docs/CLI.md) |
 | Using the Maven plugin | [`docs/MAVEN-PLUGIN.md`](docs/MAVEN-PLUGIN.md) |
+| Using the Gradle plugin, which `mvn verify` does not build or test | [`docs/GRADLE-PLUGIN.md`](docs/GRADLE-PLUGIN.md) |
 | Which parser handles which input | [`docs/LIBRARY.md`](docs/LIBRARY.md) |
 | Tier responsibilities, IR schema, extension points | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
 | The `mvn verify` quality gate | [`docs/QUALITY.md`](docs/QUALITY.md) |
