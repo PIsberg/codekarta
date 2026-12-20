@@ -330,8 +330,14 @@ jobs:
       - name: Validate the Gradle wrapper
         uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
+      # check adds validatePlugins, Checkstyle, PMD, SpotBugs and Error Prone for the one module that
+      # the Maven job does not build (#348).
       - name: Test all modules
-        run: ./gradlew test :code-karta-gradle-plugin:validatePlugins
+        run: ./gradlew test :code-karta-gradle-plugin:check
+
+      - name: Print the SpotBugs findings
+        if: failure()
+        run: cat code-karta-gradle-plugin/build/reports/spotbugs/main.txt || true
 
       - name: Build fat JAR and generate diagrams
         run: ./gradlew :code-karta-cli:generateDiagrams

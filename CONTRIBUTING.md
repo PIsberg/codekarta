@@ -39,7 +39,7 @@ See [`docs/BUILD.md`](docs/BUILD.md) for Gradle and for running from source.
 | JaCoCo | A module drops below its `jacoco.line.minimum` |
 | ArchUnit (`ArchitectureRulesTest`) | A tier imports from a sibling or from a tier above it |
 | Idempotent regeneration | Regenerated diagrams or guardrail files differ from what is committed |
-| Build parity | `pom.xml` and `build.gradle.kts` name different versions |
+| Build parity | `pom.xml` and the Gradle files name different versions |
 | PIT (separate CI job) | A module drops below its `pitest.mutation.minimum` |
 
 Coverage and mutation numbers in the poms are floors, not targets. Raise one when the measured
@@ -88,9 +88,10 @@ is committed, so run `mvn clean verify` and commit the result.
 Dependabot opens one pull request per ecosystem per week (`.github/dependabot.yml`). Four kinds
 cannot go green on their own, and each needs one local step:
 
-- **A version shared by the Maven and Gradle builds** (VibeTags, JUnit, JSpecify): the Maven pull
+- **A version shared by the Maven and Gradle builds** (VibeTags, JUnit, JSpecify, and the static
+  analysis tools, which Gradle runs over `code-karta-gradle-plugin`): the Maven pull
   request bumps `pom.xml` only, and the "Maven and Gradle agree on shared versions" job fails,
-  printing the mismatch. Set the same version on the `build.gradle.kts` line it names, run
+  printing the mismatch. Set the same version in the Gradle file it names, run
   `python3 scripts/check-build-parity.py`, and push to the Dependabot branch. The Gradle entry
   ignores these dependencies, so there is no second pull request to close.
 - **A bump that changes generated output** (the VibeTags processor regenerates the guardrail
