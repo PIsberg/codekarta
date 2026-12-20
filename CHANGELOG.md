@@ -51,6 +51,8 @@ each version heading is the complete record.
 
 ### Fixed
 
+- **Windows directory junctions are not followed**, like symbolic links. One that pointed back up the tree
+  made the run go round without end, and one that led out of the input directory was read. (#354)
 - **JDK types from a wildcard import are left out of single-file sequence diagrams**, like those imported
   by name: `Properties` with `import java.util.*;`. So is every type of `java.lang`, where a short list
   was used before. A project type of the same name that the file declares, imports by name or has in

@@ -83,7 +83,7 @@ public final class SourceTree {
         Files.walkFileTree(root, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
-                return !dir.equals(root) && isPruned(dir, includeTests)
+                return !dir.equals(root) && (isPruned(dir, includeTests) || isJunction(dir, attrs))
                         ? FileVisitResult.SKIP_SUBTREE
                         : FileVisitResult.CONTINUE;
             }
@@ -125,7 +125,7 @@ public final class SourceTree {
         Files.walkFileTree(root, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
-                if (!dir.equals(root) && isPruned(dir, true)) {
+                if (!dir.equals(root) && (isPruned(dir, true) || isJunction(dir, attrs))) {
                     return FileVisitResult.SKIP_SUBTREE;
                 }
                 if (isSourceRoot(dir)) {
@@ -145,6 +145,23 @@ public final class SourceTree {
         });
         roots.sort(null);
         return roots;
+    }
+
+    /**
+     * A Windows directory junction: a link, but not a symbolic one to Java, so the walk would go
+     * through it, out of the root or round in a circle (#354). Windows marks other directories the
+     * same way, a cloud-synced one for example, so it counts only when it leads somewhere else.
+     */
+    private static boolean isJunction(Path dir, BasicFileAttributes attrs) {
+        if (!attrs.isOther()) {
+            return false;
+        }
+        try {
+            return !dir.toRealPath().equals(dir.resolveSibling(".").toRealPath().resolve(dir.getFileName()));
+        } catch (IOException e) {
+            log.warning(() -> "Skipping unreadable " + dir + ": " + e.getMessage());
+            return true;
+        }
     }
 
     private static boolean isSourceRoot(Path dir) {
