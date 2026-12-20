@@ -191,6 +191,30 @@ class MermaidRendererTest {
         return graph;
     }
 
+    @Test
+    void membersCarryMermaidsVisibilityAndClassifiers() {
+        String text = renderer.render(modifierGraph());
+
+        assertTrue(text.contains("n0 : -id#58; long\n"), text);
+        assertTrue(text.contains("n0 : ~count#58; int$\n"), text);
+        assertTrue(text.contains("n0 : #Order(long)\n"), text);
+        assertTrue(text.contains("n0 : +total() int*\n"), text);
+        assertTrue(text.contains("n0 : +of(long) Order$\n"), text);
+        assertTrue(text.contains("n0 : …(+2 more)\n"), text);
+    }
+
+    static Graph modifierGraph() {
+        Graph graph = new Graph();
+        Node order = new Node("com.x.Order", "CLASS", "Order");
+        order.setProperties(java.util.Map.of(
+                "fields", "id: long\ncount: int",
+                "fieldModifiers", "private\npackage static",
+                "methods", "Order(long)\ntotal(): int\nof(long): Order\n…(+2 more)",
+                "methodModifiers", "protected\npublic abstract\npublic static"));
+        graph.addNode(order);
+        return graph;
+    }
+
     static Graph memberGraph() {
         Graph graph = new Graph();
         Node order = new Node("com.x.Order", "CLASS", "Order");

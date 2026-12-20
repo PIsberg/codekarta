@@ -373,6 +373,76 @@ class ClassDiagramParserTest {
                 .collect(java.util.stream.Collectors.toSet());
     }
 
+    // ------------------------------------------------------------------ member modifiers (#345)
+
+    @Test
+    void membersCarryTheirVisibilityAndWhetherTheyAreStaticOrAbstract(@TempDir Path dir) throws Exception {
+        Files.writeString(dir.resolve("Account.java"), """
+                public abstract class Account {
+                    private String owner, iban;
+                    protected static int count;
+                    public Account(String owner) { }
+                    Account() { }
+                    public abstract int balance();
+                    static void audit() { }
+                    private void log() { }
+                }
+                """);
+
+        var account = new ClassDiagramParser().parse(dir).findNode("Account").getProperties();
+
+        assertEquals("owner: String\niban: String\ncount: int", account.get("fields"), "the lines keep their text");
+        assertEquals("private\nprivate\nprotected static", account.get("fieldModifiers"));
+        assertEquals("Account(String)\nAccount()\nbalance(): int\naudit(): void\nlog(): void", account.get("methods"));
+        assertEquals("public\npackage\npublic abstract\npackage static\nprivate", account.get("methodModifiers"));
+    }
+
+    @Test
+    void whatInterfacesEnumsAndRecordsLeaveImplicitIsSpelledOut(@TempDir Path dir) throws Exception {
+        Files.writeString(dir.resolve("Priced.java"), """
+                public interface Priced {
+                    int MAX = 1;
+                    int price();
+                    default int twice() { return 2 * price(); }
+                    static Priced free() { return () -> 0; }
+                    private void check() { }
+                }
+                """);
+        Files.writeString(dir.resolve("Size.java"), "public enum Size { S(1); private final int cm; Size(int cm) { this.cm = cm; } }");
+        Files.writeString(dir.resolve("Point.java"), "public record Point(int x) { static int seen; }");
+
+        Graph graph = new ClassDiagramParser().parse(dir);
+
+        var priced = graph.findNode("Priced").getProperties();
+        assertEquals("public static", priced.get("fieldModifiers"));
+        assertEquals("public abstract\npublic\npublic static\nprivate", priced.get("methodModifiers"));
+        var size = graph.findNode("Size").getProperties();
+        assertEquals("Size(int)", size.get("methods"));
+        assertEquals("private", size.get("methodModifiers"), "an enum constructor is private without saying so");
+        assertEquals("public\npackage static", graph.findNode("Point").getProperties().get("fieldModifiers"));
+    }
+
+    @Test
+    void constructorsTakeOnlyTheRowsMethodsLeave(@TempDir Path dir) throws Exception {
+        Files.writeString(dir.resolve("Shop.java"), """
+                public class Shop {
+                    Shop() { } Shop(int a) { } Shop(long b) { }
+                    void one() { } void two() { } void three() { }
+                }
+                """);
+
+        var roomForOne = new ClassDiagramParser(java.util.Set.of(), 4).parse(dir).findNode("Shop").getProperties();
+        assertEquals("Shop()\none(): void\ntwo(): void\nthree(): void\n…(+2 more)", roomForOne.get("methods"));
+        assertEquals("package\npackage\npackage\npackage", roomForOne.get("methodModifiers"),
+                "one per member drawn, none for the summary line");
+
+        var noRoom = new ClassDiagramParser(java.util.Set.of(), 2).parse(dir).findNode("Shop").getProperties();
+        assertEquals("one(): void\ntwo(): void\n…(+4 more)", noRoom.get("methods"));
+
+        var all = new ClassDiagramParser(java.util.Set.of(), 0).parse(dir).findNode("Shop").getProperties();
+        assertEquals(6, all.get("methods").split("\n").length);
+    }
+
     // ------------------------------------------------------------------ member cap
 
     @Test

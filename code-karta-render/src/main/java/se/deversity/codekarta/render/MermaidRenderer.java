@@ -55,12 +55,11 @@ public final class MermaidRenderer {
             Map<String, String> props = node.getProperties();
             if (props != null) {
                 for (String section : new String[] {"fields", "methods"}) {
-                    String text = props.get(section);
-                    if (text != null && !text.isEmpty()) {
-                        boolean methods = "methods".equals(section);
-                        for (String member : text.split("\n")) {
-                            line(out, id + " : " + (methods ? escapeMethod(member) : escapeField(member)));
-                        }
+                    boolean methods = "methods".equals(section);
+                    for (MemberLine member : MemberLine.of(props, section)) {
+                        line(out, id + " : " + member.mark()
+                                + (methods ? escapeMethod(member.text()) : escapeField(member.text()))
+                                + (member.isAbstract() ? "*" : member.isStatic() ? "$" : ""));
                     }
                 }
             }
