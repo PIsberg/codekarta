@@ -46,10 +46,13 @@ import java.util.regex.Pattern;
  *       Dependencies outside the reactor (third-party, JDK) are dropped: they are numerous,
  *       and none of them answer the cross-module question.</li>
  * </ul>
+ *
+ * <p>A build that Gradle includes with {@code includeBuild} is drawn the same way when it lies inside
+ * the input root, its projects as {@code :shared:core} (#299).
  */
 @AIContext(
     focus = "Reactor membership comes from the build files, never from the directory layout: a directory holding a pom.xml is not a module unless some aggregator lists it. Only intra-reactor dependencies become REQUIRES edges.",
-    avoids = "Resolving property placeholders, profiles, or dependencyManagement — this is a structural read, not a build. Following <module> or include() paths outside the reactor root."
+    avoids = "Resolving property placeholders, profiles, or dependencyManagement — this is a structural read, not a build. Following <module>, include() or includeBuild() paths outside the reactor root."
 )
 @AIArchitecture(belongsTo = "input", cannotReference = {"layout", "render", "cli"})
 @AIParallelTests(reason = "BuildReactorParserTest writes a synthetic reactor into its own @TempDir rather than reading this repository's build files — the parser's whole job is reading build files, so a shared or real fixture would couple cases to each other and to unrelated build changes.")
@@ -77,6 +80,17 @@ public class BuildReactorParser {
     /** {@code include ':a', ':b'} — Groovy command-syntax form. */
     private static final Pattern GRADLE_INCLUDE_BARE =
             Pattern.compile("(?m)^\\s*include\\s+([\"':][^\\n]*)$");
+    /** {@code includeBuild("shared")} and {@code includeBuild 'shared'}, in {@code pluginManagement} too. */
+    private static final Pattern GRADLE_INCLUDE_BUILD =
+            Pattern.compile("\\bincludeBuild\\s*\\(?\\s*[\"']([^\"']+)[\"']");
+    /** {@code "group:name"} or {@code "group:name:version"}. */
+    private static final Pattern GRADLE_COORDINATES =
+            Pattern.compile("[\"']([\\w.\\-]+:[\\w.\\-]+)(?::[^\"']*)?[\"']");
+    private static final Pattern GRADLE_GROUP =
+            Pattern.compile("(?m)^\\s*(?:project\\.)?group\\s*=?\\s*[\"']([^\"']+)[\"']");
+    private static final Pattern GRADLE_PROPERTIES_GROUP =
+            Pattern.compile("(?m)^\\s*group\\s*[=:]\\s*(\\S+)");
+    private static final Pattern GRADLE_ALL_PROJECTS = Pattern.compile("\\b(?:allprojects|subprojects)\\b");
     private static final Pattern QUOTED = Pattern.compile("[\"']([^\"']+)[\"']");
     private static final Pattern GRADLE_ROOT_NAME =
             Pattern.compile("rootProject\\.name\\s*=\\s*[\"']([^\"']+)[\"']");
@@ -231,78 +245,215 @@ public class BuildReactorParser {
 
     // ------------------------------------------------------------------ Gradle
 
+    /**
+     * One build of a Gradle composite. {@code path} is Gradle's own name for it: empty for the build
+     * being read, {@code :shared} for one it includes from a directory {@code shared}.
+     */
+    private record GradleBuild(String path, String rootProject, Path dir, Map<String, Path> projects,
+                               Map<String, String> accessors, List<Path> includes) {
+
+        /** Node id of the build's root project. */
+        String rootId() {
+            return path.isEmpty() ? rootProject : path;
+        }
+
+        /** Node id of a project: its name, or {@code :shared:core}, so one name in two builds is two nodes. */
+        String idOf(String project) {
+            return path.isEmpty() ? project : path + ":" + project;
+        }
+    }
+
     private void parseGradle(Path root, Path realRoot, Graph graph) {
-        Path settings = firstExisting(root, "settings.gradle.kts", "settings.gradle");
-        if (settings == null || !staysInside(root, realRoot, settings)) {
+        List<GradleBuild> builds = gradleBuilds(root, realRoot, graph);
+        if (builds.isEmpty() || builds.size() == 1 && builds.get(0).projects().isEmpty()) {
+            graph.setNodes(new ArrayList<>());
             return;
         }
-        String source = readText(settings);
+        Map<String, String> includedByCoordinates = new LinkedHashMap<>();
+        for (GradleBuild build : builds) {
+            if (!build.path().isEmpty()) {
+                addCoordinates(root, realRoot, build, includedByCoordinates);
+            }
+        }
+        for (GradleBuild build : builds) {
+            String rootScript = gradleScript(root, realRoot, build.dir());
+            addIncludedRequires(graph, build.rootId(), rootScript, includedByCoordinates);
+            build.projects().forEach((name, dir) -> {
+                String script = gradleScript(root, realRoot, dir);
+                addProjectRequires(graph, build, name, script);
+                addIncludedRequires(graph, build.idOf(name), script, includedByCoordinates);
+            });
+        }
+    }
+
+    /**
+     * The build at {@code root} and every build it includes, directly or through another, with their
+     * nodes and HAS edges added. One outside the root is not read, as for modules (#264), and
+     * builds that include each other are each read once.
+     */
+    private List<GradleBuild> gradleBuilds(Path root, Path realRoot, Graph graph) {
+        List<GradleBuild> builds = new ArrayList<>();
+        GradleBuild main = readGradleBuild(root, realRoot, root, "");
+        if (main == null) {
+            return builds;
+        }
+        Deque<GradleBuild> queue = new ArrayDeque<>(List.of(main));
+        Set<Path> seen = new LinkedHashSet<>(Set.of(root));
+        addBuildNodes(graph, main);
+        while (!queue.isEmpty()) {
+            GradleBuild build = queue.poll();
+            builds.add(build);
+            for (Path dir : build.includes()) {
+                if (!staysInside(root, realRoot, dir)) {
+                    log.info(() -> "Included build " + dir + " is outside " + root + ", leaving it out.");
+                    continue;
+                }
+                GradleBuild included = seen.add(dir)
+                        ? readGradleBuild(root, realRoot, dir, ":" + dir.getFileName()) : null;
+                if (included != null) {
+                    addBuildNodes(graph, included);
+                    addEdge(graph, build.rootId(), included.rootId(), EdgeType.HAS);
+                    queue.add(included);
+                }
+            }
+        }
+        return builds;
+    }
+
+    private void addBuildNodes(Graph graph, GradleBuild build) {
+        graph.addNodeIfAbsent(new Node(build.rootId(), NodeType.MODULE, label(build.rootId())));
+        build.projects().keySet().forEach(name ->
+                graph.addNodeIfAbsent(new Node(build.idOf(name), NodeType.MODULE, label(build.idOf(name)))));
+        build.projects().keySet().forEach(name ->
+                addEdge(graph, build.rootId(), build.idOf(name), EdgeType.HAS));
+    }
+
+    private static String label(String id) {
+        return id.startsWith(":") ? id.substring(1) : id;
+    }
+
+    /** {@code null} when there is no build in {@code dir}. An included build may have no settings file. */
+    private GradleBuild readGradleBuild(Path root, Path realRoot, Path dir, String path) {
+        Path settings = firstExisting(dir, "settings.gradle.kts", "settings.gradle");
+        String source = settings != null && staysInside(root, realRoot, settings) ? readText(settings) : null;
         if (source == null) {
-            return;
+            if (path.isEmpty() || gradleScript(root, realRoot, dir) == null) {
+                return null;
+            }
+            source = "";
         }
 
         // ":a:b" is Gradle's project path; the last segment is the project's name.
         Map<String, Path> projects = new LinkedHashMap<>();
         // projects.libs.stringUtils, Gradle's type-safe accessor for ":libs:string_utils" -> project name
         Map<String, String> accessors = new LinkedHashMap<>();
-        for (String path : includedPaths(source)) {
-            String name = path.substring(path.lastIndexOf(':') + 1);
+        for (String projectPath : includedPaths(source)) {
+            String name = projectPath.substring(projectPath.lastIndexOf(':') + 1);
             if (name.isEmpty()) {
                 continue;
             }
-            Path dir = root;
-            for (String segment : path.split(":")) {
+            Path projectDir = dir;
+            for (String segment : projectPath.split(":")) {
                 if (!segment.isEmpty()) {
-                    dir = dir.resolve(segment);
+                    projectDir = projectDir.resolve(segment);
                 }
             }
             // The same boundary parseMaven keeps: include("../x") or include(":..:x"), or a
             // project directory that is a symlink out of the checkout, is not part of this reactor.
-            if (!staysInside(root, realRoot, dir)) {
-                log.warning(() -> "Gradle project '" + path + "' resolves outside " + root + ", skipping it.");
+            if (!staysInside(root, realRoot, projectDir)) {
+                log.warning(() -> "Gradle project '" + projectPath + "' resolves outside " + root + ", skipping it.");
                 continue;
             }
-            projects.put(name, dir.normalize());
-            accessors.put(accessor(path), name);
+            projects.put(name, projectDir.normalize());
+            accessors.put(accessor(projectPath), name);
         }
-        if (projects.isEmpty()) {
+        List<Path> includes = new ArrayList<>();
+        Matcher included = GRADLE_INCLUDE_BUILD.matcher(source);
+        while (included.find()) {
+            includes.add(dir.resolve(included.group(1)).normalize());
+        }
+        Matcher rootName = GRADLE_ROOT_NAME.matcher(source);
+        String rootProject = rootName.find() ? rootName.group(1) : String.valueOf(dir.normalize().getFileName());
+        return new GradleBuild(path, rootProject, dir, projects, accessors, includes);
+    }
+
+    /** The build script in {@code dir}, or {@code null} when there is none inside the root. */
+    private String gradleScript(Path root, Path realRoot, Path dir) {
+        Path file = firstExisting(dir, "build.gradle.kts", "build.gradle");
+        return file == null || !staysInside(root, realRoot, file) ? null : readText(file);
+    }
+
+    /** Dependencies on projects of the same build, {@code project(":core")} or {@code projects.core}. */
+    private void addProjectRequires(Graph graph, GradleBuild build, String name, String script) {
+        if (script == null) {
             return;
         }
-
-        Matcher rootName = GRADLE_ROOT_NAME.matcher(source);
-        String aggregator = rootName.find() ? rootName.group(1) : String.valueOf(root.normalize().getFileName());
-
-        graph.addNodeIfAbsent(new Node(aggregator, NodeType.MODULE, aggregator));
-        projects.keySet().forEach(name -> graph.addNodeIfAbsent(new Node(name, NodeType.MODULE, name)));
-        projects.keySet().forEach(name -> addEdge(graph, aggregator, name, EdgeType.HAS));
-
-        projects.forEach((name, dir) -> {
-            Path buildFile = firstExisting(dir, "build.gradle.kts", "build.gradle");
-            if (buildFile == null || !staysInside(root, realRoot, buildFile)) {
-                return;
+        Matcher refs = GRADLE_PROJECT_REF.matcher(script);
+        while (refs.find()) {
+            String target = refs.group(1);
+            target = target.substring(target.lastIndexOf(':') + 1);
+            if (!target.equals(name) && build.projects().containsKey(target)) {
+                addEdge(graph, build.idOf(name), build.idOf(target), EdgeType.REQUIRES);
             }
-            String build = readText(buildFile);
-            if (build == null) {
-                return;
+        }
+        // implementation(projects.coreModel): only the string form above used to count, so a
+        // build written with type-safe accessors drew no dependencies at all (issue #277).
+        Matcher typed = GRADLE_PROJECT_ACCESSOR.matcher(script);
+        while (typed.find()) {
+            String target = accessorTarget(typed.group(1), build.accessors());
+            if (target != null && !target.equals(name)) {
+                addEdge(graph, build.idOf(name), build.idOf(target), EdgeType.REQUIRES);
             }
-            Matcher refs = GRADLE_PROJECT_REF.matcher(build);
-            while (refs.find()) {
-                String target = refs.group(1);
-                target = target.substring(target.lastIndexOf(':') + 1);
-                if (!target.equals(name) && projects.containsKey(target)) {
-                    addEdge(graph, name, target, EdgeType.REQUIRES);
-                }
+        }
+    }
+
+    /** Dependencies on a project of an included build, which Gradle puts in place of the module it names. */
+    private void addIncludedRequires(Graph graph, String source, String script, Map<String, String> byCoordinates) {
+        if (script == null || byCoordinates.isEmpty()) {
+            return;
+        }
+        Matcher dependency = GRADLE_COORDINATES.matcher(script);
+        while (dependency.find()) {
+            String target = byCoordinates.get(dependency.group(1));
+            if (target != null && !target.equals(source)) {
+                addEdge(graph, source, target, EdgeType.REQUIRES);
             }
-            // implementation(projects.coreModel): only the string form above used to count, so a
-            // build written with type-safe accessors drew no dependencies at all (issue #277).
-            Matcher typed = GRADLE_PROJECT_ACCESSOR.matcher(build);
-            while (typed.find()) {
-                String target = accessorTarget(typed.group(1), accessors);
-                if (target != null && !target.equals(name)) {
-                    addEdge(graph, name, target, EdgeType.REQUIRES);
-                }
+        }
+    }
+
+    /**
+     * {@code group:name} of the build's projects. One whose group is not written where this can read
+     * it, in a convention plugin for example, is left out: no edge beats a wrong one.
+     */
+    private void addCoordinates(Path root, Path realRoot, GradleBuild build, Map<String, String> byCoordinates) {
+        String rootScript = gradleScript(root, realRoot, build.dir());
+        Path file = build.dir().resolve("gradle.properties");
+        String properties = Files.isRegularFile(file) && staysInside(root, realRoot, file) ? readText(file) : null;
+        String fromProperties = firstGroup(GRADLE_PROPERTIES_GROUP, properties);
+        String rootGroup = firstGroup(GRADLE_GROUP, rootScript);
+
+        String ofRoot = rootGroup != null ? rootGroup : fromProperties;
+        if (ofRoot != null) {
+            byCoordinates.put(ofRoot + ":" + build.rootProject(), build.rootId());
+        }
+        // A plain "group =" in the root script is the root project's alone.
+        boolean shared = rootScript != null && GRADLE_ALL_PROJECTS.matcher(rootScript).find();
+        String inherited = shared && rootGroup != null ? rootGroup : fromProperties;
+        build.projects().forEach((name, dir) -> {
+            String own = firstGroup(GRADLE_GROUP, gradleScript(root, realRoot, dir));
+            String group = own != null ? own : inherited;
+            if (group != null) {
+                byCoordinates.put(group + ":" + name, build.idOf(name));
             }
         });
+    }
+
+    private static String firstGroup(Pattern pattern, String source) {
+        if (source == null) {
+            return null;
+        }
+        Matcher matcher = pattern.matcher(source);
+        return matcher.find() ? matcher.group(1) : null;
     }
 
     /**

@@ -29,6 +29,14 @@ With `--modules-only` on a directory, the parser falls back to the build reactor
 membership comes from the build files, never the directory layout: a directory holding a
 `pom.xml` is not a module unless some aggregator lists it.
 
+A Gradle composite build is drawn as one diagram. A build included with `includeBuild("shared")` is a
+box `shared` with its projects as `shared:core`, and a dependency on `"com.acme:core:1.0"` becomes a
+`REQUIRES` edge to it when `com.acme` is the project's group. The group is read from the project's build
+script, from `allprojects` or `subprojects` in the included build's root script, or from its
+`gradle.properties`; when it is set anywhere else, in a convention plugin for example, the boxes are
+drawn without the edge. Dependencies through a version catalog (`libs.core`) are not recognized, and an
+included build outside the input directory is left out.
+
 ## Class Diagram
 
 Parses a directory of Java files into class and interface nodes with `EXTENDS`, `IMPLEMENTS`, and

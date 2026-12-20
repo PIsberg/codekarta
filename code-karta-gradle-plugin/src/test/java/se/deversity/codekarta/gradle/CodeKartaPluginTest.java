@@ -205,6 +205,9 @@ class CodeKartaPluginTest {
 
         assertEquals(TaskOutcome.SUCCESS, run("compileJava", TASK).task(TASK).getOutcome());
         assertNotEquals(independent, read("build/code-karta/modules-diagram.mmd"), "app now depends on core");
+
+        write("gradle.properties", "group=com.example\n"); // where an included build's group can be
+        assertEquals(TaskOutcome.SUCCESS, run("compileJava", TASK).task(TASK).getOutcome());
     }
 
     @Test

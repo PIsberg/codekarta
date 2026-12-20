@@ -3,6 +3,7 @@ package se.deversity.codekarta.input;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import se.deversity.codekarta.core.model.Edge;
+import se.deversity.codekarta.core.model.EdgeType;
 import se.deversity.codekarta.core.model.Graph;
 import se.deversity.codekarta.input.parser.BuildReactorParser;
 
@@ -326,17 +327,130 @@ class BuildReactorParserTest {
         assertTrue(hasEdge(graph, "beta", "alpha", "REQUIRES"));
     }
 
+    // ------------------------------------------------------------------ Gradle composite builds (#299)
+
+    private static void write(Path root, String relative, String content) throws IOException {
+        Path file = root.resolve(relative);
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, content);
+    }
+
+    /** demo (alpha, beta) including the build shared (core, util), whose group is com.acme. */
+    private static void compositeBuild(Path root) throws IOException {
+        write(root, "settings.gradle.kts",
+                "rootProject.name = \"demo\"\nincludeBuild(\"shared\")\ninclude(\"alpha\", \"beta\")\n");
+        write(root, "alpha/build.gradle.kts", "");
+        write(root, "beta/build.gradle.kts", "");
+        write(root, "shared/settings.gradle.kts", "rootProject.name = \"acme-shared\"\ninclude(\"core\", \"util\")\n");
+        write(root, "shared/build.gradle.kts", "allprojects { \n    group = \"com.acme\"\n}\n");
+        write(root, "shared/core/build.gradle.kts", "");
+        write(root, "shared/util/build.gradle.kts", "dependencies { api(project(\":core\")) }\n");
+    }
+
     @Test
-    void includeBuildIsNotAnInclude(@TempDir Path root) throws IOException {
-        Files.writeString(root.resolve("settings.gradle.kts"),
-                "rootProject.name = \"demo\"\n"
-              + "includeBuild(\"../other-build\")\n"
-              + "include(\"alpha\")\n");
+    void anIncludedBuildInsideTheRootIsDrawnWithItsProjects(@TempDir Path root) throws IOException {
+        compositeBuild(root);
 
         Graph graph = parser.parse(root);
 
-        assertEquals(Set.of("demo", "alpha"), ids(graph),
-                "a composite build is not a module of this reactor");
+        assertEquals(Set.of("demo", "alpha", "beta", ":shared", ":shared:core", ":shared:util"), ids(graph));
+        assertEquals("shared", graph.findNode(":shared").getLabel());
+        assertEquals("shared:core", graph.findNode(":shared:core").getLabel());
+        assertTrue(hasEdge(graph, "demo", ":shared", EdgeType.HAS));
+        assertTrue(hasEdge(graph, ":shared", ":shared:core", EdgeType.HAS));
+        assertFalse(hasEdge(graph, "demo", ":shared:core", EdgeType.HAS));
+        assertTrue(hasEdge(graph, ":shared:util", ":shared:core", EdgeType.REQUIRES));
+    }
+
+    /** Gradle replaces com.acme:core by the included project of that group and name, whatever the version. */
+    @Test
+    void aDependencyOnTheCoordinatesOfAnIncludedProjectBecomesRequires(@TempDir Path root) throws IOException {
+        compositeBuild(root);
+        write(root, "alpha/build.gradle.kts", "dependencies { implementation(\"com.acme:core:1.2\") }\n");
+        write(root, "beta/build.gradle.kts", "dependencies { implementation 'com.acme:acme-shared'\n"
+                + " implementation 'org.other:core:1.0' }\n");
+
+        Graph graph = parser.parse(root);
+
+        assertTrue(hasEdge(graph, "alpha", ":shared:core", EdgeType.REQUIRES));
+        assertTrue(hasEdge(graph, "beta", ":shared", EdgeType.REQUIRES), "the build's own root project");
+        assertFalse(hasEdge(graph, "beta", ":shared:core", EdgeType.REQUIRES), "another group's core is third-party");
+    }
+
+    @Test
+    void aGroupIsReadFromTheProjectOrGradlePropertiesAndNeverGuessed(@TempDir Path root) throws IOException {
+        compositeBuild(root);
+        write(root, "shared/build.gradle.kts", "group = \"com.root.only\"\n"); // not its subprojects'
+        write(root, "shared/util/build.gradle.kts", "group = 'com.util'\n");
+        write(root, "alpha/build.gradle.kts",
+                "dependencies { api(\"com.util:util:1\")\n api(\"com.root.only:core:1\")\n api(\"com.props:core:1\") }\n");
+
+        Graph withoutProperties = parser.parse(root);
+        write(root, "shared/gradle.properties", "version=1\ngroup=com.props\n");
+        Graph withProperties = parser.parse(root);
+
+        assertTrue(hasEdge(withoutProperties, "alpha", ":shared:util", EdgeType.REQUIRES));
+        assertFalse(hasEdge(withoutProperties, "alpha", ":shared:core", EdgeType.REQUIRES), "no edge beats a wrong one");
+        assertTrue(hasEdge(withProperties, "alpha", ":shared:core", EdgeType.REQUIRES));
+    }
+
+    @Test
+    void aSingleProjectBuildThatIncludesAnotherIsDrawn(@TempDir Path root) throws IOException {
+        write(root, "settings.gradle", "rootProject.name = 'app'\npluginManagement {\n    includeBuild 'build-logic'\n}\nincludeBuild 'lib'\n");
+        write(root, "build.gradle", "dependencies { implementation 'com.acme:lib:1.0' }\n");
+        write(root, "lib/settings.gradle", "");
+        write(root, "lib/build.gradle", "group 'com.acme'\n");
+        write(root, "build-logic/build.gradle", "");
+
+        Graph graph = parser.parse(root);
+
+        assertEquals(Set.of("app", ":lib", ":build-logic"), ids(graph));
+        assertTrue(hasEdge(graph, "app", ":lib", EdgeType.REQUIRES));
+    }
+
+    @Test
+    void buildsIncludingEachOtherAreEachDrawnOnce(@TempDir Path root) throws IOException {
+        compositeBuild(root);
+        write(root, "shared/settings.gradle.kts", "includeBuild(\"..\")\nincludeBuild(\"../tools\")\ninclude(\"core\")\n");
+        write(root, "tools/settings.gradle.kts", "includeBuild(\"../shared\")\n");
+
+        Graph graph = parser.parse(root);
+
+        assertEquals(Set.of("demo", "alpha", "beta", ":shared", ":shared:core", ":tools"), ids(graph));
+        assertTrue(hasEdge(graph, ":shared", ":tools", EdgeType.HAS));
+    }
+
+    @Test
+    void aProjectNameInBothBuildsIsTwoModules(@TempDir Path root) throws IOException {
+        compositeBuild(root);
+        write(root, "settings.gradle.kts", "rootProject.name = \"demo\"\nincludeBuild(\"shared\")\ninclude(\"core\", \"beta\")\n");
+        write(root, "core/build.gradle.kts", "");
+        write(root, "beta/build.gradle.kts", "dependencies { api(project(\":core\")) }\n");
+
+        Graph graph = parser.parse(root);
+
+        assertTrue(hasEdge(graph, "beta", "core", EdgeType.REQUIRES));
+        assertFalse(hasEdge(graph, "beta", ":shared:core", EdgeType.REQUIRES));
+    }
+
+    @Test
+    void anIncludedBuildOutsideTheRootIsNotRead(@TempDir Path dir) throws IOException {
+        Path root = Files.createDirectories(dir.resolve("repo"));
+        write(dir, "other-build/settings.gradle.kts", "include(\"secret\")\n");
+        write(root, "settings.gradle.kts",
+                "rootProject.name = \"demo\"\nincludeBuild(\"../other-build\")\ninclude(\"alpha\")\n");
+
+        assertEquals(Set.of("demo", "alpha"), ids(parser.parse(root)));
+    }
+
+    @Test
+    void aSymlinkedIncludedBuildLeadingOutOfTheRootIsNotRead(@TempDir Path dir) throws IOException {
+        Path root = Files.createDirectories(dir.resolve("repo"));
+        write(dir, "other-build/settings.gradle.kts", "include(\"secret\")\n");
+        write(root, "settings.gradle.kts", "rootProject.name = \"demo\"\nincludeBuild(\"linked\")\ninclude(\"alpha\")\n");
+        symlinkOrAbort(root.resolve("linked"), dir.resolve("other-build"));
+
+        assertEquals(Set.of("demo", "alpha"), ids(parser.parse(root)));
     }
 
     @Test
