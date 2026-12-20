@@ -298,7 +298,8 @@ public class BuildReactorParser {
             return builds;
         }
         Deque<GradleBuild> queue = new ArrayDeque<>(List.of(main));
-        Set<Path> seen = new LinkedHashSet<>(Set.of(root));
+        // Real paths: through a symlink back up the tree one build has endless spellings.
+        Set<Path> seen = new LinkedHashSet<>(Set.of(realRoot));
         addBuildNodes(graph, main);
         while (!queue.isEmpty()) {
             GradleBuild build = queue.poll();
@@ -308,7 +309,8 @@ public class BuildReactorParser {
                     log.info(() -> "Included build " + dir + " is outside " + root + ", leaving it out.");
                     continue;
                 }
-                GradleBuild included = seen.add(dir)
+                Path real = Files.isDirectory(dir) ? realPath(dir) : null;
+                GradleBuild included = real != null && seen.add(real)
                         ? readGradleBuild(root, realRoot, dir, ":" + dir.getFileName()) : null;
                 if (included != null) {
                     addBuildNodes(graph, included);

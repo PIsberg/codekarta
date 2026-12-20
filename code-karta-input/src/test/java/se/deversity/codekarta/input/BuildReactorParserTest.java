@@ -433,6 +433,18 @@ class BuildReactorParserTest {
         assertFalse(hasEdge(graph, "beta", ":shared:core", EdgeType.REQUIRES));
     }
 
+    /** Compared as spelled, loop/loop and other/loop/other would all be new builds, without end. */
+    @Test
+    void aBuildReachedAgainThroughASymlinkIsNotReadAgain(@TempDir Path root) throws IOException {
+        compositeBuild(root);
+        write(root, "shared/settings.gradle.kts",
+                "includeBuild(\"loop\")\nincludeBuild(\"other\")\ninclude(\"core\")\n");
+        symlinkOrAbort(root.resolve("shared/loop"), root.resolve("shared"));
+        symlinkOrAbort(root.resolve("shared/other"), root.resolve("shared"));
+
+        assertEquals(Set.of("demo", "alpha", "beta", ":shared", ":shared:core"), ids(parser.parse(root)));
+    }
+
     @Test
     void anIncludedBuildOutsideTheRootIsNotRead(@TempDir Path dir) throws IOException {
         Path root = Files.createDirectories(dir.resolve("repo"));
