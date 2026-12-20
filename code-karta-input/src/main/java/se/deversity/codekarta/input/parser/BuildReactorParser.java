@@ -86,6 +86,14 @@ public class BuildReactorParser {
     /** {@code "group:name"} or {@code "group:name:version"}. */
     private static final Pattern GRADLE_COORDINATES =
             Pattern.compile("[\"']([\\w.\\-]+:[\\w.\\-]+)(?::[^\"']*)?[\"']");
+    /** {@code libs.acme.core}: an entry of the version catalog. */
+    private static final Pattern GRADLE_CATALOG_ACCESSOR = Pattern.compile("\\blibs\\.([A-Za-z][\\w.]*)");
+    private static final Pattern TOML_TABLE = Pattern.compile("\\s*\\[\\s*([\\w.\\-]+)\\s*]\\s*(?:#.*)?");
+    private static final Pattern TOML_ENTRY = Pattern.compile("(?m)^\\s*[\"']?([\\w.\\-]+)[\"']?\\s*=\\s*(\\S.*)$");
+    private static final Pattern TOML_ARRAY =
+            Pattern.compile("(?m)^\\s*[\"']?([\\w.\\-]+)[\"']?\\s*=\\s*\\[([^]]*)]");
+    private static final Pattern TOML_GROUP = Pattern.compile("\\bgroup\\s*=\\s*[\"']([^\"']+)[\"']");
+    private static final Pattern TOML_NAME = Pattern.compile("\\bname\\s*=\\s*[\"']([^\"']+)[\"']");
     private static final Pattern GRADLE_GROUP =
             Pattern.compile("(?m)^\\s*(?:project\\.)?group\\s*=?\\s*[\"']([^\"']+)[\"']");
     private static final Pattern GRADLE_PROPERTIES_GROUP =
@@ -250,7 +258,8 @@ public class BuildReactorParser {
      * being read, {@code :shared} for one it includes from a directory {@code shared}.
      */
     private record GradleBuild(String path, String rootProject, Path dir, Map<String, Path> projects,
-                               Map<String, String> accessors, List<Path> includes) {
+                               Map<String, String> accessors, Map<String, List<String>> catalog,
+                               List<Path> includes) {
 
         /** Node id of the build's root project. */
         String rootId() {
@@ -277,11 +286,11 @@ public class BuildReactorParser {
         }
         for (GradleBuild build : builds) {
             String rootScript = gradleScript(root, realRoot, build.dir());
-            addIncludedRequires(graph, build.rootId(), rootScript, includedByCoordinates);
+            addIncludedRequires(graph, build, build.rootId(), rootScript, includedByCoordinates);
             build.projects().forEach((name, dir) -> {
                 String script = gradleScript(root, realRoot, dir);
                 addProjectRequires(graph, build, name, script);
-                addIncludedRequires(graph, build.idOf(name), script, includedByCoordinates);
+                addIncludedRequires(graph, build, build.idOf(name), script, includedByCoordinates);
             });
         }
     }
@@ -376,7 +385,62 @@ public class BuildReactorParser {
         }
         Matcher rootName = GRADLE_ROOT_NAME.matcher(source);
         String rootProject = rootName.find() ? rootName.group(1) : String.valueOf(dir.normalize().getFileName());
-        return new GradleBuild(path, rootProject, dir, projects, accessors, includes);
+        return new GradleBuild(path, rootProject, dir, projects, accessors, versionCatalog(root, realRoot, dir), includes);
+    }
+
+    /**
+     * What each accessor of the build's version catalog stands for (#351): {@code acme.core} for the
+     * library {@code acme-core}, as {@code group:name}, and {@code bundles.shared} for all libraries
+     * of a bundle. Only {@code gradle/libs.versions.toml}, the catalog that Gradle reads unasked.
+     */
+    private Map<String, List<String>> versionCatalog(Path root, Path realRoot, Path dir) {
+        Map<String, List<String>> catalog = new LinkedHashMap<>();
+        Path file = dir.resolve("gradle").resolve("libs.versions.toml");
+        String toml = Files.isRegularFile(file) && staysInside(root, realRoot, file) ? readText(file) : null;
+        if (toml == null) {
+            return catalog;
+        }
+        Matcher library = TOML_ENTRY.matcher(tomlTable(toml, "libraries"));
+        while (library.find()) {
+            String value = library.group(2);
+            String group = firstGroup(TOML_GROUP, value);
+            String name = firstGroup(TOML_NAME, value);
+            String coordinates = group != null && name != null ? group + ":" + name
+                    : firstGroup(GRADLE_COORDINATES, value);
+            if (coordinates != null) {
+                catalog.put(catalogAccessor(library.group(1)), List.of(coordinates));
+            }
+        }
+        Matcher bundle = TOML_ARRAY.matcher(tomlTable(toml, "bundles"));
+        while (bundle.find()) {
+            List<String> coordinates = new ArrayList<>();
+            Matcher alias = QUOTED.matcher(bundle.group(2));
+            while (alias.find()) {
+                coordinates.addAll(catalog.getOrDefault(catalogAccessor(alias.group(1)), List.of()));
+            }
+            catalog.put("bundles." + catalogAccessor(bundle.group(1)), coordinates);
+        }
+        return catalog;
+    }
+
+    /** {@code my-lib_core} is {@code my.lib.core} in a build script. */
+    private static String catalogAccessor(String alias) {
+        return alias.replace('-', '.').replace('_', '.');
+    }
+
+    /** The lines of one {@code [table]}, without comment lines; empty when the file has no such table. */
+    private static String tomlTable(String toml, String table) {
+        StringBuilder body = new StringBuilder();
+        boolean inside = false;
+        for (String line : toml.split("\\R")) {
+            Matcher header = TOML_TABLE.matcher(line);
+            if (header.matches()) {
+                inside = header.group(1).equals(table);
+            } else if (inside && !line.isBlank() && line.strip().charAt(0) != '#') {
+                body.append(line).append('\n');
+            }
+        }
+        return body.toString();
     }
 
     /** The build script in {@code dir}, or {@code null} when there is none inside the root. */
@@ -410,13 +474,23 @@ public class BuildReactorParser {
     }
 
     /** Dependencies on a project of an included build, which Gradle puts in place of the module it names. */
-    private void addIncludedRequires(Graph graph, String source, String script, Map<String, String> byCoordinates) {
+    private void addIncludedRequires(Graph graph, GradleBuild build, String source, String script,
+                                     Map<String, String> byCoordinates) {
         if (script == null || byCoordinates.isEmpty()) {
             return;
         }
-        Matcher dependency = GRADLE_COORDINATES.matcher(script);
-        while (dependency.find()) {
-            String target = byCoordinates.get(dependency.group(1));
+        List<String> dependencies = new ArrayList<>();
+        Matcher written = GRADLE_COORDINATES.matcher(script);
+        while (written.find()) {
+            dependencies.add(written.group(1));
+        }
+        Matcher cataloged = GRADLE_CATALOG_ACCESSOR.matcher(script);
+        while (cataloged.find()) {
+            List<String> named = accessorTarget(cataloged.group(1), build.catalog());
+            dependencies.addAll(named == null ? List.of() : named);
+        }
+        for (String dependency : dependencies) {
+            String target = byCoordinates.get(dependency);
             if (target != null && !target.equals(source)) {
                 addEdge(graph, source, target, EdgeType.REQUIRES);
             }
@@ -486,13 +560,13 @@ public class BuildReactorParser {
         return out.toString();
     }
 
-    /** The project a {@code projects.a.b.c} chain names: its longest prefix that is an accessor, if any. */
-    private static String accessorTarget(String chain, Map<String, String> accessors) {
+    /** What a chain such as {@code projects.a.b.c} names: its longest prefix that is an accessor, if any. */
+    private static <T> T accessorTarget(String chain, Map<String, T> accessors) {
         String candidate = chain;
         while (true) {
-            String name = accessors.get(candidate);
-            if (name != null) {
-                return name;
+            T target = accessors.get(candidate);
+            if (target != null) {
+                return target;
             }
             int dot = candidate.lastIndexOf('.');
             if (dot < 0) {

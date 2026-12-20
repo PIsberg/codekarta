@@ -14,8 +14,9 @@ each version heading is the complete record.
 ### Added
 
 - **`--modules-only` draws Gradle composite builds.** A build included with `includeBuild` inside the input
-  directory is drawn with its projects, and a dependency on its `group:name` coordinates as an edge. A
-  single-project build that includes others now has a diagram. (#299)
+  directory is drawn with its projects, and a dependency on its `group:name` coordinates as an edge, written
+  out or through `gradle/libs.versions.toml`. A
+  single-project build that includes others now has a diagram. (#299, #351)
 - **Class boxes show visibility, static, abstract and constructors.** `+`, `#`, `~` and `-` before a member,
   static underlined and abstract in italics, in SVG, and Mermaid's own marks for them. Constructors
   come first, in rows the methods leave free, so they never push a method into "+N more". JSON keeps its
