@@ -433,6 +433,62 @@ class BuildReactorParserTest {
         assertFalse(hasEdge(graph, "beta", ":shared:core", EdgeType.REQUIRES));
     }
 
+    /** The three ways to write a library in gradle/libs.versions.toml, and a bundle of them (#351). */
+    @Test
+    void aDependencyThroughAVersionCatalogBecomesRequires(@TempDir Path root) throws IOException {
+        compositeBuild(root);
+        write(root, "settings.gradle.kts", "rootProject.name = \"demo\"\nincludeBuild(\"shared\")\n"
+                + "include(\"alpha\", \"beta\", \"gamma\", \"delta\")\n");
+        write(root, "gradle/libs.versions.toml", """
+                [versions]
+                acme = "1.0"
+
+                [libraries]
+                acme-core = { module = "com.acme:core", version.ref = "acme" } # the shared core
+                acmeUtil = { group = "com.acme", name = "util", version = "1.0" }
+                whole_thing = "com.acme:acme-shared:1.0"
+                acme-core-extras = "org.other:extras:2.0"
+                # old = "com.acme:core:0.1"
+
+                [bundles]
+                shared = [
+                    "acme-core", # comes with util
+                    "acmeUtil",
+                ]
+                """);
+        write(root, "alpha/build.gradle.kts", "dependencies { implementation(libs.acme.core)\n api(libs.acmeUtil.get()) }\n");
+        write(root, "beta/build.gradle.kts", "dependencies { implementation(libs.acme.core.extras)\n api(libs.old) }\n");
+        write(root, "gamma/build.gradle", "dependencies { implementation libs.bundles.shared }\n");
+        write(root, "delta/build.gradle.kts", "dependencies { implementation(libs.whole.thing) }\n");
+
+        Graph graph = parser.parse(root);
+
+        assertEquals(Set.of(":shared:core", ":shared:util"), requiredBy(graph, "alpha"));
+        assertEquals(Set.of(), requiredBy(graph, "beta"), "another group's library, and an alias in a comment");
+        assertEquals(Set.of(":shared:core", ":shared:util"), requiredBy(graph, "gamma"));
+        assertEquals(Set.of(":shared"), requiredBy(graph, "delta"));
+    }
+
+    @Test
+    void aBuildReadsItsOwnVersionCatalog(@TempDir Path root) throws IOException {
+        compositeBuild(root);
+        write(root, "settings.gradle.kts", "includeBuild(\"shared\")\nincludeBuild(\"tools\")\ninclude(\"alpha\")\n");
+        write(root, "tools/build.gradle.kts", "dependencies { implementation(libs.core) }\n");
+        write(root, "tools/gradle/libs.versions.toml", "[libraries]\ncore = \"com.acme:core:1.0\"\n");
+        write(root, "alpha/build.gradle.kts", "dependencies { implementation(libs.core) }\n"); // has no catalog
+
+        Graph graph = parser.parse(root);
+
+        assertEquals(Set.of(":shared:core"), requiredBy(graph, ":tools"));
+        assertEquals(Set.of(), requiredBy(graph, "alpha"));
+    }
+
+    private static Set<String> requiredBy(Graph graph, String source) {
+        return graph.getEdges().stream()
+                .filter(e -> e.getType().equals(EdgeType.REQUIRES) && e.getSourceId().equals(source))
+                .map(e -> e.getTargetId()).collect(java.util.stream.Collectors.toSet());
+    }
+
     /** Compared as spelled, loop/loop and other/loop/other would all be new builds, without end. */
     @Test
     void aBuildReachedAgainThroughASymlinkIsNotReadAgain(@TempDir Path root) throws IOException {

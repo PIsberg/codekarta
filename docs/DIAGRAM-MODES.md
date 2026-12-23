@@ -34,8 +34,9 @@ box `shared` with its projects as `shared:core`, and a dependency on `"com.acme:
 `REQUIRES` edge to it when `com.acme` is the project's group. The group is read from the project's build
 script, from `allprojects` or `subprojects` in the included build's root script, or from its
 `gradle.properties`; when it is set anywhere else, in a convention plugin for example, the boxes are
-drawn without the edge. Dependencies through a version catalog (`libs.core`) are not recognized, and an
-included build outside the input directory is left out.
+drawn without the edge. Dependencies through the build's version catalog, `gradle/libs.versions.toml`,
+count too (`libs.acme.core`, `libs.bundles.shared`); a catalog declared in the settings script does not.
+An included build outside the input directory is left out.
 
 ## Class Diagram
 

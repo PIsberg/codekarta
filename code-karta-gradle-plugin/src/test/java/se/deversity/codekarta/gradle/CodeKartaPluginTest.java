@@ -208,6 +208,8 @@ class CodeKartaPluginTest {
 
         write("gradle.properties", "group=com.example\n"); // where an included build's group can be
         assertEquals(TaskOutcome.SUCCESS, run("compileJava", TASK).task(TASK).getOutcome());
+        write("gradle/libs.versions.toml", "[libraries]\ncore = \"com.example:core:1\"\n"); // and its coordinates
+        assertEquals(TaskOutcome.SUCCESS, run("compileJava", TASK).task(TASK).getOutcome());
     }
 
     @Test
