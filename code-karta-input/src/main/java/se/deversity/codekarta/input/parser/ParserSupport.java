@@ -185,16 +185,22 @@ public final class ParserSupport {
      * more (modules, packages), where filtering after the parse is the same as filtering during it.
      */
     public static void dropExcluded(Graph graph, Set<String> customExcludes) {
-        if (customExcludes.isEmpty()) {
-            return;
-        }
-        Set<String> dropped = new java.util.HashSet<>();
+        drop(graph, matching(graph, customExcludes));
+    }
+
+    /** The ids of the nodes whose id or label matches one of {@code patterns}. */
+    static Set<String> matching(Graph graph, Set<String> patterns) {
+        Set<String> ids = new java.util.HashSet<>();
         for (Node node : graph.getNodes()) {
-            if (FilterMatcher.matchesAny(node.getId(), customExcludes)
-                    || FilterMatcher.matchesAny(node.getLabel(), customExcludes)) {
-                dropped.add(node.getId());
+            if (FilterMatcher.matchesAny(node.getId(), patterns) || FilterMatcher.matchesAny(node.getLabel(), patterns)) {
+                ids.add(node.getId());
             }
         }
+        return ids;
+    }
+
+    /** Removes the nodes with these ids, the edges that touch one, their group memberships, and groups left empty. */
+    static void drop(Graph graph, Set<String> dropped) {
         if (dropped.isEmpty()) {
             return;
         }

@@ -1,4 +1,4 @@
-Usage: karta --input <path> [--output <dir>] [--output-name <file>] [--format svg|json|mermaid|dot] [--sequence-only] [--state-machine] [--modules-only] [--packages-only] [--split-packages] [--include-tests] [--viewer] [--layout simple|elk] [--exclude <patterns>] [--max-depth <depth>] [--max-members <n>] [--version]
+Usage: karta --input <path> [--output <dir>] [--output-name <file>] [--format svg|json|mermaid|dot] [--sequence-only] [--state-machine] [--modules-only] [--packages-only] [--split-packages] [--include-tests] [--viewer] [--layout simple|elk] [--exclude <patterns>] [--focus <patterns>] [--focus-depth <n>] [--max-depth <depth>] [--max-members <n>] [--version]
        karta --batch <file>
 
   --input  <path>      What to parse:
@@ -70,6 +70,11 @@ Usage: karta --input <path> [--output <dir>] [--output-name <file>] [--format sv
                          enums (--state-machine) or modules (--modules-only) to
                          exclude (e.g. *Test,se.deversity.codekarta.util.*,Order*Service,Map).
                          A simple or qualified name works; * matches anywhere.
+  --focus <patterns>   Draw only the classes, packages or modules that match, and what
+                         is next to them. Patterns as for --exclude. Not for
+                         sequence and state diagrams, or with --split-packages.
+  --focus-depth <n>    How many steps away from --focus to draw (default 1; 0 for
+                         the matches alone).
   --max-depth <depth>  Maximum call sequence depth to parse/stitch (integer).
   --max-members <n>    Field/method lines per class box before the rest collapse
                          into "…(+N more)" (default 6). Pass 'all' or 0 to show

@@ -74,6 +74,8 @@ public class KartaCli {
         String outputName = null;
         String format = RunOptions.FORMAT_SVG;
         java.util.Set<String> customExcludes = java.util.Collections.emptySet();
+        java.util.Set<String> focus = java.util.Collections.emptySet();
+        Integer focusDepth = null;
         int maxDepth = Integer.MAX_VALUE;
         int maxMembers = se.deversity.codekarta.input.parser.ClassDiagramParser.DEFAULT_MAX_MEMBERS;
 
@@ -92,10 +94,14 @@ public class KartaCli {
                 case "--split-packages" -> splitPackages = true;
                 case "--include-tests" -> includeTests = true;
                 case "--viewer"        -> viewer = true;
-                case "--exclude"       -> customExcludes = java.util.Arrays.stream(valueOf(args, ++i, flag).split(","))
-                        .map(String::trim)
-                        .filter(s -> !s.isEmpty())
-                        .collect(java.util.stream.Collectors.toSet());
+                case "--exclude"       -> customExcludes = patterns(valueOf(args, ++i, flag));
+                case "--focus"         -> {
+                    focus = patterns(valueOf(args, ++i, flag));
+                    if (focus.isEmpty()) {
+                        throw new IllegalArgumentException("--focus needs a value.");
+                    }
+                }
+                case "--focus-depth"   -> focusDepth = intValueOf(valueOf(args, ++i, flag), flag, "an integer");
                 case "--max-depth"     -> maxDepth = intValueOf(valueOf(args, ++i, flag), flag, "an integer");
                 case "--max-members"   -> {
                     String raw = valueOf(args, ++i, flag);
@@ -116,6 +122,9 @@ public class KartaCli {
         if (inputPath == null && !viewer) {
             throw new IllegalArgumentException("--input is required.");
         }
+        if (focusDepth != null && focus.isEmpty()) {
+            throw new IllegalArgumentException("--focus-depth needs --focus.");
+        }
         // RunOptions checks layout, format and the modes, so the CLI, the Maven plugin and library callers
         // all reject the same values with the same message.
         RunOptions options = RunOptions.builder()
@@ -123,6 +132,7 @@ public class KartaCli {
                 .customExcludes(customExcludes).maxDepth(maxDepth).modulesOnly(modulesOnly)
                 .outputName(outputName).maxMembers(maxMembers).format(format)
                 .includeTests(includeTests).packagesOnly(packagesOnly)
+                .focus(focus).focusDepth(focusDepth == null ? RunOptions.DEFAULT_FOCUS_DEPTH : focusDepth)
                 .build();
         if (splitPackages) {
             requirePerPackage(options);
@@ -130,12 +140,22 @@ public class KartaCli {
         return new Invocation(inputPath, outputDir, splitPackages, false, options, viewer, false);
     }
 
-    /** Neither is per package: a module-info.java describes a whole source set, and the package diagram is about all of them. */
+    /**
+     * None of these is per package: a module-info.java describes a whole source set, the package
+     * diagram is about all of them, and a focus would leave most packages with nothing to draw.
+     */
     private static void requirePerPackage(RunOptions options) {
-        if (options.modulesOnly() || options.packagesOnly()) {
+        if (options.modulesOnly() || options.packagesOnly() || !options.focus().isEmpty()) {
             throw new IllegalArgumentException("--split-packages cannot be combined with "
-                    + (options.modulesOnly() ? "--modules-only." : "--packages-only."));
+                    + (options.modulesOnly() ? "--modules-only." : options.packagesOnly() ? "--packages-only." : "--focus."));
         }
+    }
+
+    private static java.util.Set<String> patterns(String commaSeparated) {
+        return java.util.Arrays.stream(commaSeparated.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(java.util.stream.Collectors.toSet());
     }
 
     /** The value after {@code flag}; a missing one, or another flag in its place, is an error. */
@@ -216,6 +236,9 @@ public class KartaCli {
         } catch (IOException e) {
             err.println("Error: " + e.getMessage());
             return 2;
+        } catch (IllegalArgumentException e) {
+            err.println("Error: " + e.getMessage()); // a --focus that this input has nothing for
+            return 1;
         }
     }
 
@@ -477,6 +500,10 @@ public class KartaCli {
                     options.maxMembers(), options.includeTests()).parse(inputPath);
         }
 
+        if (!options.focus().isEmpty()) {
+            focus(graph, inputPath, options);
+        }
+
         state = PipelineStage.LAYOUT;
         // A sequence SVG computes its own geometry and ignores node coordinates, so laying it out
         // (ELK layered layout, with --layout elk) was work thrown away. JSON documents the
@@ -526,6 +553,28 @@ public class KartaCli {
         state = PipelineStage.DONE;
         log.fine("Pipeline " + state + ": wrote " + outputFile);
         return outputFile;
+    }
+
+    /**
+     * Applies {@code options.focus()} to a freshly parsed graph.
+     *
+     * @throws IllegalArgumentException for a single class's sequence diagram, and when nothing matches: the
+     *                                  name is mistyped, and an empty diagram would not say so
+     */
+    private static void focus(Graph graph, Path inputPath, RunOptions options) {
+        if (graph.getNodes().isEmpty()) {
+            return;
+        }
+        String fileName = String.valueOf(inputPath.getFileName());
+        if (!options.packagesOnly() && !Files.isDirectory(inputPath) && !"module-info.java".equals(fileName)) {
+            throw new IllegalArgumentException("--focus works on class, package and module diagrams, and "
+                    + inputPath + " gives a sequence diagram.");
+        }
+        se.deversity.codekarta.input.parser.GraphFocus.keepAround(graph, options.focus(), options.focusDepth());
+        if (graph.getNodes().isEmpty()) {
+            throw new IllegalArgumentException("--focus " + String.join(",", new java.util.TreeSet<>(options.focus()))
+                    + " matches nothing in '" + inputPath + "'.");
+        }
     }
 
     /**
@@ -659,7 +708,7 @@ public class KartaCli {
      * directly in its directory, not those of its subpackages; the tree is parsed once, so a
      * reference into another package still resolves, to a stub node or a cross-package call.
      * With {@code stateMachine}, each directory draws the transitions found in its own files and
-     * the enums it declares. {@code modulesOnly} and {@code packagesOnly} cannot be split: they are rejected with
+     * the enums it declares. {@code modulesOnly}, {@code packagesOnly} and {@code focus} cannot be split: they are rejected with
      * {@link IllegalArgumentException}. A package that yields nothing renderable is skipped, not failed: the caller asked for
      * whatever is there, and one empty package should not abort the other forty.
      *
@@ -744,11 +793,29 @@ public class KartaCli {
         if (w > OVERSIZE_PX || h > OVERSIZE_PX) {
             final int nodes = graph.getNodes().size();
             log.warning(() -> "Wrote " + outputFile + " but it is " + w + "x" + h
-                    + "px for " + nodes + " nodes, which no screen will show usefully. Narrow it"
-                    + " with --max-depth to bound call-chain length, or --exclude to drop noisy"
-                    + " types (e.g. --exclude '*Test,*Builder'), or point --input at a single"
-                    + " package instead of a whole tree.");
+                    + "px for " + nodes + " nodes, which no screen will show usefully. "
+                    + howToNarrow(graph));
         }
+    }
+
+    /** What makes a diagram of this kind smaller. --max-depth, once the advice for all, only bounds call sequences. */
+    static String howToNarrow(Graph graph) {
+        java.util.Set<String> kinds = graph.getNodes().stream().map(se.deversity.codekarta.core.model.Node::getType)
+                .collect(java.util.stream.Collectors.toSet());
+        String exclude = " or --exclude to drop noisy types (e.g. --exclude '*Test,*Builder').";
+        if (kinds.contains("METHOD")) {
+            return "Narrow it with --max-depth to bound call-chain length, --split-packages for one diagram"
+                    + " per package," + exclude;
+        }
+        if (kinds.contains("STATE")) {
+            return "Narrow it with --split-packages for one diagram per package," + exclude;
+        }
+        if (kinds.contains("PACKAGE") || kinds.contains("MODULE")) {
+            return "Narrow it with --focus to draw one box and its neighbours (e.g. --focus com.example.order),"
+                    + " or --exclude to drop some.";
+        }
+        return "Use --packages-only for an overview, --focus to draw one class and its neighbours"
+                + " (e.g. --focus OrderService), --split-packages for one diagram per package," + exclude;
     }
 
     private static LayoutEngine resolveLayout(String name) {
@@ -791,7 +858,7 @@ public class KartaCli {
     }
 
     private static void printUsage(java.io.PrintStream out) {
-        out.println("Usage: karta --input <path> [--output <dir>] [--output-name <file>] [--format svg|json|mermaid|dot] [--sequence-only] [--state-machine] [--modules-only] [--packages-only] [--split-packages] [--include-tests] [--viewer] [--layout simple|elk] [--exclude <patterns>] [--max-depth <depth>] [--max-members <n>] [--version]");
+        out.println("Usage: karta --input <path> [--output <dir>] [--output-name <file>] [--format svg|json|mermaid|dot] [--sequence-only] [--state-machine] [--modules-only] [--packages-only] [--split-packages] [--include-tests] [--viewer] [--layout simple|elk] [--exclude <patterns>] [--focus <patterns>] [--focus-depth <n>] [--max-depth <depth>] [--max-members <n>] [--version]");
         out.println("       karta --batch <file>");
         out.println();
         out.println("  --input  <path>      What to parse:");
@@ -863,6 +930,11 @@ public class KartaCli {
         out.println("                         enums (--state-machine) or modules (--modules-only) to");
         out.println("                         exclude (e.g. *Test,se.deversity.codekarta.util.*,Order*Service,Map).");
         out.println("                         A simple or qualified name works; * matches anywhere.");
+        out.println("  --focus <patterns>   Draw only the classes, packages or modules that match, and what");
+        out.println("                         is next to them. Patterns as for --exclude. Not for");
+        out.println("                         sequence and state diagrams, or with --split-packages.");
+        out.println("  --focus-depth <n>    How many steps away from --focus to draw (default 1; 0 for");
+        out.println("                         the matches alone).");
         out.println("  --max-depth <depth>  Maximum call sequence depth to parse/stitch (integer).");
         out.println("  --max-members <n>    Field/method lines per class box before the rest collapse");
         out.println("                         into \"…(+N more)\" (default 6). Pass 'all' or 0 to show");

@@ -379,6 +379,33 @@ class GenerateMojoTest {
         assertFalse(mojo.toRunOptions(classes).packagesOnly(), "a diagram can switch it off");
     }
 
+    @Test
+    void focusNarrowsTheDiagramAndADiagramsOwnReplacesTheGoals(@TempDir Path in, @TempDir Path out) throws Exception {
+        GenerateMojo mojo = mojo(in, out, "jar");
+        mojo.setFocus(java.util.List.of("Order"));
+        mojo.setFocusDepth(2);
+        Diagram own = new Diagram();
+        own.setFocus(java.util.List.of("Item"));
+        own.setFocusDepth(0);
+
+        RunOptions inherited = mojo.toRunOptions(new Diagram());
+        RunOptions replaced = mojo.toRunOptions(own);
+
+        assertEquals(java.util.Set.of("Order"), inherited.focus());
+        assertEquals(2, inherited.focusDepth());
+        assertEquals(java.util.Set.of("Item"), replaced.focus());
+        assertEquals(0, replaced.focusDepth());
+    }
+
+    @Test
+    void aFocusThatMatchesNothingFailsTheBuild(@TempDir Path in, @TempDir Path out) throws Exception {
+        writeSources(in);
+        GenerateMojo mojo = mojo(in, out, "jar");
+        mojo.setFocus(java.util.List.of("Absent"));
+
+        assertTrue(assertThrows(MojoExecutionException.class, mojo::execute).getMessage().contains("Absent"));
+    }
+
     /** The message used to send the reader to layout and format whatever was wrong. */
     @Test
     void twoModesAtOnceFailTheBuildByName(@TempDir Path in, @TempDir Path out) throws Exception {

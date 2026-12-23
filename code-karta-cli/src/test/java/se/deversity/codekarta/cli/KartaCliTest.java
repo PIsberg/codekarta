@@ -230,11 +230,35 @@ class KartaCliTest {
 
             assertTrue(records.stream().anyMatch(r ->
                             r.getLevel() == java.util.logging.Level.WARNING
-                                    && r.getMessage().contains("--max-depth")),
+                                    && r.getMessage().contains("--packages-only")),
                     "an oversize canvas must warn and name the flags that narrow it");
         } finally {
             log.removeHandler(capture);
         }
+    }
+
+    /** The advice was --max-depth whatever was drawn, and that only does something to a call sequence. */
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+        "CLASS,   --packages-only --focus --split-packages --exclude, --max-depth",
+        "METHOD,  --max-depth --split-packages --exclude,             --focus",
+        "PACKAGE, --focus --exclude,                                  --split-packages",
+        "MODULE,  --focus --exclude,                                  --max-depth",
+        "STATE,   --split-packages --exclude,                         --focus",
+    })
+    void theAdviceFitsTheKindOfDiagram(String nodeType, String named, String notNamed) {
+        String advice = KartaCli.howToNarrow(nodeGraph(nodeType));
+
+        for (String flag : named.split(" ")) {
+            assertTrue(advice.contains(flag), advice);
+        }
+        assertFalse(advice.contains(notNamed), advice);
+    }
+
+    private static Graph nodeGraph(String type) {
+        Graph graph = new Graph();
+        graph.addNode(new se.deversity.codekarta.core.model.Node("A", type, "A"));
+        return graph;
     }
 
     /** A graph inside the bound must stay silent, or the warning degrades into noise. */
@@ -409,7 +433,7 @@ class KartaCliTest {
     @Test
     void theHelpTextNamesEveryFlagTheParserAccepts() {
         String usage = execute("--help").out();
-        for (String flag : java.util.List.of("--batch", "--version", "--exclude", "--format", "--help", "--include-tests", "--input", "--layout", "--max-depth", "--max-members", "--modules-only", "--output", "--output-name", "--packages-only", "--sequence-only", "--split-packages", "--state-machine")) {
+        for (String flag : java.util.List.of("--batch", "--version", "--exclude", "--focus", "--focus-depth", "--format", "--help", "--include-tests", "--input", "--layout", "--max-depth", "--max-members", "--modules-only", "--output", "--output-name", "--packages-only", "--sequence-only", "--split-packages", "--state-machine")) {
             assertTrue(usage.contains(flag), flag + " is accepted but not in --help");
         }
     }
@@ -1315,6 +1339,60 @@ class KartaCliTest {
         assertTrue(errorFor("--input", "src", "--packages-only", "--sequence-only").contains("--packages-only"));
         RunOptions packages = RunOptions.builder().packagesOnly(true).build();
         assertThrows(IllegalArgumentException.class, () -> KartaCli.runPerPackage(dir, dir.resolve("out"), packages));
+    }
+
+    // --- --focus ---
+
+    private static Path chain(Path dir) throws Exception {
+        writeFile(dir.resolve("src/a/A.java"), "package a; public class A { b.B b; }");
+        writeFile(dir.resolve("src/b/B.java"), "package b; public class B { c.C c; }");
+        writeFile(dir.resolve("src/c/C.java"), "package c; public class C { d.D d; }");
+        writeFile(dir.resolve("src/d/D.java"), "package d; public class D { }");
+        return dir.resolve("src");
+    }
+
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+        "--focus A,                                  A B",
+        "--focus A --focus-depth 2,                  A B C",
+        "'--focus A,D --focus-depth 0',              A D",
+        "--focus c.* --exclude D,                    B C",
+        "--focus b --packages-only,                  a b c",
+    })
+    void focusDrawsOnlyWhatIsNear(String flags, String expected, @TempDir Path dir) throws Exception {
+        java.util.List<String> args = new java.util.ArrayList<>(java.util.List.of("--input", chain(dir).toString(),
+                "--output", dir.resolve("out").toString(), "--format", "mermaid", "--output-name", "x.mmd"));
+        args.addAll(java.util.List.of(flags.split(" ")));
+
+        Console console = execute(args.toArray(String[]::new));
+
+        assertEquals(0, console.status(), console.err());
+        assertEquals(expected, java.util.regex.Pattern.compile("n\\d+\\[\"(\\w+)\"]").matcher(Files.readString(dir.resolve("out/x.mmd")))
+                .results().map(m -> m.group(1)).sorted().collect(java.util.stream.Collectors.joining(" ")));
+    }
+
+    /** A mistyped class name must not write an empty diagram, nor the whole one. */
+    @Test
+    void aFocusThatMatchesNothingFails(@TempDir Path dir) throws Exception {
+        Console console = execute("--input", chain(dir).toString(), "--output", dir.resolve("out").toString(), "--focus", "Ordr");
+
+        assertEquals(1, console.status());
+        assertTrue(console.err().contains("Ordr"), console.err());
+        assertFalse(Files.exists(dir.resolve("out/class-diagram.svg")));
+    }
+
+    @Test
+    void focusIsRejectedWhereItMeansNothing(@TempDir Path dir) throws Exception {
+        String src = chain(dir).toString();
+        assertTrue(errorFor("--input", src, "--focus", "A", "--sequence-only").contains("--focus"));
+        assertTrue(errorFor("--input", src, "--focus", "A", "--split-packages").contains("--focus"));
+        assertTrue(errorFor("--input", src, "--focus", ",").contains("--focus"));
+        assertTrue(errorFor("--input", src, "--focus-depth", "2").contains("--focus-depth"));
+        assertTrue(errorFor("--input", src, "--focus", "A", "--focus-depth", "x").contains("--focus-depth"));
+
+        Console file = execute("--input", dir.resolve("src/a/A.java").toString(), "--output", dir.resolve("out").toString(), "--focus", "A");
+        assertEquals(1, file.status());
+        assertTrue(file.err().contains("--focus"), file.err());
     }
 
     private static Path firstJson(Path dir) throws Exception {

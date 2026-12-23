@@ -111,6 +111,14 @@ public class GenerateMojo extends AbstractMojo {
     @Parameter
     private List<String> excludes = new ArrayList<>();
 
+    /** Patterns of the classes, packages or modules to draw, with what is next to them; everything when empty. */
+    @Parameter(property = "karta.focus")
+    private List<String> focus = new ArrayList<>();
+
+    /** How many steps away from {@code focus} to draw. */
+    @Parameter(property = "karta.focusDepth", defaultValue = "1")
+    private int focusDepth = RunOptions.DEFAULT_FOCUS_DEPTH;
+
     /** Maximum call-chain depth to stitch. Unbounded when unset. */
     @Parameter(property = "karta.maxDepth")
     private Integer maxDepth;
@@ -221,7 +229,7 @@ public class GenerateMojo extends AbstractMojo {
             getLog().info("code-karta: " + result);
             return 1;
         } catch (IllegalArgumentException e) {
-            // splitPackages with modulesOnly or packagesOnly: runPerPackage rejects the combination by name.
+            // splitPackages with a setting that has no per-package meaning, or a focus that matches nothing.
             throw new MojoExecutionException("code-karta: invalid configuration for " + in + ": "
                     + e.getMessage(), e);
         } catch (IOException e) {
@@ -253,6 +261,8 @@ public class GenerateMojo extends AbstractMojo {
         Integer diagramDepth = diagram.getMaxDepth();
         Integer depth = diagramDepth != null ? diagramDepth : maxDepth;
         Integer diagramMembers = diagram.getMaxMembers();
+        Integer diagramFocusDepth = diagram.getFocusDepth();
+        List<String> diagramFocus = diagram.getFocus();
         return RunOptions.builder()
                 .sequenceOnly(flag(diagram.getSequenceOnly(), sequenceOnly))
                 .layout(firstNonBlank(diagram.getLayout(), layout))
@@ -260,6 +270,8 @@ public class GenerateMojo extends AbstractMojo {
                 .customExcludes(patterns)
                 .maxDepth(depth != null ? depth : Integer.MAX_VALUE)
                 .modulesOnly(flag(diagram.getModulesOnly(), modulesOnly))
+                .focus(new LinkedHashSet<>(diagramFocus.isEmpty() ? focus : diagramFocus))
+                .focusDepth(diagramFocusDepth != null ? diagramFocusDepth : focusDepth)
                 .packagesOnly(flag(diagram.getPackagesOnly(), packagesOnly))
                 .outputName(firstNonBlank(diagram.getOutputName(), outputName))
                 .maxMembers(diagramMembers != null ? diagramMembers : maxMembers)
@@ -313,6 +325,8 @@ public class GenerateMojo extends AbstractMojo {
     void setSplitPackages(boolean value) { this.splitPackages = value; }
     void setIncludeTests(boolean value) { this.includeTests = value; }
     void setExcludes(List<String> value) { this.excludes = value == null ? new ArrayList<>() : value; }
+    void setFocus(List<String> value) { this.focus = value == null ? new ArrayList<>() : value; }
+    void setFocusDepth(int value) { this.focusDepth = value; }
     void setMaxDepth(Integer value) { this.maxDepth = value; }
     void setMaxMembers(int value) { this.maxMembers = value; }
     void setDiagrams(List<Diagram> value) { this.diagrams = value == null ? new ArrayList<>() : value; }

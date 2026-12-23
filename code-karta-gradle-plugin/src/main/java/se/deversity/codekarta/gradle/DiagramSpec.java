@@ -81,6 +81,8 @@ public abstract class DiagramSpec implements DiagramOptions, Named {
                 .maxDepth(getMaxDepth().getOrElse(Integer.MAX_VALUE))
                 .modulesOnly(getModulesOnly().get())
                 .packagesOnly(getPackagesOnly().get())
+                .focus(getFocus().get())
+                .focusDepth(getFocusDepth().get())
                 .outputName(getOutputName().getOrNull())
                 .maxMembers(getMaxMembers().get())
                 .format(getFormat().get())

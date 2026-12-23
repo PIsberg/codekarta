@@ -40,6 +40,9 @@ import java.util.Set;
  *                       {@code SourceTree} in the input tier.
  * @param packagesOnly   render which package uses which rather than the class graph. A mode of its own:
  *                       not together with sequenceOnly, stateMachine or modulesOnly
+ * @param focus          patterns of the classes, packages or modules to draw, with what is near them;
+ *                       empty for everything. Not together with sequenceOnly or stateMachine
+ * @param focusDepth     how many edges away from a focused node still counts as near
  */
 @AIImmutable(note = "The compact constructor defensively copies customExcludes and defaults layout; withOutputName returns a new instance rather than mutating. Callers pass the same RunOptions down the whole pipeline, so a mutator here would let one stage change another stage's inputs.")
 @AIKeepInSync(
@@ -56,7 +59,12 @@ public record RunOptions(
         int maxMembers,
         String format,
         boolean includeTests,
-        boolean packagesOnly) {
+        boolean packagesOnly,
+        Set<String> focus,
+        int focusDepth) {
+
+    /** How far a focus reaches unless told otherwise: the direct neighbours. */
+    public static final int DEFAULT_FOCUS_DEPTH = 1;
 
     /** The default output format, and what {@code format} becomes when it is {@code null}. */
     public static final String FORMAT_SVG = "svg";
@@ -84,7 +92,8 @@ public record RunOptions(
      *
      * @throws IllegalArgumentException for a layout other than {@code simple}/{@code elk} or a
      *                                  format other than {@code svg}/{@code json}/{@code mermaid}/{@code dot},
-     *                                  and for packagesOnly together with another mode
+     *                                  for packagesOnly together with another mode, for
+     *                                  a focus on a sequence or state diagram, and for a negative focusDepth
      */
     public RunOptions {
         layout = oneOf("layout", layout == null ? LAYOUT_SIMPLE : layout, LAYOUT_SIMPLE, LAYOUT_ELK);
@@ -94,6 +103,14 @@ public record RunOptions(
         if (packagesOnly && (sequenceOnly || stateMachine || modulesOnly)) {
             throw new IllegalArgumentException("--packages-only cannot be combined with "
                     + (sequenceOnly ? "--sequence-only." : stateMachine ? "--state-machine." : "--modules-only."));
+        }
+        focus = focus == null ? Collections.emptySet() : Set.copyOf(focus);
+        if (!focus.isEmpty() && (sequenceOnly || stateMachine)) {
+            throw new IllegalArgumentException("--focus works on class, package and module diagrams, not with "
+                    + (sequenceOnly ? "--sequence-only." : "--state-machine."));
+        }
+        if (focusDepth < 0) {
+            throw new IllegalArgumentException("--focus-depth must be 0 or more, got " + focusDepth + ".");
         }
     }
 
@@ -120,7 +137,7 @@ public record RunOptions(
                       Set<String> customExcludes, int maxDepth, boolean modulesOnly,
                       String outputName, int maxMembers) {
         this(sequenceOnly, layout, stateMachine, customExcludes, maxDepth, modulesOnly,
-                outputName, maxMembers, FORMAT_SVG, false, false);
+                outputName, maxMembers, FORMAT_SVG, false, false, Collections.emptySet(), DEFAULT_FOCUS_DEPTH);
     }
 
     /**
@@ -133,7 +150,7 @@ public record RunOptions(
                       Set<String> customExcludes, int maxDepth, boolean modulesOnly,
                       String outputName, int maxMembers, String format) {
         this(sequenceOnly, layout, stateMachine, customExcludes, maxDepth, modulesOnly,
-                outputName, maxMembers, format, false, false);
+                outputName, maxMembers, format, false, false, Collections.emptySet(), DEFAULT_FOCUS_DEPTH);
     }
 
     /**
@@ -146,7 +163,7 @@ public record RunOptions(
                       Set<String> customExcludes, int maxDepth, boolean modulesOnly,
                       String outputName, int maxMembers, String format, boolean includeTests) {
         this(sequenceOnly, layout, stateMachine, customExcludes, maxDepth, modulesOnly,
-                outputName, maxMembers, format, includeTests, false);
+                outputName, maxMembers, format, includeTests, false, Collections.emptySet(), DEFAULT_FOCUS_DEPTH);
     }
 
     /** @return true when this run should write JSON rather than SVG */
@@ -166,7 +183,7 @@ public record RunOptions(
     public static RunOptions defaults() {
         return new RunOptions(false, LAYOUT_SIMPLE, false, Collections.emptySet(),
                 Integer.MAX_VALUE, false, null, ClassDiagramParser.DEFAULT_MAX_MEMBERS, FORMAT_SVG,
-                false, false);
+                false, false, Collections.emptySet(), DEFAULT_FOCUS_DEPTH);
     }
 
     /**
@@ -199,6 +216,8 @@ public record RunOptions(
         private String format;
         private boolean includeTests;
         private boolean packagesOnly;
+        private Set<String> focus;
+        private int focusDepth;
 
         private Builder(RunOptions from) {
             sequenceOnly = from.sequenceOnly;
@@ -212,6 +231,8 @@ public record RunOptions(
             format = from.format;
             includeTests = from.includeTests;
             packagesOnly = from.packagesOnly;
+            focus = from.focus;
+            focusDepth = from.focusDepth;
         }
 
         public Builder sequenceOnly(boolean value) { sequenceOnly = value; return this; }
@@ -229,13 +250,20 @@ public record RunOptions(
         public Builder format(String value) { format = value; return this; }
         public Builder includeTests(boolean value) { includeTests = value; return this; }
         public Builder packagesOnly(boolean value) { packagesOnly = value; return this; }
+        /** Copied, so later changes to {@code value} do not reach the options. */
+        public Builder focus(Set<String> value) {
+            focus = value == null ? Collections.emptySet() : Set.copyOf(value);
+            return this;
+        }
+        public Builder focusDepth(int value) { focusDepth = value; return this; }
 
         /**
          * @throws IllegalArgumentException for a layout, format or combination the record does not accept
          */
         public RunOptions build() {
             return new RunOptions(sequenceOnly, layout, stateMachine, customExcludes, maxDepth,
-                    modulesOnly, outputName, maxMembers, format, includeTests, packagesOnly);
+                    modulesOnly, outputName, maxMembers, format, includeTests, packagesOnly,
+                    focus, focusDepth);
         }
     }
 

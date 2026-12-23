@@ -62,6 +62,14 @@ public interface DiagramOptions {
     @Input
     SetProperty<String> getExcludes();
 
+    /** Patterns of the classes, packages or modules to draw, with what is next to them; everything when empty. */
+    @Input
+    SetProperty<String> getFocus();
+
+    /** How many steps away from {@link #getFocus} to draw. */
+    @Input
+    Property<Integer> getFocusDepth();
+
     /** Unbounded when unset. */
     @Input
     @Optional

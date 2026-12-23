@@ -69,7 +69,7 @@ Detailed per-element guardrails live in scoped rule files that Gemini CLI does n
 - `se.deversity.codekarta.cli`: `KartaCli`, `RunOptions`
 - `se.deversity.codekarta.core.model`: `Edge`, `Graph`, `Group`, `Node`, `NodeDimensions`
 - `se.deversity.codekarta.input`: `InputParser`, `JavaSourceInputParser`, `MultiFileSequenceParser`
-- `se.deversity.codekarta.input.parser`: `BuildReactorParser`, `CallOrder`, `CallSequenceParser`, `ClassDiagramParser`, `ExceptionFlowParser`, `FilterMatcher`, `JdkTypes`, `MethodIds`, `ModuleInfoParser`, `PackageDiagramParser`, `ParserSupport`, `ReceiverTypes`, `SequenceFilterUtil`, `SingleFileCallees`, `SourceTree`, `StateMachineParser`, `TypeIndex`, `TypeScope`
+- `se.deversity.codekarta.input.parser`: `BuildReactorParser`, `CallOrder`, `CallSequenceParser`, `ClassDiagramParser`, `ExceptionFlowParser`, `FilterMatcher`, `GraphFocus`, `JdkTypes`, `MethodIds`, `ModuleInfoParser`, `PackageDiagramParser`, `ParserSupport`, `ReceiverTypes`, `SequenceFilterUtil`, `SingleFileCallees`, `SourceTree`, `StateMachineParser`, `TypeIndex`, `TypeScope`
 - `se.deversity.codekarta.layout`: `ElkLayoutEngine`, `LayoutEngine`, `RenderedSize`, `SimpleLayoutEngine`
 - `se.deversity.codekarta.render`: `DotRenderer`, `HtmlViewerRenderer`, `JsonRenderer`, `MermaidRenderer`, `SequenceDiagramRenderer`, `SvgRenderer`
 <!-- VIBETAGS-END -->

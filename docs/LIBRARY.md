@@ -25,6 +25,9 @@ String svg = new SvgRenderer().render(graph);
 | `new StateMachineParser().parse(path)` | Enum-backed state transition graph. |
 | `new PackageDiagramParser().parse(path)` | Which package uses which, with a `Group` around each dependency cycle. |
 
+`GraphFocus.keepAround(graph, Set.of("OrderService"), 1)` cuts a class, package or module graph down to the
+matching nodes and their neighbours, before layout. It is what `--focus` does.
+
 `JavaSourceInputParser` dispatches by path shape:
 
 ```text

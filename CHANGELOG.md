@@ -13,6 +13,9 @@ each version heading is the complete record.
 
 ### Added
 
+- **`--focus <patterns>` draws the part of a diagram around some classes, packages or modules**: what matches,
+  what it uses and what uses it, `--focus-depth` steps away (1 unless given). A focus that matches nothing is an
+  error. Both plugins have it as `focus` and `focusDepth`.
 - **`--packages-only` draws which package uses which.** One box per package, an edge to each package it uses with
   the number of uses, and a frame around packages that depend on each other in a cycle. For a code base too large for a
   class diagram: all of the JDK's `java.base` is 2699x4248px, where its class diagram is 2789x233605px. Both plugins
@@ -46,6 +49,8 @@ each version heading is the complete record.
 
 ### Changed
 
+- **The warning about an oversized diagram gives advice that works.** It named `--max-depth` whatever was drawn, which
+  only does something to a call sequence. It now names the flags that narrow the kind of diagram at hand.
 - **An `--input` that does not exist fails the run.** The CLI said "Skipped generating a diagram" and exited 0,
   so a script with a mistyped or moved path went on without its diagram. It now exits 2, and 1 for a file that is
   not `.java`. A directory with nothing to draw still exits 0, and `KartaCli.run` is unchanged.

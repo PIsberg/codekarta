@@ -65,6 +65,8 @@ is the reference for what each one does to the diagram.
 | `splitPackages` | `false` | Mirrors the package tree under `outputDirectory`. |
 | `includeTests` | `false` | Only matters when `input` is a project root rather than `src/main/java`: test source sets are skipped unless this is set. |
 | `excludes` | empty | A set of patterns, `setOf("*Test")`. |
+| `focus` | empty | A set of patterns, `setOf("OrderService")`: draw only what matches and what is next to it. An entry with its own replaces this one. Not for sequence and state diagrams, or with `splitPackages`. |
+| `focusDepth` | `1` | How many steps away from `focus` to draw. |
 | `maxDepth` | unbounded | |
 | `maxMembers` | `6` | `0` shows every member, as `--max-members all` does. |
 | `diagrams` | empty | Several diagrams from one task. See below. |
@@ -99,7 +101,7 @@ and when the output is gone or edited. It works with the configuration cache. It
 the output directory may hold files of your own, which restoring from the cache would delete.
 
 An unknown `layoutEngine` or `format`, `splitPackages` together with `modulesOnly` or `packagesOnly`, and
-`packagesOnly` together with another mode fail the build with a message naming the diagram and the value.
+`packagesOnly` together with another mode, and a `focus` that matches nothing, fail the build with a message naming the diagram and the value.
 
 ## How this page is kept true
 

@@ -78,6 +78,17 @@ java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
   --output example-shipping-system/diagrams
 ```
 
+`--focus` draws the part around one class instead of the whole directory: the classes that match,
+what they use and what uses them. It works on package and module diagrams too.
+
+```bash
+java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
+  --input . --output output --focus ParserSupport --focus-depth 1
+```
+
+Only the relationships that the diagram draws count as steps: in a class diagram a supertype or a
+field, not a local variable or a call.
+
 ## Exception-Flow Sequence Diagram
 
 Parses one Java file into method nodes and ordered call edges. The default file mode also includes

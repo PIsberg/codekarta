@@ -32,6 +32,8 @@ public class Diagram {
     private @Nullable Boolean splitPackages;
     private @Nullable Boolean includeTests;
     private List<String> excludes = new ArrayList<>();
+    private List<String> focus = new ArrayList<>();
+    private @Nullable Integer focusDepth;
     private @Nullable Integer maxDepth;
     private @Nullable Integer maxMembers;
 
@@ -80,6 +82,13 @@ public class Diagram {
         this.excludes = excludes == null ? new ArrayList<>() : excludes;
     }
 
+    /** @return a copy; empty when unset and the goal level applies */
+    public List<String> getFocus() { return List.copyOf(focus); }
+    public void setFocus(List<String> focus) { this.focus = focus == null ? new ArrayList<>() : focus; }
+
+    public @Nullable Integer getFocusDepth() { return focusDepth; }
+    public void setFocusDepth(Integer focusDepth) { this.focusDepth = focusDepth; }
+
     public @Nullable Integer getMaxDepth() { return maxDepth; }
     public void setMaxDepth(Integer maxDepth) { this.maxDepth = maxDepth; }
 
@@ -94,7 +103,7 @@ public class Diagram {
                 + ", modulesOnly=" + modulesOnly + ", packagesOnly=" + packagesOnly
                 + ", splitPackages=" + splitPackages
                 + ", includeTests=" + includeTests
-                + ", excludes=" + excludes + ", maxDepth=" + maxDepth
+                + ", excludes=" + excludes + ", focus=" + focus + ", focusDepth=" + focusDepth + ", maxDepth=" + maxDepth
                 + ", maxMembers=" + maxMembers + "]";
     }
 }

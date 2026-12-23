@@ -25,6 +25,8 @@ class RunOptionsBuilderTest {
     void everySetterReachesItsComponent() {
         RunOptions options = RunOptions.builder()
                 .packagesOnly(true)
+                .focus(Set.of("Order"))
+                .focusDepth(2)
                 .layout("ELK")
                 .customExcludes(Set.of("*Test"))
                 .maxDepth(3)
@@ -34,10 +36,22 @@ class RunOptionsBuilderTest {
                 .includeTests(true)
                 .build();
 
-        assertEquals(new RunOptions(false, "elk", false, Set.of("*Test"), 3, false, "x.svg", 9, "json", true, true), options);
+        assertEquals(new RunOptions(false, "elk", false, Set.of("*Test"), 3, false, "x.svg", 9, "json", true, true, Set.of("Order"), 2), options);
 
         RunOptions modes = RunOptions.builder().sequenceOnly(true).stateMachine(true).modulesOnly(true).build();
         assertTrue(modes.sequenceOnly() && modes.stateMachine() && modes.modulesOnly());
+    }
+
+    /** A sequence or state diagram is not a neighbourhood; ignoring the focus would draw everything. */
+    @Test
+    void aFocusNeedsADiagramWithNeighbours() {
+        RunOptions.Builder focused = RunOptions.builder().focus(Set.of("Order"));
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> focused.sequenceOnly(true).build())
+                .getMessage().contains("focus"));
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> focused.sequenceOnly(false).stateMachine(true).build())
+                .getMessage().contains("focus"));
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> RunOptions.builder().focusDepth(-1).build())
+                .getMessage().contains("-1"));
     }
 
     /** Each names a different diagram of the same input; drawing one of them in silence would hide the mistake. */

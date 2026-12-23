@@ -30,6 +30,8 @@ java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
   [--state-machine] \
   [--layout simple|elk] \
   [--exclude <patterns>] \
+  [--focus <patterns>] \
+  [--focus-depth <n>] \
   [--max-depth <depth>] \
   [--max-members <n>] \
   [--format svg|json|mermaid|dot] \
@@ -61,6 +63,7 @@ Use `--packages-only` first on an unfamiliar or large code base; a class diagram
 Use `--layout elk` for large graphs. Use `--sequence-only` when exception propagation and try/catch regions are noise.
 Use `--state-machine` for enum-backed workflow code where enum constants represent states and switch assignments or `transition(from, to, event)` calls represent transitions.
 Use `--exclude <patterns>` (comma-separated wildcards, e.g. `*Test,se.deversity.codekarta.util.*,Map`) to filter noisy types/methods under scale.
+Use `--focus <patterns>` to draw one class, package or module with what it uses and what uses it; `--focus-depth <n>` widens it (default 1).
 Use `--max-depth <depth>` (integer) to limit call-sequence stitching hierarchy.
 Use `--output-name <file>` to write several diagrams into one directory — the derived names (`class-diagram.svg` and friends) otherwise collide, forcing one output directory per diagram.
 Use `--max-members <n>` (or `all`) to raise or disable the six-member cap on class compartments; the default suits a large package, not a five-class one.

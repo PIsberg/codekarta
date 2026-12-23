@@ -231,6 +231,23 @@ class CodeKartaPluginTest {
     }
 
     @Test
+    void focusNarrowsTheDiagramAndADiagramsOwnReplacesTheBlocks() throws IOException {
+        build("""
+                codekarta {
+                    focus = ['Order']; focusDepth = 0; format = 'mermaid'
+                    diagrams { order { }; customer { focus = ['Customer'] } }
+                }
+                """);
+
+        run(TASK);
+
+        String order = read("build/code-karta/order.mmd");
+        String customer = read("build/code-karta/customer.mmd");
+        assertTrue(order.contains("[\"Order\"]") && !order.contains("[\"Customer\"]"), order);
+        assertTrue(customer.contains("[\"Customer\"]") && !customer.contains("[\"Order\"]"), customer);
+    }
+
+    @Test
     void splitPackagesWithModulesOnlyFailsTheBuild() throws IOException {
         build("codekarta { splitPackages = true; modulesOnly = true }");
 
