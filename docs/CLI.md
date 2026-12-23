@@ -40,7 +40,7 @@ java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar --batch <file>
 | `--layout simple\|elk` | `simple` | `simple` is the pure-Java BFS grid. `elk` uses Eclipse Layout Kernel layered layout and is better for larger graphs. Needs a Java 21 runtime: ELK's transitive `xtext.xbase.lib` is compiled for 21, so on Java 17 this falls back to `simple` and logs a warning. |
 | `--exclude <patterns>` | off | Comma-separated patterns of classes or methods to exclude (e.g. `*Test,se.deversity.codekarta.util.*,Order*Service,Map`) to reduce visual clutter. A pattern is tested against both the simple and the qualified name; `*` matches any run of characters anywhere in it, and a pattern with no `*` matches the name or its trailing segments (`Map` matches `java.util.Map`). In single-file sequence diagrams it also drops calls on types imported from a matching package, such as a library's (`com.github.javaparser.*`). Applies in every mode: with `--state-machine` it drops enums or single states, with `--modules-only` modules. |
 | `--max-depth <depth>` | off | Maximum call sequence depth to parse or stitch. |
-| `--max-members <n>` | `6` | Field/method lines per class box before the rest collapse into `…(+N more)`. Pass `all` or `0` to show every member. |
+| `--max-members <n>` | `6` | Field/method lines per class box before the rest collapse into `…(+N more)`. Constructors are listed first, but only in rows the methods leave free. Pass `all` or `0` to show every member. |
 | `--help` | off | Prints CLI usage. |
 
 The flag set here, `KartaCli.printUsage()`, and the `RunOptions` record are three copies of the

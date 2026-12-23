@@ -60,6 +60,25 @@ class DiagramDetailsTest {
         assertTrue(renderer.defaultCss().contains(".member { font-family: 'JetBrains Mono'"), "over the stylesheet's own font for text");
     }
 
+    /** UML's marks (#345): + # ~ - before the name, static underlined, abstract in italics. */
+    @Test
+    void membersShowTheirModifiers() {
+        Node node = node("Order", "CLASS", 0, 0);
+        node.setProperties(Map.of(
+                "fields", "id: long\ncount: int\n…(+2 more)",
+                "fieldModifiers", "private\npackage static",
+                "methods", "Order()\ntotal(): int",
+                "methodModifiers", "protected\npublic abstract"));
+
+        String svg = renderer.renderNode(node);
+
+        assertTrue(svg.contains("dominant-baseline=\"central\">-id<tspan"), svg);
+        assertTrue(svg.contains("dominant-baseline=\"central\" text-decoration=\"underline\">~count<tspan"), svg);
+        assertTrue(svg.contains("dominant-baseline=\"central\">…(+2 more)</text>"), "the summary line has none");
+        assertTrue(svg.contains("dominant-baseline=\"central\">#Order()</text>"), svg);
+        assertTrue(svg.contains("dominant-baseline=\"central\" font-style=\"italic\">+total()<tspan"), svg);
+    }
+
     private String drawMembers(String section, String lines) {
         Node node = node("Order", "CLASS", 0, 0);
         node.setProperties(Map.of(section, lines));

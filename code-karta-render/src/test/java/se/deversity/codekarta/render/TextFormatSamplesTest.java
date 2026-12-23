@@ -75,6 +75,9 @@ class TextFormatSamplesTest {
                 List.of("items: Map<String, List<Item>>", "…(+3 more)",
                         "find(Map<K, V>, int) : Map<String, List<Item>>", "run() : void"),
                 List.of("Order")));
+        s.put("modifiers", new Sample(MermaidRendererTest.modifierGraph(),
+                List.of("-id: long", "~count: int", "#Order(long)", "+total() : int", "+of(long) : Order", "…(+2 more)"),
+                List.of("Order")));
         s.put("class-hostile", new Sample(hostileClassGraph(),
                 List.of(FLAT, "id: long", "items: Map<String, List<Item>>", HEAD, "end: int",
                         "submit(List<Item> items, int n) : void", "C"),

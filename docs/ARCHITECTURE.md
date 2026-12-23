@@ -106,7 +106,7 @@ file/directory + state        -> StateMachineParser, selected by KartaCli
 
 The parsers are fault tolerant. Parse failures are logged and produce partial or empty graphs rather than crashing the pipeline.
 
-Class diagrams filter obvious JDK types and primitives so associations stay focused on project types. Class and interface nodes can include `fields` and `methods` entries in `Node.properties`; the SVG renderer uses those properties for UML compartments.
+Class diagrams filter obvious JDK types and primitives so associations stay focused on project types. Class and interface nodes can include `fields` and `methods` entries in `Node.properties`; the SVG renderer uses those properties for UML compartments. `fieldModifiers` and `methodModifiers` hold one line per member drawn, such as `private static` or `public abstract`: a visibility (`public`, `protected`, `package`, `private`), then `static` and `abstract` where they apply, with what an interface or an enum leaves implicit spelled out.
 
 ### Diagram Scaling Features
 To support clean diagramming in large codebases, several architectural scaling constraints are supported:
@@ -159,6 +159,7 @@ Rendering behavior:
 | `METHOD` nodes plus integer-labelled `CALLS` edges | Delegates to `SequenceDiagramRenderer` |
 | `STATE` nodes plus `TRANSITION` edges | Rounded state nodes with labelled transition arrows; a dot in a state transitions only leave, a double border on one they only enter |
 | Node `properties.fields` or `properties.methods` | Renders UML compartments in a monospace font, member types in a softer colour than names; a shortened line has the whole text as a tooltip |
+| Node `properties.fieldModifiers` or `properties.methodModifiers` | UML marks on the member with the same line number: `+` `#` `~` `-` before the name, static underlined, abstract in italics. Mermaid gets the same marks, with `$` for static and `*` for abstract |
 | `Group` entries | Renders bounding regions |
 | Several kinds of box, or any edge | A legend strip below the drawing, with a sample of each kind of box and edge drawn. A sequence diagram has one when it draws exceptions or try/catch frames |
 | Missing node coordinates | Skips those nodes safely |

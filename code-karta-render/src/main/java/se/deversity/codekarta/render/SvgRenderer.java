@@ -266,18 +266,22 @@ public class SvgRenderer {
         appendBoxLabel(sb, x + w / 2, y, headerH, w, rawLabel, stereo, stroke);
         double curY = y + headerH;
         for (String section : new String[]{"fields", "methods"}) {
-            String text = props.get(section);
-            if (text == null || text.isEmpty()) continue;
+            List<MemberLine> members = MemberLine.of(props, section);
+            if (members.isEmpty()) continue;
             sb.append(String.format(Locale.ROOT,
                 "  <line x1=\"%.1f\" y1=\"%.1f\" x2=\"%.1f\" y2=\"%.1f\" " +
                 "stroke=\"%s\" stroke-width=\"0.8\" opacity=\"0.4\"/>\n",
                 x, curY, x + w, curY, stroke));
             curY += COMPARTMENT_PADDING;
-            for (String line : text.split("\n")) {
+            for (MemberLine member : members) {
+                // UML underlines what is static and slants what is abstract.
+                String style = (member.isStatic() ? " text-decoration=\"underline\"" : "")
+                        + (member.isAbstract() ? " font-style=\"italic\"" : "");
                 sb.append(String.format(Locale.ROOT,
                     "  <text class=\"member\" x=\"%.1f\" y=\"%.1f\" font-family=\"monospace\" font-size=\"10\" " +
-                    "fill=\"#1f2937\" dominant-baseline=\"central\">%s</text>\n",
-                    x + 8, curY + COMPARTMENT_LINE_H / 2, memberText(line, maxCompartmentChars(w))));
+                    "fill=\"#1f2937\" dominant-baseline=\"central\"%s>%s</text>\n",
+                    x + 8, curY + COMPARTMENT_LINE_H / 2, style,
+                    memberText(member.mark() + member.text(), maxCompartmentChars(w))));
                 curY += COMPARTMENT_LINE_H;
             }
             curY += COMPARTMENT_PADDING;

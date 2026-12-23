@@ -13,6 +13,11 @@ each version heading is the complete record.
 
 ### Added
 
+- **Class boxes show visibility, static, abstract and constructors.** `+`, `#`, `~` and `-` before a member,
+  static underlined and abstract in italics, in SVG, and Mermaid's own marks for them. Constructors
+  come first, in rows the methods leave free, so they never push a method into "+N more". JSON keeps its
+  `fields` and `methods` lines, apart from the constructors, and gains `fieldModifiers` and
+  `methodModifiers` with one line per member. (#345)
 - **A Gradle plugin**, `se.deversity.codekarta`, with the Maven plugin's settings, up-to-date checks and
   configuration cache support. It is not published yet: `docs/GRADLE-PLUGIN.md` shows how to install it
   from a checkout. (#298)

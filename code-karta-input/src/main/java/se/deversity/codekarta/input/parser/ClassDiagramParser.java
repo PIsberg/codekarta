@@ -1,11 +1,14 @@
 package se.deversity.codekarta.input.parser;
 
 import com.github.javaparser.JavaParser;
+import com.github.javaparser.ast.AccessSpecifier;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.ImportDeclaration;
 import com.github.javaparser.ast.body.BodyDeclaration;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.body.EnumDeclaration;
+import com.github.javaparser.ast.body.CallableDeclaration;
+import com.github.javaparser.ast.body.ConstructorDeclaration;
 import com.github.javaparser.ast.body.FieldDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.Parameter;
@@ -492,36 +495,46 @@ public class ClassDiagramParser {
     private Map<String, String> buildProperties(TypeDeclaration<?> type) {
         Map<String, String> props = new HashMap<>();
 
+        boolean isInterface = type instanceof ClassOrInterfaceDeclaration declared && declared.isInterface();
         List<String> fieldLines = new ArrayList<>();
+        List<String> fieldModifiers = new ArrayList<>();
         if (type instanceof RecordDeclaration rec) {
             for (Parameter component : rec.getParameters()) {
                 fieldLines.add(component.getNameAsString() + ": " + component.getType().asString());
+                fieldModifiers.add("public"); // as its accessor
             }
         }
         for (FieldDeclaration field : type.getFields()) {
             String displayType = field.getElementType().asString();
             for (var v : field.getVariables()) {
                 fieldLines.add(v.getNameAsString() + ": " + displayType);
+                fieldModifiers.add(modifiers(visibility(field.getAccessSpecifier(), isInterface ? "public" : "package"),
+                        isInterface || field.isStatic(), false));
             }
         }
-        if (!fieldLines.isEmpty()) {
-            props.put("fields", formatList(fieldLines));
-        }
+        putMembers(props, "fields", fieldLines, "fieldModifiers", fieldModifiers, 0);
 
         List<String> methodLines = new ArrayList<>();
+        List<String> methodModifiers = new ArrayList<>();
+        // Constructors come first, as in UML, but only in rows the methods leave free: on a wide
+        // class they would otherwise push methods into the summary line (#345).
+        List<ConstructorDeclaration> constructors = type.getConstructors();
+        int methodCount = type.getMethods().size();
+        int shownConstructors = maxMembers <= UNLIMITED_MEMBERS ? constructors.size()
+                : Math.min(constructors.size(), Math.max(0, maxMembers - methodCount));
+        for (ConstructorDeclaration c : constructors.subList(0, shownConstructors)) {
+            methodLines.add(signature(c));
+            methodModifiers.add(modifiers(visibility(c.getAccessSpecifier(),
+                    type instanceof EnumDeclaration ? "private" : "package"), false, false));
+        }
         for (MethodDeclaration m : type.getMethods()) {
-            StringBuilder sig = new StringBuilder(m.getNameAsString()).append("(");
-            var params = m.getParameters();
-            for (int i = 0; i < params.size(); i++) {
-                if (i > 0) sig.append(", ");
-                sig.append(params.get(i).getType().asString());
-            }
-            sig.append("): ").append(m.getType().asString());
-            methodLines.add(sig.toString());
+            methodLines.add(signature(m) + ": " + m.getType().asString());
+            boolean isAbstract = m.isAbstract() || isInterface && m.getBody().isEmpty();
+            methodModifiers.add(modifiers(visibility(m.getAccessSpecifier(), isInterface ? "public" : "package"),
+                    m.isStatic(), isAbstract));
         }
-        if (!methodLines.isEmpty()) {
-            props.put("methods", formatList(methodLines));
-        }
+        putMembers(props, "methods", methodLines, "methodModifiers", methodModifiers,
+                constructors.size() - shownConstructors);
 
         // NodeType is locked, so records and enums stay CLASS and say what they are through the
         // stereotype override SvgRenderer already draws.
@@ -542,14 +555,41 @@ public class ClassDiagramParser {
         return props;
     }
 
-    private String formatList(List<String> lines) {
-        if (maxMembers <= UNLIMITED_MEMBERS || lines.size() <= maxMembers) {
-            return String.join("\n", lines);
+    /** {@code name(Type, Type)} */
+    private static String signature(CallableDeclaration<?> callable) {
+        return callable.getParameters().stream().map(p -> p.getType().asString())
+                .collect(java.util.stream.Collectors.joining(", ", callable.getNameAsString() + "(", ")"));
+    }
+
+    /** The visibility as a word, {@code implicit} being what it is here when the source does not say. */
+    private static String visibility(AccessSpecifier access, String implicit) {
+        return access == AccessSpecifier.NONE ? implicit : access.asString();
+    }
+
+    private static String modifiers(String visibility, boolean isStatic, boolean isAbstract) {
+        return visibility + (isStatic ? " static" : "") + (isAbstract ? " abstract" : "");
+    }
+
+    /**
+     * Writes a compartment's lines and, under their own key, the modifiers of each line drawn: line
+     * n of one belongs to line n of the other. Apart, so that the member lines keep the text that
+     * JSON consumers already read (#345). The summary line has no modifiers.
+     *
+     * @param leftOut members the caller already left out, to count in the summary line
+     */
+    private void putMembers(Map<String, String> props, String linesKey, List<String> lines,
+                            String modifiersKey, List<String> modifiers, int leftOut) {
+        int shown = maxMembers <= UNLIMITED_MEMBERS ? lines.size() : Math.min(lines.size(), maxMembers);
+        int extra = lines.size() - shown + leftOut;
+        if (shown + extra == 0) {
+            return;
         }
-        int extra = lines.size() - maxMembers;
-        List<String> truncated = new ArrayList<>(lines.subList(0, maxMembers));
-        truncated.add("…(+" + extra + " more)");
-        return String.join("\n", truncated);
+        List<String> drawn = new ArrayList<>(lines.subList(0, shown));
+        if (extra > 0) {
+            drawn.add("…(+" + extra + " more)");
+        }
+        props.put(linesKey, String.join("\n", drawn));
+        props.put(modifiersKey, String.join("\n", modifiers.subList(0, shown)));
     }
 
     /** Strip generic type parameters: {@code List<Node>} → {@code List}. */
