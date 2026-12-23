@@ -101,6 +101,16 @@ class SourceTreeTest {
     }
 
     @Test
+    void otherKindsOfFileArePrunedTheSameWay(@TempDir Path dir) throws IOException {
+        Path root = repo(dir);
+        write(root, "target/it/simple/pom.xml", "<project/>");
+
+        List<Path> files = SourceTree.files(root, true, Set.of("pom.xml", "build.gradle.kts")::contains);
+
+        assertEquals(Set.of("pom.xml", "lib/build.gradle.kts"), names(root, files));
+    }
+
+    @Test
     void aMissingRootIsAnIOExceptionForTheCallerToLog(@TempDir Path dir) {
         org.junit.jupiter.api.Assertions.assertThrows(IOException.class,
                 () -> SourceTree.javaFiles(dir.resolve("nope"), false));

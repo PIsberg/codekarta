@@ -13,6 +13,7 @@ Orientation facts: tiers never import from a tier beside them — `code-karta-co
 - [docs/BUILD.md](docs/BUILD.md): Maven and Gradle commands, running from source, diagram regeneration
 - [docs/CLI.md](docs/CLI.md): full flag reference and output conventions
 - [docs/MAVEN-PLUGIN.md](docs/MAVEN-PLUGIN.md): the generate goal, its parameters, and multi-diagram configuration
+- [docs/GRADLE-PLUGIN.md](docs/GRADLE-PLUGIN.md): the Gradle plugin, its settings, and multi-diagram configuration
 - [docs/DIAGRAM-MODES.md](docs/DIAGRAM-MODES.md): what each input shape produces, with a worked command per mode
 - [docs/LIBRARY.md](docs/LIBRARY.md): using the tiers directly from Java, theming, where a change belongs
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): technical deep dive — tier diagram, data flow, design decisions

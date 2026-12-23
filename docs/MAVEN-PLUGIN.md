@@ -170,5 +170,6 @@ Skip the integration tests with `-Dinvoker.skip=true` when iterating; CI does no
 ## Related
 
 - [`CLI.md`](CLI.md) for what each flag does to the diagram.
+- [`GRADLE-PLUGIN.md`](GRADLE-PLUGIN.md) for the same thing in a Gradle build.
 - [`DIAGRAM-MODES.md`](DIAGRAM-MODES.md) for which input path produces which diagram.
 - [`LIBRARY.md`](LIBRARY.md) for driving the tiers from Java instead.

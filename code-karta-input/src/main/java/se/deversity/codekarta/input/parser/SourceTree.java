@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.logging.Logger;
 
 /**
@@ -67,6 +68,17 @@ public final class SourceTree {
      * @throws IOException if {@code root} itself cannot be walked, for the caller to log
      */
     public static List<Path> javaFiles(Path root, boolean includeTests) throws IOException {
+        return files(root, includeTests, name -> name.endsWith(".java"));
+    }
+
+    /**
+     * {@link #javaFiles} for any kind of file: every one under {@code root} that is not pruned and
+     * whose file name {@code wanted} accepts, sorted. The Gradle plugin asks for build files with it,
+     * to know when a module diagram is out of date.
+     *
+     * @throws IOException if {@code root} itself cannot be walked, for the caller to log
+     */
+    public static List<Path> files(Path root, boolean includeTests, Predicate<String> wanted) throws IOException {
         List<Path> files = new ArrayList<>();
         Files.walkFileTree(root, new SimpleFileVisitor<>() {
             @Override
@@ -78,7 +90,7 @@ public final class SourceTree {
 
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
-                if (attrs.isRegularFile() && file.toString().endsWith(".java")) {
+                if (attrs.isRegularFile() && wanted.test(String.valueOf(file.getFileName()))) {
                     files.add(file);
                 }
                 return FileVisitResult.CONTINUE;
