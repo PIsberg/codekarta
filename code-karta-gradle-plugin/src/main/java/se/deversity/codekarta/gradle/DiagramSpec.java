@@ -22,7 +22,7 @@ import java.util.Set;
 public abstract class DiagramSpec implements DiagramOptions, Named {
 
     private static final Set<String> BUILD_FILES = Set.of("pom.xml", "build.gradle", "build.gradle.kts",
-            "settings.gradle", "settings.gradle.kts");
+            "settings.gradle", "settings.gradle.kts", "gradle.properties");
 
     private final String name;
 
