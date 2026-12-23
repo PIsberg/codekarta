@@ -366,6 +366,33 @@ class GenerateMojoTest {
     }
 
     @Test
+    void packagesOnlyDrawsTheDependenciesBetweenPackages(@TempDir Path in, @TempDir Path out) throws Exception {
+        writeSources(in);
+        GenerateMojo mojo = mojo(in, out, "jar");
+        mojo.setPackagesOnly(true);
+        Diagram classes = new Diagram();
+        classes.setPackagesOnly(false);
+
+        mojo.execute();
+
+        assertTrue(Files.exists(out.resolve("package-diagram.svg")));
+        assertFalse(mojo.toRunOptions(classes).packagesOnly(), "a diagram can switch it off");
+    }
+
+    /** The message used to send the reader to layout and format whatever was wrong. */
+    @Test
+    void twoModesAtOnceFailTheBuildByName(@TempDir Path in, @TempDir Path out) throws Exception {
+        writeSources(in);
+        GenerateMojo mojo = mojo(in, out, "jar");
+        mojo.setPackagesOnly(true);
+        mojo.setStateMachine(true);
+
+        MojoExecutionException thrown = assertThrows(MojoExecutionException.class, mojo::execute);
+
+        assertTrue(thrown.getMessage().contains("--state-machine") && !thrown.getMessage().contains("<layout>"), thrown.getMessage());
+    }
+
+    @Test
     void splitPackagesWithModulesOnlyFailsTheBuild(@TempDir Path in, @TempDir Path out) throws Exception {
         writeSources(in);
         GenerateMojo mojo = mojo(in, out, "jar");

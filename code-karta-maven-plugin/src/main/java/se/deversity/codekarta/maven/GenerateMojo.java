@@ -91,6 +91,10 @@ public class GenerateMojo extends AbstractMojo {
     @Parameter(property = "karta.modulesOnly", defaultValue = "false")
     private boolean modulesOnly;
 
+    /** Draw which package uses which, with dependency cycles framed, rather than the class graph. */
+    @Parameter(property = "karta.packagesOnly", defaultValue = "false")
+    private boolean packagesOnly;
+
     /** One diagram per package instead of one for the whole tree. */
     @Parameter(property = "karta.splitPackages", defaultValue = "false")
     private boolean splitPackages;
@@ -200,7 +204,7 @@ public class GenerateMojo extends AbstractMojo {
         } catch (IllegalArgumentException e) {
             // RunOptions names the parameter and the value; say which plugin setting carried it.
             throw new MojoExecutionException("code-karta: invalid configuration for " + in + ": "
-                    + e.getMessage() + " Check <layout> and <format>, at goal level and in <diagram>.", e);
+                    + e.getMessage() + " Check the settings at goal level and in <diagram>.", e);
         }
         try {
             if (flag(diagram.getSplitPackages(), splitPackages)) {
@@ -217,7 +221,7 @@ public class GenerateMojo extends AbstractMojo {
             getLog().info("code-karta: " + result);
             return 1;
         } catch (IllegalArgumentException e) {
-            // splitPackages with modulesOnly: runPerPackage rejects the combination by name.
+            // splitPackages with modulesOnly or packagesOnly: runPerPackage rejects the combination by name.
             throw new MojoExecutionException("code-karta: invalid configuration for " + in + ": "
                     + e.getMessage(), e);
         } catch (IOException e) {
@@ -256,6 +260,7 @@ public class GenerateMojo extends AbstractMojo {
                 .customExcludes(patterns)
                 .maxDepth(depth != null ? depth : Integer.MAX_VALUE)
                 .modulesOnly(flag(diagram.getModulesOnly(), modulesOnly))
+                .packagesOnly(flag(diagram.getPackagesOnly(), packagesOnly))
                 .outputName(firstNonBlank(diagram.getOutputName(), outputName))
                 .maxMembers(diagramMembers != null ? diagramMembers : maxMembers)
                 .format(firstNonBlank(diagram.getFormat(), format))
@@ -304,6 +309,7 @@ public class GenerateMojo extends AbstractMojo {
     void setSequenceOnly(boolean value) { this.sequenceOnly = value; }
     void setStateMachine(boolean value) { this.stateMachine = value; }
     void setModulesOnly(boolean value) { this.modulesOnly = value; }
+    void setPackagesOnly(boolean value) { this.packagesOnly = value; }
     void setSplitPackages(boolean value) { this.splitPackages = value; }
     void setIncludeTests(boolean value) { this.includeTests = value; }
     void setExcludes(List<String> value) { this.excludes = value == null ? new ArrayList<>() : value; }

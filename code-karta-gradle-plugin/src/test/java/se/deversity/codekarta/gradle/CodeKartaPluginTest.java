@@ -222,6 +222,15 @@ class CodeKartaPluginTest {
     }
 
     @Test
+    void packagesOnlyDrawsTheDependenciesBetweenPackages() throws IOException {
+        build("codekarta { packagesOnly = true; format = 'mermaid' }");
+
+        run(TASK);
+
+        assertTrue(read("build/code-karta/package-diagram.mmd").contains("com.example"));
+    }
+
+    @Test
     void splitPackagesWithModulesOnlyFailsTheBuild() throws IOException {
         build("codekarta { splitPackages = true; modulesOnly = true }");
 

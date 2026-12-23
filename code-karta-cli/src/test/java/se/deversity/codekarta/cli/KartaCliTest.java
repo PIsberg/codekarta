@@ -409,7 +409,7 @@ class KartaCliTest {
     @Test
     void theHelpTextNamesEveryFlagTheParserAccepts() {
         String usage = execute("--help").out();
-        for (String flag : java.util.List.of("--batch", "--version", "--exclude", "--format", "--help", "--include-tests", "--input", "--layout", "--max-depth", "--max-members", "--modules-only", "--output", "--output-name", "--sequence-only", "--split-packages", "--state-machine")) {
+        for (String flag : java.util.List.of("--batch", "--version", "--exclude", "--format", "--help", "--include-tests", "--input", "--layout", "--max-depth", "--max-members", "--modules-only", "--output", "--output-name", "--packages-only", "--sequence-only", "--split-packages", "--state-machine")) {
             assertTrue(usage.contains(flag), flag + " is accepted but not in --help");
         }
     }
@@ -487,7 +487,7 @@ class KartaCliTest {
 
     /** A misspelt path used to exit 0 with "Skipped generating a diagram", so a build script went on without one. */
     @ParameterizedTest
-    @ValueSource(strings = {"", "--split-packages", "--sequence-only", "--state-machine", "--modules-only", "--viewer"})
+    @ValueSource(strings = {"", "--split-packages", "--sequence-only", "--state-machine", "--modules-only", "--packages-only", "--viewer"})
     void anInputThatDoesNotExistFails(String mode, @TempDir Path dir) {
         Path out = dir.resolve("out");
         for (String input : new String[] {"srcc/main/java", "Shpo.java"}) {
@@ -1275,6 +1275,46 @@ class KartaCliTest {
         RunOptions modules = new RunOptions(false, "simple", false, null, Integer.MAX_VALUE, true, null,
                 6, RunOptions.FORMAT_SVG, false);
         assertThrows(IllegalArgumentException.class, () -> KartaCli.runPerPackage(dir, dir.resolve("out"), modules));
+    }
+
+    // --- --packages-only ---
+
+    @Test
+    void packagesOnlyDrawsWhichPackageUsesWhich(@TempDir Path dir) throws Exception {
+        writeFile(dir.resolve("src/shop/order/Order.java"), "package shop.order; class Order { shop.item.Item item; }");
+        writeFile(dir.resolve("src/shop/item/Item.java"), "package shop.item; public class Item { }");
+
+        Console console = execute("--input", dir.resolve("src").toString(), "--output", dir.resolve("out").toString(),
+                "--packages-only", "--format", "mermaid");
+
+        assertEquals(0, console.status(), console.err());
+        assertEquals("""
+                flowchart TD
+                    n0["shop.item"]
+                    n1["shop.order"]
+                    n1 -->|"1 use"| n0
+                """, Files.readString(dir.resolve("out/package-diagram.mmd")));
+    }
+
+    @Test
+    void packagesOnlyHonoursExcludesAndIncludeTests(@TempDir Path dir) throws Exception {
+        writeFile(dir.resolve("src/main/java/a/A.java"), "package a; public class A { }");
+        writeFile(dir.resolve("src/test/java/t/T.java"), "package t; class T { a.A a; b.B b; }");
+        writeFile(dir.resolve("src/main/java/b/B.java"), "package b; public class B { }");
+        RunOptions options = RunOptions.builder().packagesOnly(true).includeTests(true)
+                .customExcludes(java.util.Set.of("b")).format("mermaid").build();
+
+        String drawn = Files.readString(KartaCli.run(dir, dir.resolve("out"), options));
+
+        assertTrue(drawn.contains("\"t\"") && drawn.contains("\"a\"") && !drawn.contains("\"b\""), drawn);
+    }
+
+    @Test
+    void splitPackagesWithPackagesOnlyIsRejected(@TempDir Path dir) {
+        assertTrue(errorFor("--input", "src", "--packages-only", "--split-packages").contains("--packages-only"));
+        assertTrue(errorFor("--input", "src", "--packages-only", "--sequence-only").contains("--packages-only"));
+        RunOptions packages = RunOptions.builder().packagesOnly(true).build();
+        assertThrows(IllegalArgumentException.class, () -> KartaCli.runPerPackage(dir, dir.resolve("out"), packages));
     }
 
     private static Path firstJson(Path dir) throws Exception {

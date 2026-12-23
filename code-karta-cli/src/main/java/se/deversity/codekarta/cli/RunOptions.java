@@ -38,6 +38,8 @@ import java.util.Set;
  *                       pointing the CLI at a checkout draws the code that ships. Build output,
  *                       VCS metadata and {@code node_modules} are skipped either way; see
  *                       {@code SourceTree} in the input tier.
+ * @param packagesOnly   render which package uses which rather than the class graph. A mode of its own:
+ *                       not together with sequenceOnly, stateMachine or modulesOnly
  */
 @AIImmutable(note = "The compact constructor defensively copies customExcludes and defaults layout; withOutputName returns a new instance rather than mutating. Callers pass the same RunOptions down the whole pipeline, so a mutator here would let one stage change another stage's inputs.")
 @AIKeepInSync(
@@ -53,7 +55,8 @@ public record RunOptions(
         String outputName,
         int maxMembers,
         String format,
-        boolean includeTests) {
+        boolean includeTests,
+        boolean packagesOnly) {
 
     /** The default output format, and what {@code format} becomes when it is {@code null}. */
     public static final String FORMAT_SVG = "svg";
@@ -80,13 +83,18 @@ public record RunOptions(
      * library callers alike.
      *
      * @throws IllegalArgumentException for a layout other than {@code simple}/{@code elk} or a
-     *                                  format other than {@code svg}/{@code json}/{@code mermaid}/{@code dot}
+     *                                  format other than {@code svg}/{@code json}/{@code mermaid}/{@code dot},
+     *                                  and for packagesOnly together with another mode
      */
     public RunOptions {
         layout = oneOf("layout", layout == null ? LAYOUT_SIMPLE : layout, LAYOUT_SIMPLE, LAYOUT_ELK);
         customExcludes = customExcludes == null ? Collections.emptySet() : Set.copyOf(customExcludes);
         format = oneOf("format", format == null ? FORMAT_SVG : format,
                 FORMAT_SVG, FORMAT_JSON, FORMAT_MERMAID, FORMAT_DOT);
+        if (packagesOnly && (sequenceOnly || stateMachine || modulesOnly)) {
+            throw new IllegalArgumentException("--packages-only cannot be combined with "
+                    + (sequenceOnly ? "--sequence-only." : stateMachine ? "--state-machine." : "--modules-only."));
+        }
     }
 
     private static String oneOf(String name, String value, String... allowed) {
@@ -105,27 +113,40 @@ public record RunOptions(
     /**
      * Kept so the pre-0.4 eight-component constructor still compiles. Defaults the format to SVG.
      *
-     * @deprecated since 0.4.0, use the canonical constructor and pass a format.
+     * @deprecated since 0.4.0, use {@link #builder()}.
      */
     @Deprecated(since = "0.4.0", forRemoval = false)
     public RunOptions(boolean sequenceOnly, String layout, boolean stateMachine,
                       Set<String> customExcludes, int maxDepth, boolean modulesOnly,
                       String outputName, int maxMembers) {
         this(sequenceOnly, layout, stateMachine, customExcludes, maxDepth, modulesOnly,
-                outputName, maxMembers, FORMAT_SVG, false);
+                outputName, maxMembers, FORMAT_SVG, false, false);
     }
 
     /**
      * Kept so the 0.4 nine-component constructor still compiles. Reads production sources only.
      *
-     * @deprecated since 0.5.0, use the canonical constructor and pass includeTests.
+     * @deprecated since 0.5.0, use {@link #builder()}.
      */
     @Deprecated(since = "0.5.0", forRemoval = false)
     public RunOptions(boolean sequenceOnly, String layout, boolean stateMachine,
                       Set<String> customExcludes, int maxDepth, boolean modulesOnly,
                       String outputName, int maxMembers, String format) {
         this(sequenceOnly, layout, stateMachine, customExcludes, maxDepth, modulesOnly,
-                outputName, maxMembers, format, false);
+                outputName, maxMembers, format, false, false);
+    }
+
+    /**
+     * Kept so the 0.5 ten-component constructor still compiles.
+     *
+     * @deprecated since 0.6.0, use {@link #builder()}.
+     */
+    @Deprecated(since = "0.6.0", forRemoval = false)
+    public RunOptions(boolean sequenceOnly, String layout, boolean stateMachine,
+                      Set<String> customExcludes, int maxDepth, boolean modulesOnly,
+                      String outputName, int maxMembers, String format, boolean includeTests) {
+        this(sequenceOnly, layout, stateMachine, customExcludes, maxDepth, modulesOnly,
+                outputName, maxMembers, format, includeTests, false);
     }
 
     /** @return true when this run should write JSON rather than SVG */
@@ -145,7 +166,7 @@ public record RunOptions(
     public static RunOptions defaults() {
         return new RunOptions(false, LAYOUT_SIMPLE, false, Collections.emptySet(),
                 Integer.MAX_VALUE, false, null, ClassDiagramParser.DEFAULT_MAX_MEMBERS, FORMAT_SVG,
-                false);
+                false, false);
     }
 
     /**
@@ -177,6 +198,7 @@ public record RunOptions(
         private int maxMembers;
         private String format;
         private boolean includeTests;
+        private boolean packagesOnly;
 
         private Builder(RunOptions from) {
             sequenceOnly = from.sequenceOnly;
@@ -189,6 +211,7 @@ public record RunOptions(
             maxMembers = from.maxMembers;
             format = from.format;
             includeTests = from.includeTests;
+            packagesOnly = from.packagesOnly;
         }
 
         public Builder sequenceOnly(boolean value) { sequenceOnly = value; return this; }
@@ -205,19 +228,19 @@ public record RunOptions(
         public Builder maxMembers(int value) { maxMembers = value; return this; }
         public Builder format(String value) { format = value; return this; }
         public Builder includeTests(boolean value) { includeTests = value; return this; }
+        public Builder packagesOnly(boolean value) { packagesOnly = value; return this; }
 
         /**
-         * @throws IllegalArgumentException for a layout or format the record does not accept
+         * @throws IllegalArgumentException for a layout, format or combination the record does not accept
          */
         public RunOptions build() {
             return new RunOptions(sequenceOnly, layout, stateMachine, customExcludes, maxDepth,
-                    modulesOnly, outputName, maxMembers, format, includeTests);
+                    modulesOnly, outputName, maxMembers, format, includeTests, packagesOnly);
         }
     }
 
     public RunOptions withOutputName(String name) {
-        return new RunOptions(sequenceOnly, layout, stateMachine, customExcludes,
-                maxDepth, modulesOnly, name, maxMembers, format, includeTests);
+        return toBuilder().outputName(name).build();
     }
 
     /**
@@ -225,7 +248,6 @@ public record RunOptions(
      * @return a copy of these options with the format replaced
      */
     public RunOptions withFormat(String newFormat) {
-        return new RunOptions(sequenceOnly, layout, stateMachine, customExcludes,
-                maxDepth, modulesOnly, outputName, maxMembers, newFormat, includeTests);
+        return toBuilder().format(newFormat).build();
     }
 }

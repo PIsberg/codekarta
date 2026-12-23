@@ -34,6 +34,7 @@ java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
   [--max-members <n>] \
   [--format svg|json|mermaid|dot] \
   [--modules-only] \
+  [--packages-only] \
   [--split-packages] \
   [--include-tests] \
   [--viewer] \
@@ -53,8 +54,10 @@ Input path decides the diagram:
 | directory plus `--sequence-only` | `sequence-diagram.svg` stitched across files |
 | file or directory plus `--state-machine` | state transition diagram |
 | directory plus `--modules-only` | `modules-diagram.svg` from `module-info.java`, or from the Maven/Gradle reactor when the project declares no JPMS modules |
+| directory plus `--packages-only` | `package-diagram.svg`: which package uses which, how often, with dependency cycles framed |
 
 Any directory walk skips test source sets (`src/test`, `src/*test*`, `src/it`), build output (`target`, `build`, `out` beside a build file), hidden directories and `node_modules`, so a repository root works as `--input`. Use `--include-tests` to read test sources as well.
+Use `--packages-only` first on an unfamiliar or large code base; a class diagram of the whole tree is unreadable there.
 Use `--layout elk` for large graphs. Use `--sequence-only` when exception propagation and try/catch regions are noise.
 Use `--state-machine` for enum-backed workflow code where enum constants represent states and switch assignments or `transition(from, to, event)` calls represent transitions.
 Use `--exclude <patterns>` (comma-separated wildcards, e.g. `*Test,se.deversity.codekarta.util.*,Map`) to filter noisy types/methods under scale.
@@ -130,7 +133,7 @@ directory        -> ClassDiagramParser
 .java + sequence -> CallSequenceParser
 ```
 
-The CLI handles directory plus `--sequence-only` separately with `MultiFileSequenceParser`, and file/directory plus `--state-machine` with `StateMachineParser`.
+The CLI handles directory plus `--sequence-only` separately with `MultiFileSequenceParser`, file/directory plus `--state-machine` with `StateMachineParser`, and `--packages-only` with `PackageDiagramParser`.
 
 ## Output and Theming
 

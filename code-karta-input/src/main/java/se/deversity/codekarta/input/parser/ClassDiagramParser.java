@@ -3,8 +3,6 @@ package se.deversity.codekarta.input.parser;
 import com.github.javaparser.JavaParser;
 import com.github.javaparser.ast.AccessSpecifier;
 import com.github.javaparser.ast.CompilationUnit;
-import com.github.javaparser.ast.ImportDeclaration;
-import com.github.javaparser.ast.body.BodyDeclaration;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.body.EnumDeclaration;
 import com.github.javaparser.ast.body.CallableDeclaration;
@@ -31,7 +29,6 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -102,7 +99,7 @@ public class ClassDiagramParser {
 
     public Graph parse(Path sourceDirectory) {
         List<ParsedUnit> units = parseUnits(sourceDirectory);
-        return buildGraph(units, indexOf(units));
+        return buildGraph(units, TypeIndex.of(units.stream().map(ParsedUnit::cu).toList()));
     }
 
     /**
@@ -117,7 +114,7 @@ public class ClassDiagramParser {
      */
     public Map<Path, Graph> parsePerDirectory(Path sourceDirectory) {
         List<ParsedUnit> units = parseUnits(sourceDirectory);
-        TypeIndex index = indexOf(units);
+        TypeIndex index = TypeIndex.of(units.stream().map(ParsedUnit::cu).toList());
         Map<Path, List<ParsedUnit>> byDirectory = new java.util.TreeMap<>();
         for (ParsedUnit unit : units) {
             Path dir = unit.file().getParent();
@@ -152,25 +149,12 @@ public class ClassDiagramParser {
         return units;
     }
 
-    /**
-     * Pass 1: types declared in this parse run. Relationship targets outside this set are
-     * external (JDK, third-party) and are kept out of the diagram.
-     */
-    private static TypeIndex indexOf(List<ParsedUnit> units) {
-        TypeIndex index = new TypeIndex();
-        for (ParsedUnit unit : units) {
-            String packageName = packageOf(unit.cu());
-            unit.cu().getTypes().forEach(t -> index.addWithMembers(packageName, null, t));
-        }
-        return index;
-    }
-
     /** Pass 2: nodes, package groups and edges for {@code units}, resolved against {@code index}. */
     private Graph buildGraph(List<ParsedUnit> units, TypeIndex index) {
         Graph graph = new Graph();
         for (ParsedUnit unit : units) {
             try {
-                Scope scope = new Scope(unit.cu());
+                TypeScope scope = new TypeScope(unit.cu());
                 for (TypeDeclaration<?> type : unit.cu().getTypes()) {
                     processType(type, null, List.of(), graph, scope, index);
                 }
@@ -179,10 +163,6 @@ public class ClassDiagramParser {
             }
         }
         return graph;
-    }
-
-    private static @Nullable String packageOf(CompilationUnit cu) {
-        return cu.getPackageDeclaration().map(pd -> pd.getNameAsString()).orElse(null);
     }
 
     /**
@@ -197,128 +177,8 @@ public class ClassDiagramParser {
         return packageName == null || packageName.isEmpty() ? simpleName : packageName + "." + simpleName;
     }
 
-    private static String simpleName(String typeName) {
+    static String simpleName(String typeName) {
         return typeName.substring(typeName.lastIndexOf('.') + 1);
-    }
-
-    /** Name of a type relative to its package: {@code Calc} or, nested, {@code Calc.Inner}. */
-    private static String relativeName(@Nullable String outerRelativeName, TypeDeclaration<?> type) {
-        return outerRelativeName == null
-                ? type.getNameAsString()
-                : outerRelativeName + "." + type.getNameAsString();
-    }
-
-    /** Member types of {@code type}: nested classes, interfaces, records and enums. */
-    private static List<TypeDeclaration<?>> memberTypes(TypeDeclaration<?> type) {
-        List<TypeDeclaration<?>> members = new ArrayList<>();
-        for (BodyDeclaration<?> member : type.getMembers()) {
-            if (member instanceof TypeDeclaration<?> nested) {
-                members.add(nested);
-            }
-        }
-        return members;
-    }
-
-    /** Every type declared in this parse run, by node id and by simple name. */
-    private static final class TypeIndex {
-        private final Map<String, String> labelsById = new HashMap<>();
-        private final Map<String, Set<String>> idsBySimpleName = new HashMap<>();
-
-        /** Indexes {@code type} and, recursively, its member types. */
-        void addWithMembers(@Nullable String packageName, @Nullable String outerRelativeName,
-                            TypeDeclaration<?> type) {
-            String relative = relativeName(outerRelativeName, type);
-            String id = typeId(packageName, relative);
-            labelsById.put(id, relative);
-            idsBySimpleName.computeIfAbsent(type.getNameAsString(), k -> new LinkedHashSet<>()).add(id);
-            for (TypeDeclaration<?> nested : memberTypes(type)) {
-                addWithMembers(packageName, relative, nested);
-            }
-        }
-
-        boolean contains(String id) {
-            return labelsById.containsKey(id);
-        }
-
-        /** Display name of a declared type: its name relative to its package. */
-        String label(String id) {
-            return labelsById.getOrDefault(id, simpleName(id));
-        }
-
-        /** The only declared type with this simple name, or {@code null} if none or several. */
-        @Nullable String unique(String simpleName) {
-            Set<String> candidates = idsBySimpleName.getOrDefault(simpleName, Set.of());
-            return candidates.size() == 1 ? candidates.iterator().next() : null;
-        }
-    }
-
-    /** What a type name written in one compilation unit can refer to: its package and imports. */
-    private static final class Scope {
-        final @Nullable String packageName;
-        private final Map<String, String> singleTypeImports = new HashMap<>();
-        private final List<String> onDemandImports = new ArrayList<>();
-
-        Scope(CompilationUnit cu) {
-            this.packageName = packageOf(cu);
-            for (ImportDeclaration imp : cu.getImports()) {
-                if (imp.isStatic() || imp.isModule()) {
-                    continue;
-                }
-                String name = imp.getNameAsString();
-                if (imp.isAsterisk()) {
-                    onDemandImports.add(name);
-                } else {
-                    singleTypeImports.put(simpleName(name), name);
-                }
-            }
-        }
-
-        /**
-         * The node id a type name written in this unit refers to, or {@code null} when it names
-         * no type of this parse run or could name several. Java's own precedence: member types
-         * of the enclosing types (innermost first), then a single-type import, then the unit's
-         * package, then on-demand imports. A dotted name is either qualified ({@code b.Config})
-         * or a member-type path ({@code Outer.Inner}) whose head resolves like a simple name. A
-         * simple name that none of those settle still resolves when exactly one declared type
-         * carries it, since diagrams are drawn from partial source trees too; when several do,
-         * no edge beats a wrong one.
-         */
-        @Nullable String resolve(String typeName, TypeIndex index, List<String> enclosingIds) {
-            int dot = typeName.indexOf('.');
-            if (dot >= 0) {
-                if (index.contains(typeName)) {
-                    return typeName;
-                }
-                String head = resolve(typeName.substring(0, dot), index, enclosingIds);
-                String member = head != null ? head + typeName.substring(dot) : null;
-                return member != null && index.contains(member) ? member : null;
-            }
-            for (String enclosing : enclosingIds) {
-                String memberType = enclosing + "." + typeName;
-                if (index.contains(memberType)) {
-                    return memberType;
-                }
-            }
-            String imported = singleTypeImports.get(typeName);
-            if (imported != null) {
-                return index.contains(imported) ? imported : null;
-            }
-            String samePackage = typeId(packageName, typeName);
-            if (index.contains(samePackage)) {
-                return samePackage;
-            }
-            String onDemand = null;
-            for (String pkg : onDemandImports) {
-                String candidate = typeId(pkg, typeName);
-                if (index.contains(candidate)) {
-                    if (onDemand != null) {
-                        return null;
-                    }
-                    onDemand = candidate;
-                }
-            }
-            return onDemand != null ? onDemand : index.unique(typeName);
-        }
     }
 
     /**
@@ -327,9 +187,9 @@ public class ClassDiagramParser {
      * @param enclosingIds ids of the types around {@code type}, innermost first
      */
     private void processType(TypeDeclaration<?> type, @Nullable String outerRelativeName,
-                             List<String> enclosingIds, Graph graph, Scope scope, TypeIndex index) {
+                             List<String> enclosingIds, Graph graph, TypeScope scope, TypeIndex index) {
         String simple = type.getNameAsString();
-        String relative = relativeName(outerRelativeName, type);
+        String relative = TypeIndex.relativeName(outerRelativeName, type);
         String id = typeId(scope.packageName, relative);
         // Both spellings: --exclude takes simple names (Engine) and qualified or package
         // patterns (com.example.util.*), and only the simple one used to be tested (#266).
@@ -408,7 +268,7 @@ public class ClassDiagramParser {
             }
         }
 
-        for (TypeDeclaration<?> nested : memberTypes(type)) {
+        for (TypeDeclaration<?> nested : TypeIndex.memberTypes(type)) {
             processType(nested, relative, inScope, graph, scope, index);
         }
     }
@@ -470,7 +330,7 @@ public class ClassDiagramParser {
      * interface is a real supertype (the JDK corpus test pins {@code ArrayList -> List}).
      */
     private @Nullable String supertypeTarget(String typeName, List<String> enclosingIds,
-                                             Scope scope, TypeIndex index) {
+                                             TypeScope scope, TypeIndex index) {
         if (FilterMatcher.matchesAny(simpleName(typeName), customExcludes)) {
             return null;
         }
@@ -485,7 +345,7 @@ public class ClassDiagramParser {
      * checked as {@code List}.
      */
     private @Nullable String fieldTarget(String typeName, List<String> enclosingIds,
-                                         Scope scope, TypeIndex index) {
+                                         TypeScope scope, TypeIndex index) {
         return SKIP_TYPES.contains(simpleName(typeName))
                 ? null
                 : supertypeTarget(typeName, enclosingIds, scope, index);

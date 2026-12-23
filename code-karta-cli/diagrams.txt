@@ -43,5 +43,8 @@
 # 12. Example exception-flow sequence
 --input example-shipping-system/src/main/java/com/karta/shipping/core/OrderProcessor.java --output example-shipping-system/diagrams
 
-# 13. The viewer over docs/diagrams. Last, so it indexes every SVG above.
+# 13. Package diagram: this repository's own packages, without the example system and scripts/
+--input . --output docs/diagrams --packages-only --layout elk --exclude se.deversity.codekarta.shipping.*,JdkTypes
+
+# 14. The viewer over docs/diagrams. Last, so it indexes every SVG above.
 --output docs/diagrams --viewer

@@ -106,6 +106,9 @@ class TextFormatSamplesTest {
         s.put("module-hostile", new Sample(hostileModuleGraph(),
                 List.of(FLAT, "core", "exports"),
                 List.of(HEAD, "end", "core", "exports")));
+        s.put("package-cycles", new Sample(packageCycleGraph(),
+                List.of("com.a", "com.d", "2 uses", "dependency cycle", FLAT),
+                List.of("com.a", "com.d", "2 uses", "dependency cycle", HEAD, "end")));
         return s;
     }
 
@@ -179,6 +182,28 @@ class TextFormatSamplesTest {
         requires.setLabel(HOSTILE);
         graph.addEdge(requires);
         graph.addEdge(new Edge("x1", "app", "com.x", "EXPORTS"));
+        return graph;
+    }
+
+    /** Two frames, one named by hostile text: a flowchart's groups are subgraphs in Mermaid, clusters in DOT. */
+    static Graph packageCycleGraph() {
+        Graph graph = new Graph();
+        for (String name : List.of("com.a", "com.b", "com.c", "com.d")) {
+            graph.addNode(new Node(name, "PACKAGE", name));
+        }
+        for (String[] ends : new String[][] {{"com.a", "com.b"}, {"com.b", "com.a"}, {"com.b", "com.c"}, {"com.c", "com.d"}, {"com.d", "com.c"}}) {
+            Edge uses = new Edge(ends[0] + ends[1], ends[0], ends[1], "REQUIRES");
+            uses.setLabel("2 uses");
+            graph.addEdge(uses);
+        }
+        Group first = new Group("cycle-com.a", "dependency cycle");
+        first.addMember("com.a");
+        first.addMember("com.b");
+        graph.addGroup(first);
+        Group second = new Group("cycle-com.c", HOSTILE);
+        second.addMember("com.c");
+        second.addMember("com.d");
+        graph.addGroup(second);
         return graph;
     }
 }

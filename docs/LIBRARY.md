@@ -23,6 +23,7 @@ String svg = new SvgRenderer().render(graph);
 | `new JavaSourceInputParser(true).parse(file)` | Call-only single-file parsing (no exception flow). |
 | `new MultiFileSequenceParser().parse(sourceRoot)` | Stitched cross-file sequence graph. Pass the source root, not a nested package, when cross-package symbol resolution matters. |
 | `new StateMachineParser().parse(path)` | Enum-backed state transition graph. |
+| `new PackageDiagramParser().parse(path)` | Which package uses which, with a `Group` around each dependency cycle. |
 
 `JavaSourceInputParser` dispatches by path shape:
 
@@ -33,8 +34,9 @@ directory        -> ClassDiagramParser
 .java + sequence -> CallSequenceParser
 ```
 
-Directory plus `--sequence-only`, and the `--state-machine` mode, are wired by the CLI rather than
-by the dispatcher — `MultiFileSequenceParser` and `StateMachineParser` are called directly.
+Directory plus `--sequence-only`, and the `--state-machine` and `--packages-only` modes, are wired by the
+CLI rather than by the dispatcher: `MultiFileSequenceParser`, `StateMachineParser` and
+`PackageDiagramParser` are called directly.
 
 Every directory walk goes through `SourceTree.javaFiles(root, includeTests)`, so a repository
 root works as input: test source sets, build output beside a build file, hidden directories and

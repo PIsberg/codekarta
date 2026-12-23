@@ -13,6 +13,11 @@ each version heading is the complete record.
 
 ### Added
 
+- **`--packages-only` draws which package uses which.** One box per package, an edge to each package it uses with
+  the number of uses, and a frame around packages that depend on each other in a cycle. For a code base too large for a
+  class diagram: all of the JDK's `java.base` is 2699x4248px, where its class diagram is 2789x233605px. Both plugins
+  have it as `packagesOnly`. Mermaid flowcharts draw groups as subgraphs. `RunOptions` gains a component; its
+  previous constructor still compiles, deprecated in favour of the builder.
 - **Source written for Java 22 to 27 is read in full.** The parsers stopped at Java 21, so a module
   import, a statement before `super(...)` or an unnamed `_` was a syntax error. A compact
   source file (methods without a class) is drawn as the class the compiler makes of it, named after the file,

@@ -66,6 +66,7 @@ public class KartaCli {
         boolean sequenceOnly = false;
         boolean stateMachine = false;
         boolean modulesOnly = false;
+        boolean packagesOnly = false;
         boolean splitPackages = false;
         boolean includeTests = false;
         boolean viewer = false;
@@ -87,6 +88,7 @@ public class KartaCli {
                 case "--sequence-only" -> sequenceOnly = true;
                 case "--state-machine" -> stateMachine = true;
                 case "--modules-only"  -> modulesOnly = true;
+                case "--packages-only" -> packagesOnly = true;
                 case "--split-packages" -> splitPackages = true;
                 case "--include-tests" -> includeTests = true;
                 case "--viewer"        -> viewer = true;
@@ -114,18 +116,26 @@ public class KartaCli {
         if (inputPath == null && !viewer) {
             throw new IllegalArgumentException("--input is required.");
         }
-        if (splitPackages && modulesOnly) {
-            throw new IllegalArgumentException("--split-packages cannot be combined with --modules-only.");
-        }
-        // RunOptions checks layout and format, so the CLI, the Maven plugin and library callers
+        // RunOptions checks layout, format and the modes, so the CLI, the Maven plugin and library callers
         // all reject the same values with the same message.
-        return new Invocation(inputPath, outputDir, splitPackages, false,
-                RunOptions.builder()
-                        .sequenceOnly(sequenceOnly).layout(layout).stateMachine(stateMachine)
-                        .customExcludes(customExcludes).maxDepth(maxDepth).modulesOnly(modulesOnly)
-                        .outputName(outputName).maxMembers(maxMembers).format(format)
-                        .includeTests(includeTests)
-                        .build(), viewer, false);
+        RunOptions options = RunOptions.builder()
+                .sequenceOnly(sequenceOnly).layout(layout).stateMachine(stateMachine)
+                .customExcludes(customExcludes).maxDepth(maxDepth).modulesOnly(modulesOnly)
+                .outputName(outputName).maxMembers(maxMembers).format(format)
+                .includeTests(includeTests).packagesOnly(packagesOnly)
+                .build();
+        if (splitPackages) {
+            requirePerPackage(options);
+        }
+        return new Invocation(inputPath, outputDir, splitPackages, false, options, viewer, false);
+    }
+
+    /** Neither is per package: a module-info.java describes a whole source set, and the package diagram is about all of them. */
+    private static void requirePerPackage(RunOptions options) {
+        if (options.modulesOnly() || options.packagesOnly()) {
+            throw new IllegalArgumentException("--split-packages cannot be combined with "
+                    + (options.modulesOnly() ? "--modules-only." : "--packages-only."));
+        }
     }
 
     /** The value after {@code flag}; a missing one, or another flag in its place, is an error. */
@@ -454,6 +464,10 @@ public class KartaCli {
         } else if (options.modulesOnly() && Files.isDirectory(inputPath)) {
             log.fine(() -> "Multi-module mode for directory: " + inputPath);
             graph = parseModules(inputPath, options.includeTests(), options.customExcludes());
+        } else if (options.packagesOnly()) {
+            log.fine(() -> "Package mode for: " + inputPath);
+            graph = new se.deversity.codekarta.input.parser.PackageDiagramParser(options.customExcludes(),
+                    options.includeTests()).parse(inputPath);
         } else if (options.sequenceOnly() && Files.isDirectory(inputPath)) {
             log.fine(() -> "Multi-file sequence mode for directory: " + inputPath);
             graph = new MultiFileSequenceParser(options.customExcludes(), options.maxDepth(),
@@ -562,7 +576,7 @@ public class KartaCli {
                     + outputDir + "; using the derived name instead.");
         }
         return outputDir.resolve(withFormatExtension(
-                deriveOutputName(inputPath, options.sequenceOnly(),
+                options.packagesOnly() ? "package-diagram.svg" : deriveOutputName(inputPath, options.sequenceOnly(),
                         options.stateMachine(), options.modulesOnly()),
                 options));
     }
@@ -645,7 +659,7 @@ public class KartaCli {
      * directly in its directory, not those of its subpackages; the tree is parsed once, so a
      * reference into another package still resolves, to a stub node or a cross-package call.
      * With {@code stateMachine}, each directory draws the transitions found in its own files and
-     * the enums it declares. {@code modulesOnly} cannot be split: it is rejected with
+     * the enums it declares. {@code modulesOnly} and {@code packagesOnly} cannot be split: they are rejected with
      * {@link IllegalArgumentException}. A package that yields nothing renderable is skipped, not failed: the caller asked for
      * whatever is there, and one empty package should not abort the other forty.
      *
@@ -663,10 +677,7 @@ public class KartaCli {
      */
     public static java.util.List<Path> runPerPackage(Path inputRoot, Path outputDir,
                                               RunOptions options) throws IOException {
-        if (options.modulesOnly()) {
-            // Modules are not per package: a module-info.java describes a whole source set.
-            throw new IllegalArgumentException("--split-packages cannot be combined with --modules-only.");
-        }
+        requirePerPackage(options);
         if (!Files.isDirectory(inputRoot)) {
             log.info(() -> "--split-packages needs a directory; " + inputRoot + " is a file.");
             Path single = run(inputRoot, outputDir, options);
@@ -780,7 +791,7 @@ public class KartaCli {
     }
 
     private static void printUsage(java.io.PrintStream out) {
-        out.println("Usage: karta --input <path> [--output <dir>] [--output-name <file>] [--format svg|json|mermaid|dot] [--sequence-only] [--state-machine] [--modules-only] [--split-packages] [--include-tests] [--viewer] [--layout simple|elk] [--exclude <patterns>] [--max-depth <depth>] [--max-members <n>] [--version]");
+        out.println("Usage: karta --input <path> [--output <dir>] [--output-name <file>] [--format svg|json|mermaid|dot] [--sequence-only] [--state-machine] [--modules-only] [--packages-only] [--split-packages] [--include-tests] [--viewer] [--layout simple|elk] [--exclude <patterns>] [--max-depth <depth>] [--max-members <n>] [--version]");
         out.println("       karta --batch <file>");
         out.println();
         out.println("  --input  <path>      What to parse:");
@@ -795,6 +806,8 @@ public class KartaCli {
         out.println("                                             from module-info.java if present,");
         out.println("                                             otherwise from the Maven <modules> or");
         out.println("                                             Gradle include(...) reactor");
+        out.println("                         directory + --packages-only");
+        out.println("                                           → package dependency diagram");
         out.println("                         file/dir + --state-machine");
         out.println("                                           → enum-backed state transition diagram");
         out.println("  --output <dir>       Output directory  (default: ./output)");
@@ -821,6 +834,10 @@ public class KartaCli {
         out.println("  --state-machine      Emit STATE nodes and TRANSITION edges from enum");
         out.println("                         constants, switch cases, state assignments, and");
         out.println("                         transition(from, to, event) calls.");
+        out.println("  --packages-only      Draw packages instead of classes: which uses which, how");
+        out.println("                         often its code names a type of the other, and a frame");
+        out.println("                         around packages that depend on each other in a cycle.");
+        out.println("                         The one to start with on a large code base.");
         out.println("  --split-packages     Emit one diagram per package instead of one for");
         out.println("                         the whole tree, mirroring the package structure");
         out.println("                         under --output. Use this when a single diagram");

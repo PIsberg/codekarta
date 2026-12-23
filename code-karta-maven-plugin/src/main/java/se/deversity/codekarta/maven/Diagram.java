@@ -28,6 +28,7 @@ public class Diagram {
     private @Nullable Boolean sequenceOnly;
     private @Nullable Boolean stateMachine;
     private @Nullable Boolean modulesOnly;
+    private @Nullable Boolean packagesOnly;
     private @Nullable Boolean splitPackages;
     private @Nullable Boolean includeTests;
     private List<String> excludes = new ArrayList<>();
@@ -62,6 +63,10 @@ public class Diagram {
     public void setModulesOnly(Boolean modulesOnly) { this.modulesOnly = modulesOnly; }
 
     /** @return the per-diagram value, or {@code null} when unset and the goal level applies */
+    public @Nullable Boolean getPackagesOnly() { return packagesOnly; }
+    public void setPackagesOnly(Boolean packagesOnly) { this.packagesOnly = packagesOnly; }
+
+    /** @return the per-diagram value, or {@code null} when unset and the goal level applies */
     public @Nullable Boolean getSplitPackages() { return splitPackages; }
     public void setSplitPackages(Boolean splitPackages) { this.splitPackages = splitPackages; }
 
@@ -86,7 +91,8 @@ public class Diagram {
         return "Diagram[input=" + input + ", output=" + output + ", outputName=" + outputName
                 + ", format=" + format + ", layout=" + layout
                 + ", sequenceOnly=" + sequenceOnly + ", stateMachine=" + stateMachine
-                + ", modulesOnly=" + modulesOnly + ", splitPackages=" + splitPackages
+                + ", modulesOnly=" + modulesOnly + ", packagesOnly=" + packagesOnly
+                + ", splitPackages=" + splitPackages
                 + ", includeTests=" + includeTests
                 + ", excludes=" + excludes + ", maxDepth=" + maxDepth
                 + ", maxMembers=" + maxMembers + "]";

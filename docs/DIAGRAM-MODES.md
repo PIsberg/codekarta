@@ -11,6 +11,7 @@ The input path decides the diagram type; flags refine it.
 | Directory plus `--sequence-only` | Multi-file stitched sequence diagram | `sequence-diagram.svg` |
 | File or directory plus `--state-machine` | State transition diagram | `<lowercase-classname>-state-machine-diagram.svg` or `state-machine-diagram.svg` |
 | Directory plus `--modules-only` | Cross-module diagram | `modules-diagram.svg` |
+| Directory plus `--packages-only` | Package dependency diagram | `package-diagram.svg` |
 
 For rendered examples of each, see [`DIAGRAM-GALLERY.md`](DIAGRAM-GALLERY.md).
 
@@ -37,6 +38,25 @@ script, from `allprojects` or `subprojects` in the included build's root script,
 drawn without the edge. Dependencies through the build's version catalog, `gradle/libs.versions.toml`,
 count too (`libs.acme.core`, `libs.bundles.shared`); a catalog declared in the settings script does not.
 An included build outside the input directory is left out.
+
+## Package Diagram
+
+`--packages-only` draws a box for each package that declares a type and a `REQUIRES` edge to each
+package it uses, labelled with how many times its code names a type of that package: a field, a
+supertype, a `new`, an annotation, a static call. Packages that depend on each other, directly or in a
+longer circle, share a frame titled `dependency cycle`.
+
+```bash
+java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
+  --input . --output docs/diagrams \
+  --packages-only --layout elk --exclude se.deversity.codekarta.shipping.*,JdkTypes
+```
+
+The uses are read from the code, not from the imports, so an unused import does not count and a name
+written in full does. A name that the source does not settle is left out, for example a member type
+inherited from a class in another package. Types outside the input (the JDK, libraries) are not
+drawn. With `--exclude`, a pattern can match a package (`com.example.util`) or types (`*Test`), whose
+uses are then not counted either way.
 
 ## Class Diagram
 

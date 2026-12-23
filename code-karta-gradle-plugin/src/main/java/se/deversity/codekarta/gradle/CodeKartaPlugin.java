@@ -22,6 +22,7 @@ public class CodeKartaPlugin implements Plugin<Project> {
         all.getSequenceOnly().convention(false);
         all.getStateMachine().convention(false);
         all.getModulesOnly().convention(false);
+        all.getPackagesOnly().convention(false);
         all.getSplitPackages().convention(false);
         all.getIncludeTests().convention(false);
         all.getMaxMembers().convention(DEFAULT_MAX_MEMBERS);
@@ -60,6 +61,7 @@ public class CodeKartaPlugin implements Plugin<Project> {
         diagram.getSequenceOnly().convention(all.getSequenceOnly());
         diagram.getStateMachine().convention(all.getStateMachine());
         diagram.getModulesOnly().convention(all.getModulesOnly());
+        diagram.getPackagesOnly().convention(all.getPackagesOnly());
         diagram.getSplitPackages().convention(all.getSplitPackages());
         diagram.getIncludeTests().convention(all.getIncludeTests());
         diagram.getMaxDepth().convention(all.getMaxDepth());

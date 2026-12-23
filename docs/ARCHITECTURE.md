@@ -86,12 +86,15 @@ otherwise no edge is drawn rather than a guessed one.
 | `CallSequenceParser` | one `.java` file | `CLASS`, `METHOD` | ordered `CALLS` |
 | `MultiFileSequenceParser` | source directory | `CLASS`, `METHOD` | ordered `CALLS`, cross-file callee IDs when symbol solving succeeds, or when the source names a type whose simple name is unique in the project |
 | `StateMachineParser` | file or directory plus `--state-machine` | `STATE` | `TRANSITION` |
+| `PackageDiagramParser` | directory plus `--packages-only` | `PACKAGE` | `REQUIRES` labelled with the number of uses, and a `Group` per dependency cycle |
 
 The three sequence parsers share `METHOD` ids through `MethodIds`: `Owner.name`, or `Owner.name(String,int)` when the owner declares that name more than once; a constructor is `Owner.new` (label `new`, a keyword so no method can clash), suffixed the same way when there are several. A call is a method call, a method reference (`this::convert`, `processor::handle`, `Type::new`), or `new Type(...)` of a project type (declared in the same file for the single-file parsers, anywhere in the input for `MultiFileSequenceParser`). Parameter types are reduced to simple raw names so the id holds no dot after the owner's, and the label stays the plain name. Each type contributes only the methods and constructors it declares itself; a call made inside an anonymous class or a lambda counts for the method that declares it.
 
 All three sequence parsers number calls through `CallOrder`: in the order they are written, with a call before the calls in its own arguments and after its receiver, so `open().use(arg())` is `open`, `use`, `arg`. JavaParser's own visitors go through a statement's parts by name instead, which put `else` before `then`, a loop's body before its condition and `catch` before `try`.
 
 The single-file parsers have no symbol solver, so `ReceiverTypes` types a call's receiver from declarations, scoped as Java scopes them: a field (an enclosing class's included), record component, parameter, local, catch, for-each or pattern variable (`x instanceof Circle c`, `case Circle c`) gives its declared raw type, and `var` takes the type of `new T(...)`, of the method declared in the file it is assigned from, or of the elements it loops over. An untyped lambda parameter takes the element type when the lambda is handed to a collection, stream, optional or map whose type arguments the file declares (`orders.forEach(o -> o.ship())` with `List<Order> orders`). `matcher.find()` is then a call on `Matcher`, which the stdlib filter drops, and every `Repo` variable lands on one `Repo` lifeline. JDK types are recognised by their import, or by their package when written in full (`java.util.Properties`). For `import java.util.*;`, `import module java.base;` and the implicit `java.lang`, `JdkTypes` supplies the names from a committed list of the public types of Java 21, 25 and 27 together, so the result does not depend on the JDK that runs code-karta; a type the file declares, imports by name or has beside it in its package wins, as in Java. A call on a lambda parameter or pattern variable whose type cannot be read is left out; a `var` whose type cannot be read is drawn by its name.
+
+`ClassDiagramParser` and `PackageDiagramParser` resolve type names through the same `TypeIndex` and `TypeScope`, with one difference. A class diagram links a name that the file's imports and package do not settle to the only type that carries it, since it is often drawn from part of a source tree; between packages that would be a dependency nobody wrote, so there the name is left out.
 
 Dispatch rules:
 
@@ -102,6 +105,7 @@ single .java file             -> ExceptionFlowParser
 single .java file + sequence  -> CallSequenceParser
 directory + sequence          -> MultiFileSequenceParser, selected by KartaCli
 file/directory + state        -> StateMachineParser, selected by KartaCli
+directory + packages          -> PackageDiagramParser, selected by KartaCli
 ```
 
 The parsers are fault tolerant. Parse failures are logged and produce partial or empty graphs rather than crashing the pipeline.
@@ -212,6 +216,7 @@ Output naming:
 | directory plus `--sequence-only` | `sequence-diagram.svg` |
 | `.java` file | `<lowercase-classname>-sequence-diagram.svg` |
 | directory plus `--state-machine` | `state-machine-diagram.svg` |
+| directory plus `--packages-only` | `package-diagram.svg` |
 | `.java` file plus `--state-machine` | `<lowercase-classname>-state-machine-diagram.svg` |
 
 ## Example Diagrams

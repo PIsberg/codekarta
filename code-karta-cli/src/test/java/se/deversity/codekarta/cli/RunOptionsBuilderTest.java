@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * RunOptions.builder() (issue #278): a ten-component record had grown two deprecated constructors,
+ * RunOptions.builder() (issue #278): the record had grown two deprecated constructors,
  * and every new flag would have added another. The builder is the construction API that a new
  * option extends without breaking anyone.
  */
@@ -24,19 +24,31 @@ class RunOptionsBuilderTest {
     @Test
     void everySetterReachesItsComponent() {
         RunOptions options = RunOptions.builder()
-                .sequenceOnly(true)
+                .packagesOnly(true)
                 .layout("ELK")
-                .stateMachine(true)
                 .customExcludes(Set.of("*Test"))
                 .maxDepth(3)
-                .modulesOnly(true)
                 .outputName("x.svg")
                 .maxMembers(9)
                 .format("json")
                 .includeTests(true)
                 .build();
 
-        assertEquals(new RunOptions(true, "elk", true, Set.of("*Test"), 3, true, "x.svg", 9, "json", true), options);
+        assertEquals(new RunOptions(false, "elk", false, Set.of("*Test"), 3, false, "x.svg", 9, "json", true, true), options);
+
+        RunOptions modes = RunOptions.builder().sequenceOnly(true).stateMachine(true).modulesOnly(true).build();
+        assertTrue(modes.sequenceOnly() && modes.stateMachine() && modes.modulesOnly());
+    }
+
+    /** Each names a different diagram of the same input; drawing one of them in silence would hide the mistake. */
+    @Test
+    void packagesOnlyIsAModeOfItsOwn() {
+        for (RunOptions other : new RunOptions[] {RunOptions.builder().sequenceOnly(true).build(),
+                RunOptions.builder().stateMachine(true).build(), RunOptions.builder().modulesOnly(true).build()}) {
+            IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                    () -> other.toBuilder().packagesOnly(true).build());
+            assertTrue(e.getMessage().contains("packages-only"), e.getMessage());
+        }
     }
 
     @Test

@@ -58,6 +58,7 @@ what each one does to the diagram. This table covers what is specific to the plu
 | `sequenceOnly` | `karta.sequenceOnly` | `false` | |
 | `stateMachine` | `karta.stateMachine` | `false` | |
 | `modulesOnly` | `karta.modulesOnly` | `false` | The one reason to run on a `pom` module. |
+| `packagesOnly` | `karta.packagesOnly` | `false` | Which package uses which, with cycles framed. Not together with `sequenceOnly`, `stateMachine`, `modulesOnly` or `splitPackages`. |
 | `splitPackages` | `karta.splitPackages` | `false` | Mirrors the package tree under `outputDirectory`. |
 | `includeTests` | `karta.includeTests` | `false` | Only matters when `input` is a project root rather than `src/main/java`: test source sets are skipped unless this is set. |
 | `excludes` | | empty | An `<excludes><exclude>*Test</exclude></excludes>` list, not the CLI's comma-separated string. |
@@ -105,7 +106,7 @@ express:
 - **Booleans inherit when unset and override when set.** A goal-level
   `<stateMachine>true</stateMachine>` applies to every `<diagram>` that does not mention
   `stateMachine`, and a `<diagram>` with `<stateMachine>false</stateMachine>` switches it off for
-  that diagram alone. The same holds for `sequenceOnly`, `modulesOnly`, `splitPackages` and
+  that diagram alone. The same holds for `sequenceOnly`, `modulesOnly`, `packagesOnly`, `splitPackages` and
   `includeTests`. (Before 0.5 these were OR-ed, so a per-diagram `false` could not cancel a
   goal-level `true`.)
 
@@ -135,7 +136,8 @@ This is how plugins are actually adopted, so two ordinary cases are deliberately
 
 A `<layout>` other than `simple`/`elk` or a `<format>` other than `svg`/`json`/`mermaid`/`dot`, at goal level or
 in a `<diagram>`, fails the build with a message naming the setting and the value, and so does
-`splitPackages` together with `modulesOnly`, which has no per-package meaning. Before 0.5.0,
+`splitPackages` together with `modulesOnly` or `packagesOnly`, which have no per-package meaning, and
+`packagesOnly` together with another mode. Before 0.5.0,
 `<layout>elkk</layout>` quietly became the simple layout and `<format>png</format>` SVG.
 
 ## When nothing is drawn

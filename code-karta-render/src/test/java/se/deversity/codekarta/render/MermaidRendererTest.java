@@ -83,6 +83,33 @@ class MermaidRendererTest {
                 """, renderer.render(moduleGraph()));
     }
 
+    /** Without the frame a Mermaid package diagram would not show which packages form a cycle. */
+    @Test
+    void theGroupsOfAFlowchartAreSubgraphs() {
+        Graph graph = new Graph();
+        for (String name : new String[] {"a", "b", "c"}) {
+            graph.addNode(new Node(name, "PACKAGE", name));
+        }
+        Edge edge = new Edge("e", "a", "b", "REQUIRES");
+        edge.setLabel("2 uses");
+        graph.addEdge(edge);
+        se.deversity.codekarta.core.model.Group cycle = new se.deversity.codekarta.core.model.Group("cycle-a", "dependency; cycle");
+        cycle.addMember("a");
+        cycle.addMember("b");
+        cycle.addMember("unknown");
+        graph.addGroup(cycle);
+
+        assertEquals("""
+                flowchart TD
+                    subgraph g0["dependency#59; cycle"]
+                    n0["a"]
+                    n1["b"]
+                    end
+                    n2["c"]
+                    n0 -->|"2 uses"| n1
+                """, renderer.render(graph));
+    }
+
     /**
      * Labels come from source code. A quote, a semicolon, a hash, an angle bracket or a pipe
      * would end or corrupt the statement it sits in, so each is written as a Mermaid entity code.

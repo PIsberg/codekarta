@@ -61,6 +61,7 @@ is the reference for what each one does to the diagram.
 | `sequenceOnly` | `false` | |
 | `stateMachine` | `false` | |
 | `modulesOnly` | `false` | Set `input = rootDir` with it, in the root project. |
+| `packagesOnly` | `false` | Which package uses which, with cycles framed. Not together with `sequenceOnly`, `stateMachine`, `modulesOnly` or `splitPackages`. |
 | `splitPackages` | `false` | Mirrors the package tree under `outputDirectory`. |
 | `includeTests` | `false` | Only matters when `input` is a project root rather than `src/main/java`: test source sets are skipped unless this is set. |
 | `excludes` | empty | A set of patterns, `setOf("*Test")`. |
@@ -97,8 +98,8 @@ The task runs again when a file it would read changes, appears or goes away, whe
 and when the output is gone or edited. It works with the configuration cache. It does not use the build cache:
 the output directory may hold files of your own, which restoring from the cache would delete.
 
-An unknown `layoutEngine` or `format`, and `splitPackages` together with `modulesOnly`, fail the build with
-a message naming the diagram and the value.
+An unknown `layoutEngine` or `format`, `splitPackages` together with `modulesOnly` or `packagesOnly`, and
+`packagesOnly` together with another mode fail the build with a message naming the diagram and the value.
 
 ## How this page is kept true
 

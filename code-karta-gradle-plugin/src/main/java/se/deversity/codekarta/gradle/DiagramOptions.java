@@ -50,6 +50,9 @@ public interface DiagramOptions {
     Property<Boolean> getModulesOnly();
 
     @Input
+    Property<Boolean> getPackagesOnly();
+
+    @Input
     Property<Boolean> getSplitPackages();
 
     @Input

@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="805" height="844" viewBox="-47 -12 805 844">
+<defs>
+<style>
+svg { font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+text { font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important; }
+.node-rect { transition: filter 0.2s ease, stroke-width 0.2s ease, stroke 0.2s ease; }
+.node-rect:hover { stroke-width: 2.2 !important; filter: drop-shadow(0 8px 16px rgba(15, 23, 42, 0.12)) !important; }
+.edge-line { stroke-linecap: round; stroke-linejoin: round; transition: stroke-width 0.2s ease; }
+.edge-line:hover { stroke-width: 2.5 !important; }
+.edge-label { paint-order: stroke; stroke: var(--karta-bg, #f9fafb); stroke-width: 3; font-weight: 500; }
+.diagram-attribution { fill: #9ca3af; text-decoration: none; transition: fill 0.2s ease; }
+.diagram-attribution:hover { fill: #4b5563; text-decoration: underline; }
+.group-rect { transition: stroke-width 0.2s ease; }
+.node-label { pointer-events: none; }
+.member { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace !important; }
+[fill="#f9fafb"] { fill: var(--karta-bg, #f9fafb); }
+[fill="#e5e7eb"] { fill: var(--karta-grid, #e5e7eb); }
+[fill="#ffffff"] { fill: var(--karta-surface, #ffffff); }
+[stop-color="#ffffff"] { stop-color: var(--karta-surface, #ffffff); }
+[fill="#f3f4f6"] { fill: var(--karta-surface-alt, #f3f4f6); }
+[stop-color="#f3f4f6"] { stop-color: var(--karta-surface-alt, #f3f4f6); }
+[stroke="#d1d5db"] { stroke: var(--karta-border, #d1d5db); }
+[fill="#9ca3af"] { fill: var(--karta-line, #9ca3af); }
+[stroke="#9ca3af"] { stroke: var(--karta-line, #9ca3af); }
+[flood-color="#0f172a"] { flood-color: var(--karta-shadow, #0f172a); }
+[fill="#1f2937"] { fill: var(--karta-text, #1f2937); }
+[fill="#4b5563"] { fill: var(--karta-text-soft, #4b5563); }
+[fill="#6b7280"] { fill: var(--karta-text-muted, #6b7280); }
+[stroke="#6b7280"] { stroke: var(--karta-text-muted, #6b7280); }
+[fill="#374151"] { fill: var(--karta-ink, #374151); }
+[stroke="#374151"] { stroke: var(--karta-ink, #374151); }
+[fill="#1d4ed8"] { fill: var(--karta-interface, #1d4ed8); }
+[stroke="#1d4ed8"] { stroke: var(--karta-interface, #1d4ed8); }
+[stop-color="#eff6ff"] { stop-color: var(--karta-interface-top, #eff6ff); }
+[stop-color="#dbeafe"] { stop-color: var(--karta-interface-fill, #dbeafe); }
+[fill="#6d28d9"] { fill: var(--karta-module, #6d28d9); }
+[stroke="#6d28d9"] { stroke: var(--karta-module, #6d28d9); }
+[stop-color="#faf5ff"] { stop-color: var(--karta-module-top, #faf5ff); }
+[stop-color="#ede9fe"] { stop-color: var(--karta-module-fill, #ede9fe); }
+[fill="#92400e"] { fill: var(--karta-method, #92400e); }
+[stroke="#92400e"] { stroke: var(--karta-method, #92400e); }
+[fill="#fffbeb"] { fill: var(--karta-method-top, #fffbeb); }
+[stop-color="#fffbeb"] { stop-color: var(--karta-method-top, #fffbeb); }
+[stop-color="#fef3c7"] { stop-color: var(--karta-method-fill, #fef3c7); }
+[fill="#065f46"] { fill: var(--karta-package, #065f46); }
+[stroke="#065f46"] { stroke: var(--karta-package, #065f46); }
+[stop-color="#ecfdf5"] { stop-color: var(--karta-package-top, #ecfdf5); }
+[stop-color="#d1fae5"] { stop-color: var(--karta-package-fill, #d1fae5); }
+[fill="#dc2626"] { fill: var(--karta-exception, #dc2626); }
+[stroke="#dc2626"] { stroke: var(--karta-exception, #dc2626); }
+[stop-color="#fef2f2"] { stop-color: var(--karta-exception-top, #fef2f2); }
+[stop-color="#fee2e2"] { stop-color: var(--karta-exception-fill, #fee2e2); }
+[fill="#0369a1"] { fill: var(--karta-state, #0369a1); }
+[stroke="#0369a1"] { stroke: var(--karta-state, #0369a1); }
+[stop-color="#f0f9ff"] { stop-color: var(--karta-state-top, #f0f9ff); }
+[stop-color="#e0f2fe"] { stop-color: var(--karta-state-fill, #e0f2fe); }
+[fill="#fef9c3"] { fill: var(--karta-frame-fill, #fef9c3); }
+[fill="#fef08a"] { fill: var(--karta-frame-tab, #fef08a); }
+[stroke="#ca8a04"] { stroke: var(--karta-frame-line, #ca8a04); }
+[fill="#713f12"] { fill: var(--karta-frame-text, #713f12); }
+.dark svg, svg.dark { --karta-bg: #0f172a; --karta-grid: #1e293b; --karta-surface: #1e293b; --karta-surface-alt: #273449; --karta-border: #475569; --karta-line: #94a3b8; --karta-shadow: #000000; --karta-text: #f1f5f9; --karta-text-soft: #cbd5e1; --karta-text-muted: #a3afc0; --karta-ink: #cbd5e1; --karta-interface: #93c5fd; --karta-interface-top: #172554; --karta-interface-fill: #1e3a8a; --karta-module: #c4b5fd; --karta-module-top: #2e1065; --karta-module-fill: #3b1a78; --karta-method: #fcd34d; --karta-method-top: #451a03; --karta-method-fill: #5b2a08; --karta-package: #6ee7b7; --karta-package-top: #022c22; --karta-package-fill: #064e3b; --karta-exception: #fca5a5; --karta-exception-top: #450a0a; --karta-exception-fill: #5f1414; --karta-state: #7dd3fc; --karta-state-top: #082f49; --karta-state-fill: #0c4a6e; --karta-frame-fill: #713f12; --karta-frame-tab: #854d0e; --karta-frame-line: #eab308; --karta-frame-text: #fef9c3; }
+@media (prefers-color-scheme: dark) { svg:root { --karta-bg: #0f172a; --karta-grid: #1e293b; --karta-surface: #1e293b; --karta-surface-alt: #273449; --karta-border: #475569; --karta-line: #94a3b8; --karta-shadow: #000000; --karta-text: #f1f5f9; --karta-text-soft: #cbd5e1; --karta-text-muted: #a3afc0; --karta-ink: #cbd5e1; --karta-interface: #93c5fd; --karta-interface-top: #172554; --karta-interface-fill: #1e3a8a; --karta-module: #c4b5fd; --karta-module-top: #2e1065; --karta-module-fill: #3b1a78; --karta-method: #fcd34d; --karta-method-top: #451a03; --karta-method-fill: #5b2a08; --karta-package: #6ee7b7; --karta-package-top: #022c22; --karta-package-fill: #064e3b; --karta-exception: #fca5a5; --karta-exception-top: #450a0a; --karta-exception-fill: #5f1414; --karta-state: #7dd3fc; --karta-state-top: #082f49; --karta-state-fill: #0c4a6e; --karta-frame-fill: #713f12; --karta-frame-tab: #854d0e; --karta-frame-line: #eab308; --karta-frame-text: #fef9c3; } }
+</style>
+<filter id="nodeShadow" x="-20%" y="-20%" width="140%" height="140%">
+  <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+</filter>
+<linearGradient id="grad-CLASS" x1="0%" y1="0%" x2="0%" y2="100%">
+  <stop offset="0%" stop-color="#ffffff"/>
+  <stop offset="100%" stop-color="#f3f4f6"/>
+</linearGradient>
+<linearGradient id="grad-INTERFACE" x1="0%" y1="0%" x2="0%" y2="100%">
+  <stop offset="0%" stop-color="#eff6ff"/>
+  <stop offset="100%" stop-color="#dbeafe"/>
+</linearGradient>
+<linearGradient id="grad-MODULE" x1="0%" y1="0%" x2="0%" y2="100%">
+  <stop offset="0%" stop-color="#faf5ff"/>
+  <stop offset="100%" stop-color="#ede9fe"/>
+</linearGradient>
+<linearGradient id="grad-METHOD" x1="0%" y1="0%" x2="0%" y2="100%">
+  <stop offset="0%" stop-color="#fffbeb"/>
+  <stop offset="100%" stop-color="#fef3c7"/>
+</linearGradient>
+<linearGradient id="grad-PACKAGE" x1="0%" y1="0%" x2="0%" y2="100%">
+  <stop offset="0%" stop-color="#ecfdf5"/>
+  <stop offset="100%" stop-color="#d1fae5"/>
+</linearGradient>
+<linearGradient id="grad-EXCEPTION" x1="0%" y1="0%" x2="0%" y2="100%">
+  <stop offset="0%" stop-color="#fef2f2"/>
+  <stop offset="100%" stop-color="#fee2e2"/>
+</linearGradient>
+<linearGradient id="grad-STATE" x1="0%" y1="0%" x2="0%" y2="100%">
+  <stop offset="0%" stop-color="#f0f9ff"/>
+  <stop offset="100%" stop-color="#e0f2fe"/>
+</linearGradient>
+<pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+  <circle cx="2" cy="2" r="1" fill="#e5e7eb"/>
+</pattern>
+<marker id="marker-filled-6d28d9" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto">
+  <path d="M0,0 L8,4 L0,8 Z" fill="#6d28d9"/>
+</marker>
+</defs>
+<rect x="-47" y="-12" width="805" height="844" fill="#f9fafb"/>
+<rect x="-47" y="-12" width="805" height="844" fill="url(#dotGrid)"/>
+<path class="edge-line" data-source="se.deversity.codekarta.cli" data-target="se.deversity.codekarta.core.model" data-type="REQUIRES" d="M138.0 258.0 L138.0 294.0 Q138.0 302.0 130.0 302.0 L6.0 302.0 Q-2.0 302.0 -2.0 310.0 L-2.0 600.0 Q-2.0 608.0 6.0 608.0 L241.0 608.0 Q249.0 608.0 249.0 616.0 L249.0 652.0" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#marker-filled-6d28d9)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.cli" data-target="se.deversity.codekarta.core.model" data-type="REQUIRES" x="-2.0" y="514.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#6d28d9" font-style="italic">10 uses</text>
+<path class="edge-line" data-source="se.deversity.codekarta.cli" data-target="se.deversity.codekarta.input" data-type="REQUIRES" d="M162.0 258.0 L303.0 332.0" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#marker-filled-6d28d9)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.cli" data-target="se.deversity.codekarta.input" data-type="REQUIRES" x="232.5" y="298.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#6d28d9" font-style="italic">3 uses</text>
+<path class="edge-line" data-source="se.deversity.codekarta.cli" data-target="se.deversity.codekarta.input.parser" data-type="REQUIRES" d="M186.0 258.0 L186.0 294.0 Q186.0 302.0 194.0 302.0 L399.0 302.0 Q407.0 302.0 407.0 310.0 L407.0 440.0 Q407.0 448.0 399.0 448.0 L387.0 448.0 Q379.0 448.0 379.0 456.0 L379.0 492.0" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#marker-filled-6d28d9)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.cli" data-target="se.deversity.codekarta.input.parser" data-type="REQUIRES" x="383.5" y="305.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#6d28d9" font-style="italic">10 uses</text>
+<path class="edge-line" data-source="se.deversity.codekarta.cli" data-target="se.deversity.codekarta.layout" data-type="REQUIRES" d="M210.0 258.0 L210.0 280.0 Q210.0 288.0 218.0 288.0 L529.0 288.0 Q537.0 288.0 537.0 296.0 L537.0 440.0 Q537.0 448.0 545.0 448.0 L635.0 448.0 Q643.0 448.0 643.0 456.0 L643.0 492.0" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#marker-filled-6d28d9)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.cli" data-target="se.deversity.codekarta.layout" data-type="REQUIRES" x="513.5" y="291.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#6d28d9" font-style="italic">3 uses</text>
+<path class="edge-line" data-source="se.deversity.codekarta.cli" data-target="se.deversity.codekarta.render" data-type="REQUIRES" d="M114.0 258.0 L102.0 332.0" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#marker-filled-6d28d9)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.cli" data-target="se.deversity.codekarta.render" data-type="REQUIRES" x="108.0" y="298.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#6d28d9" font-style="italic">8 uses</text>
+<path class="edge-line" data-source="se.deversity.codekarta.gradle" data-target="se.deversity.codekarta.cli" data-type="REQUIRES" d="M612.0 98.0 L174.0 172.0" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#marker-filled-6d28d9)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.gradle" data-target="se.deversity.codekarta.cli" data-type="REQUIRES" x="393.0" y="138.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#6d28d9" font-style="italic">9 uses</text>
+<path class="edge-line" data-source="se.deversity.codekarta.gradle" data-target="se.deversity.codekarta.input.parser" data-type="REQUIRES" d="M636.0 98.0 L427.0 492.0" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#marker-filled-6d28d9)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.gradle" data-target="se.deversity.codekarta.input.parser" data-type="REQUIRES" x="542.0" y="278.8" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#6d28d9" font-style="italic">1 use</text>
+<path class="edge-line" data-source="se.deversity.codekarta.input" data-target="se.deversity.codekarta.core.model" data-type="REQUIRES" d="M291.0 418.0 L273.0 652.0" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#marker-filled-6d28d9)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.input" data-target="se.deversity.codekarta.core.model" data-type="REQUIRES" x="282.0" y="538.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#6d28d9" font-style="italic">32 uses</text>
+<path class="edge-line" data-source="se.deversity.codekarta.input" data-target="se.deversity.codekarta.input.parser" data-type="REQUIRES" d="M315.0 418.0 L403.0 492.0" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#marker-filled-6d28d9)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.input" data-target="se.deversity.codekarta.input.parser" data-type="REQUIRES" x="359.0" y="458.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#6d28d9" font-style="italic">39 uses</text>
+<path class="edge-line" data-source="se.deversity.codekarta.input.parser" data-target="se.deversity.codekarta.core.model" data-type="REQUIRES" d="M403.0 578.0 L297.0 652.0" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#marker-filled-6d28d9)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.input.parser" data-target="se.deversity.codekarta.core.model" data-type="REQUIRES" x="350.0" y="618.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#6d28d9" font-style="italic">128 uses</text>
+<path class="edge-line" data-source="se.deversity.codekarta.layout" data-target="se.deversity.codekarta.core.model" data-type="REQUIRES" d="M643.0 578.0 L321.0 652.0" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#marker-filled-6d28d9)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.layout" data-target="se.deversity.codekarta.core.model" data-type="REQUIRES" x="482.0" y="618.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#6d28d9" font-style="italic">39 uses</text>
+<path class="edge-line" data-source="se.deversity.codekarta.maven" data-target="se.deversity.codekarta.cli" data-type="REQUIRES" d="M132.0 98.0 L150.0 172.0" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#marker-filled-6d28d9)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.maven" data-target="se.deversity.codekarta.cli" data-type="REQUIRES" x="141.0" y="138.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#6d28d9" font-style="italic">7 uses</text>
+<path class="edge-line" data-source="se.deversity.codekarta.render" data-target="se.deversity.codekarta.core.model" data-type="REQUIRES" d="M102.0 418.0 L225.0 652.0" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#marker-filled-6d28d9)"/>
+<text class="edge-label" data-source="se.deversity.codekarta.render" data-target="se.deversity.codekarta.core.model" data-type="REQUIRES" x="163.5" y="538.5" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#6d28d9" font-style="italic">88 uses</text>
+<g id="se.deversity.codekarta.cli">
+  <title>se.deversity.codekarta.cli [PACKAGE]</title>
+  <rect class="node-rect" x="72.0" y="172.0" width="180.0" height="86.0" rx="6.0" fill="url(#grad-PACKAGE)" stroke="#065f46" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="162.0" y="201.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#065f46" font-style="italic">«pkg»</text>
+  <text class="node-label" x="162.0" y="213.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">se.deversity.codekarta</text>
+  <text class="node-label" x="162.0" y="227.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">cli</text>
+</g>
+<g id="se.deversity.codekarta.core.model">
+  <title>se.deversity.codekarta.core.model [PACKAGE]</title>
+  <rect class="node-rect" x="183.0" y="652.0" width="180.0" height="86.0" rx="6.0" fill="url(#grad-PACKAGE)" stroke="#065f46" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="273.0" y="681.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#065f46" font-style="italic">«pkg»</text>
+  <text class="node-label" x="273.0" y="693.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">se.deversity.codekarta.core</text>
+  <text class="node-label" x="273.0" y="707.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">model</text>
+</g>
+<g id="se.deversity.codekarta.gradle">
+  <title>se.deversity.codekarta.gradle [PACKAGE]</title>
+  <rect class="node-rect" x="534.0" y="12.0" width="180.0" height="86.0" rx="6.0" fill="url(#grad-PACKAGE)" stroke="#065f46" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="624.0" y="41.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#065f46" font-style="italic">«pkg»</text>
+  <text class="node-label" x="624.0" y="53.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">se.deversity.codekarta</text>
+  <text class="node-label" x="624.0" y="67.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">gradle</text>
+</g>
+<g id="se.deversity.codekarta.input">
+  <title>se.deversity.codekarta.input [PACKAGE]</title>
+  <rect class="node-rect" x="213.0" y="332.0" width="180.0" height="86.0" rx="6.0" fill="url(#grad-PACKAGE)" stroke="#065f46" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="303.0" y="361.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#065f46" font-style="italic">«pkg»</text>
+  <text class="node-label" x="303.0" y="373.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">se.deversity.codekarta</text>
+  <text class="node-label" x="303.0" y="387.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">input</text>
+</g>
+<g id="se.deversity.codekarta.input.parser">
+  <title>se.deversity.codekarta.input.parser [PACKAGE]</title>
+  <rect class="node-rect" x="313.0" y="492.0" width="180.0" height="86.0" rx="6.0" fill="url(#grad-PACKAGE)" stroke="#065f46" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="403.0" y="521.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#065f46" font-style="italic">«pkg»</text>
+  <text class="node-label" x="403.0" y="533.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">se.deversity.codekarta.input</text>
+  <text class="node-label" x="403.0" y="547.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">parser</text>
+</g>
+<g id="se.deversity.codekarta.layout">
+  <title>se.deversity.codekarta.layout [PACKAGE]</title>
+  <rect class="node-rect" x="553.0" y="492.0" width="180.0" height="86.0" rx="6.0" fill="url(#grad-PACKAGE)" stroke="#065f46" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="643.0" y="521.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#065f46" font-style="italic">«pkg»</text>
+  <text class="node-label" x="643.0" y="533.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">se.deversity.codekarta</text>
+  <text class="node-label" x="643.0" y="547.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">layout</text>
+</g>
+<g id="se.deversity.codekarta.maven">
+  <title>se.deversity.codekarta.maven [PACKAGE]</title>
+  <rect class="node-rect" x="42.0" y="12.0" width="180.0" height="86.0" rx="6.0" fill="url(#grad-PACKAGE)" stroke="#065f46" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="132.0" y="41.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#065f46" font-style="italic">«pkg»</text>
+  <text class="node-label" x="132.0" y="53.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">se.deversity.codekarta</text>
+  <text class="node-label" x="132.0" y="67.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">maven</text>
+</g>
+<g id="se.deversity.codekarta.render">
+  <title>se.deversity.codekarta.render [PACKAGE]</title>
+  <rect class="node-rect" x="12.0" y="332.0" width="180.0" height="86.0" rx="6.0" fill="url(#grad-PACKAGE)" stroke="#065f46" stroke-width="1.8" filter="url(#nodeShadow)"/>
+  <text class="node-label" x="102.0" y="361.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#065f46" font-style="italic">«pkg»</text>
+  <text class="node-label" x="102.0" y="373.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9.0" fill="#6b7280">se.deversity.codekarta</text>
+  <text class="node-label" x="102.0" y="387.0" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13.0" font-weight="bold" fill="#1f2937">render</text>
+</g>
+<g class="legend">
+<rect x="-31.0" y="762.0" width="193.0" height="36.0" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<rect x="-23.0" y="774.0" width="28.0" height="12.0" rx="3.0" fill="url(#grad-PACKAGE)" stroke="#065f46" stroke-width="1.4"/>
+<text x="11.0" y="784.0" font-family="sans-serif" font-size="11" fill="#374151">package</text>
+<line x1="70.4" y1="780.0" x2="98.4" y2="780.0" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#marker-filled-6d28d9)"/>
+<text x="104.4" y="784.0" font-family="sans-serif" font-size="11" fill="#374151">requires</text>
+</g>
+<script type="text/javascript">
+<![CDATA[
+document.addEventListener('DOMContentLoaded', () => {
+  const svg = document.querySelector('svg');
+  if (!svg) return;
+  const nodes = Array.from(svg.querySelectorAll('g')).filter(g => g.querySelector('.node-rect'));
+  const idOf = n => n.id || n.getAttribute('data-node');
+  const edges = Array.from(svg.querySelectorAll('.edge-line, .edge-label'));
+  nodes.forEach(node => {
+    node.style.cursor = 'pointer';
+    node.addEventListener('mouseenter', () => {
+      const nodeId = idOf(node);
+      nodes.forEach(n => {
+        if (idOf(n) !== nodeId) {
+          n.style.opacity = '0.15';
+          n.style.transition = 'opacity 0.2s ease';
+        }
+      });
+      const connectedNodeIds = new Set([nodeId]);
+      edges.forEach(edge => {
+        const source = edge.getAttribute('data-source');
+        const target = edge.getAttribute('data-target');
+        const isConnected = (source === nodeId || target === nodeId ||
+                             (source && source.startsWith(nodeId + '.')) ||
+                             (target && target.startsWith(nodeId + '.')) ||
+                             (nodeId && nodeId.startsWith(source + '.')) ||
+                             (nodeId && nodeId.startsWith(target + '.')));
+        if (isConnected) {
+          if (source) connectedNodeIds.add(source);
+          if (target) connectedNodeIds.add(target);
+          const dotSrc = source ? source.lastIndexOf('.') : -1;
+          if (dotSrc > 0) connectedNodeIds.add(source.substring(0, dotSrc));
+          const dotTgt = target ? target.lastIndexOf('.') : -1;
+          if (dotTgt > 0) connectedNodeIds.add(target.substring(0, dotTgt));
+          edge.style.opacity = '1';
+          if (edge.classList.contains('edge-line')) {
+            edge.style.strokeWidth = '2.8px';
+          }
+          edge.style.fontWeight = 'bold';
+          edge.style.transition = 'opacity 0.2s ease, stroke-width 0.2s ease';
+        } else {
+          edge.style.opacity = '0.08';
+          edge.style.transition = 'opacity 0.2s ease';
+        }
+      });
+      nodes.forEach(n => {
+        if (connectedNodeIds.has(idOf(n))) {
+          n.style.opacity = '1';
+        }
+      });
+    });
+    node.addEventListener('mouseleave', () => {
+      nodes.forEach(n => {
+        n.style.opacity = '1';
+      });
+      edges.forEach(edge => {
+        edge.style.opacity = '1';
+        edge.style.strokeWidth = '';
+        edge.style.fontWeight = '';
+      });
+    });
+  });
+});
+]]>
+</script>
+<a class="diagram-attribution" href="https://github.com/PIsberg/codekarta" target="_blank" rel="noopener noreferrer">
+  <text x="742.0" y="816.0" text-anchor="end" font-family="sans-serif" font-size="11" fill="#6b7280" text-decoration="underline">Created with https://github.com/PIsberg/codekarta</text>
+</a>
+</svg>
