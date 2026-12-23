@@ -22,8 +22,10 @@ public class CodeKartaPlugin implements Plugin<Project> {
         all.getSequenceOnly().convention(false);
         all.getStateMachine().convention(false);
         all.getModulesOnly().convention(false);
+        all.getPackagesOnly().convention(false);
         all.getSplitPackages().convention(false);
         all.getIncludeTests().convention(false);
+        all.getFocusDepth().convention(RunOptions.DEFAULT_FOCUS_DEPTH);
         all.getMaxMembers().convention(DEFAULT_MAX_MEMBERS);
         all.getViewer().convention(false);
         all.getFailOnEmpty().convention(false);
@@ -60,8 +62,11 @@ public class CodeKartaPlugin implements Plugin<Project> {
         diagram.getSequenceOnly().convention(all.getSequenceOnly());
         diagram.getStateMachine().convention(all.getStateMachine());
         diagram.getModulesOnly().convention(all.getModulesOnly());
+        diagram.getPackagesOnly().convention(all.getPackagesOnly());
         diagram.getSplitPackages().convention(all.getSplitPackages());
         diagram.getIncludeTests().convention(all.getIncludeTests());
+        diagram.getFocus().convention(all.getFocus());
+        diagram.getFocusDepth().convention(all.getFocusDepth());
         diagram.getMaxDepth().convention(all.getMaxDepth());
         diagram.getMaxMembers().convention(all.getMaxMembers());
     }

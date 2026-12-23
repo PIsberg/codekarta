@@ -37,7 +37,7 @@ public class CallSequenceParser {
     public Graph parse(Path sourceFile) {
         Graph graph = new Graph();
         try {
-            CompilationUnit cu = ParserSupport.parseJava21(sourceFile);
+            CompilationUnit cu = ParserSupport.parse(sourceFile, log);
             Set<String> externalTypes = SequenceFilterUtil.externalTypeNames(cu, sourceFile, customExcludes);
             ParserSupport.forEachIncludedClass(cu, customExcludes, graph, (classDecl, className) -> {
 

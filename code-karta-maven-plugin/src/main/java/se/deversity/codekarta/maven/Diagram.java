@@ -28,9 +28,12 @@ public class Diagram {
     private @Nullable Boolean sequenceOnly;
     private @Nullable Boolean stateMachine;
     private @Nullable Boolean modulesOnly;
+    private @Nullable Boolean packagesOnly;
     private @Nullable Boolean splitPackages;
     private @Nullable Boolean includeTests;
     private List<String> excludes = new ArrayList<>();
+    private List<String> focus = new ArrayList<>();
+    private @Nullable Integer focusDepth;
     private @Nullable Integer maxDepth;
     private @Nullable Integer maxMembers;
 
@@ -62,6 +65,10 @@ public class Diagram {
     public void setModulesOnly(Boolean modulesOnly) { this.modulesOnly = modulesOnly; }
 
     /** @return the per-diagram value, or {@code null} when unset and the goal level applies */
+    public @Nullable Boolean getPackagesOnly() { return packagesOnly; }
+    public void setPackagesOnly(Boolean packagesOnly) { this.packagesOnly = packagesOnly; }
+
+    /** @return the per-diagram value, or {@code null} when unset and the goal level applies */
     public @Nullable Boolean getSplitPackages() { return splitPackages; }
     public void setSplitPackages(Boolean splitPackages) { this.splitPackages = splitPackages; }
 
@@ -75,6 +82,13 @@ public class Diagram {
         this.excludes = excludes == null ? new ArrayList<>() : excludes;
     }
 
+    /** @return a copy; empty when unset and the goal level applies */
+    public List<String> getFocus() { return List.copyOf(focus); }
+    public void setFocus(List<String> focus) { this.focus = focus == null ? new ArrayList<>() : focus; }
+
+    public @Nullable Integer getFocusDepth() { return focusDepth; }
+    public void setFocusDepth(Integer focusDepth) { this.focusDepth = focusDepth; }
+
     public @Nullable Integer getMaxDepth() { return maxDepth; }
     public void setMaxDepth(Integer maxDepth) { this.maxDepth = maxDepth; }
 
@@ -86,9 +100,10 @@ public class Diagram {
         return "Diagram[input=" + input + ", output=" + output + ", outputName=" + outputName
                 + ", format=" + format + ", layout=" + layout
                 + ", sequenceOnly=" + sequenceOnly + ", stateMachine=" + stateMachine
-                + ", modulesOnly=" + modulesOnly + ", splitPackages=" + splitPackages
+                + ", modulesOnly=" + modulesOnly + ", packagesOnly=" + packagesOnly
+                + ", splitPackages=" + splitPackages
                 + ", includeTests=" + includeTests
-                + ", excludes=" + excludes + ", maxDepth=" + maxDepth
+                + ", excludes=" + excludes + ", focus=" + focus + ", focusDepth=" + focusDepth + ", maxDepth=" + maxDepth
                 + ", maxMembers=" + maxMembers + "]";
     }
 }

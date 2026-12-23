@@ -129,6 +129,22 @@ The dot marks the state the machine starts in, the double border one it ends in.
 switch-case transitions, an explicit `transition(from, to, event)` DSL, and linear state
 assignments. See [`EXAMPLE-PROJECT.md`](EXAMPLE-PROJECT.md) for the three worked cases.
 
+## 7. Package Dependencies — Package Diagram
+
+Generated from this repository's root with `--packages-only`:
+
+```bash
+java -jar karta.jar \
+  --input . --output docs/diagrams \
+  --packages-only --layout elk --exclude se.deversity.codekarta.shipping.*,JdkTypes
+```
+
+Each edge says how many times the code of one package names a type of the other. The tiers of
+[`ARCHITECTURE.md`](ARCHITECTURE.md) are visible as drawn: `render`, `input` and `layout` meet only in
+`core.model`. Packages that depend on each other would share a frame.
+
+![Package diagram of code-karta](diagrams/package-diagram.svg)
+
 ## Layout Engines
 
 Two layout engines implement `LayoutEngine` and are selected with `--layout`.
@@ -151,5 +167,6 @@ ELK is recommended for large or dense graphs where the simple grid becomes too w
 | directory plus `--sequence-only` | Multi-file stitched sequence | `sequence-diagram.svg` |
 | `.java` file plus `--state-machine` | State transition | `<name>-state-machine-diagram.svg` |
 | directory plus `--state-machine` | State transition | `state-machine-diagram.svg` |
+| directory plus `--packages-only` | Package dependencies | `package-diagram.svg` |
 
 Full flag reference: [`CLI.md`](CLI.md). Mode-by-mode walkthrough: [`DIAGRAM-MODES.md`](DIAGRAM-MODES.md).

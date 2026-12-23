@@ -2,6 +2,8 @@ package se.deversity.codekarta.cli;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import se.deversity.codekarta.core.model.Graph;
 
 import java.nio.file.Files;
@@ -228,11 +230,35 @@ class KartaCliTest {
 
             assertTrue(records.stream().anyMatch(r ->
                             r.getLevel() == java.util.logging.Level.WARNING
-                                    && r.getMessage().contains("--max-depth")),
+                                    && r.getMessage().contains("--packages-only")),
                     "an oversize canvas must warn and name the flags that narrow it");
         } finally {
             log.removeHandler(capture);
         }
+    }
+
+    /** The advice was --max-depth whatever was drawn, and that only does something to a call sequence. */
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+        "CLASS,   --packages-only --focus --split-packages --exclude, --max-depth",
+        "METHOD,  --max-depth --split-packages --exclude,             --focus",
+        "PACKAGE, --focus --exclude,                                  --split-packages",
+        "MODULE,  --focus --exclude,                                  --max-depth",
+        "STATE,   --split-packages --exclude,                         --focus",
+    })
+    void theAdviceFitsTheKindOfDiagram(String nodeType, String named, String notNamed) {
+        String advice = KartaCli.howToNarrow(nodeGraph(nodeType));
+
+        for (String flag : named.split(" ")) {
+            assertTrue(advice.contains(flag), advice);
+        }
+        assertFalse(advice.contains(notNamed), advice);
+    }
+
+    private static Graph nodeGraph(String type) {
+        Graph graph = new Graph();
+        graph.addNode(new se.deversity.codekarta.core.model.Node("A", type, "A"));
+        return graph;
     }
 
     /** A graph inside the bound must stay silent, or the warning degrades into noise. */
@@ -407,7 +433,7 @@ class KartaCliTest {
     @Test
     void theHelpTextNamesEveryFlagTheParserAccepts() {
         String usage = execute("--help").out();
-        for (String flag : java.util.List.of("--batch", "--version", "--exclude", "--format", "--help", "--include-tests", "--input", "--layout", "--max-depth", "--max-members", "--modules-only", "--output", "--output-name", "--sequence-only", "--split-packages", "--state-machine")) {
+        for (String flag : java.util.List.of("--batch", "--version", "--exclude", "--focus", "--focus-depth", "--format", "--help", "--include-tests", "--input", "--layout", "--max-depth", "--max-members", "--modules-only", "--output", "--output-name", "--packages-only", "--sequence-only", "--split-packages", "--state-machine")) {
             assertTrue(usage.contains(flag), flag + " is accepted but not in --help");
         }
     }
@@ -481,6 +507,37 @@ class KartaCliTest {
 
         assertEquals(0, console.status());
         assertEquals("Skipped: no package under " + empty + " produced a diagram.\n", console.out());
+    }
+
+    /** A misspelt path used to exit 0 with "Skipped generating a diagram", so a build script went on without one. */
+    @ParameterizedTest
+    @ValueSource(strings = {"", "--split-packages", "--sequence-only", "--state-machine", "--modules-only", "--packages-only", "--viewer"})
+    void anInputThatDoesNotExistFails(String mode, @TempDir Path dir) {
+        Path out = dir.resolve("out");
+        for (String input : new String[] {"srcc/main/java", "Shpo.java"}) {
+            java.util.List<String> args = new java.util.ArrayList<>(java.util.List.of(
+                    "--input", dir.resolve(input).toString(), "--output", out.toString()));
+            if (!mode.isEmpty()) {
+                args.add(mode);
+            }
+
+            Console console = execute(args.toArray(String[]::new));
+
+            assertEquals(2, console.status(), console.err());
+            assertTrue(console.err().contains("does not exist") && console.err().contains(dir.resolve(input).toString()), console.err());
+            assertFalse(Files.exists(out), "nothing is written for a mistyped input");
+        }
+    }
+
+    /** There is no reading a pom.xml or a README.md as Java: an argument the CLI does not understand. */
+    @Test
+    void anInputFileThatIsNotJavaIsAUsageError(@TempDir Path dir) throws Exception {
+        Path readme = Files.writeString(dir.resolve("README.md"), "# Shop");
+
+        Console console = execute("--input", readme.toString(), "--output", dir.resolve("out").toString());
+
+        assertEquals(1, console.status(), console.err());
+        assertTrue(console.err().contains(".java") && console.err().contains("README.md"), console.err());
     }
 
     /** An output directory that cannot be created is an I/O failure: exit 2, the reason on stderr. */
@@ -1242,6 +1299,100 @@ class KartaCliTest {
         RunOptions modules = new RunOptions(false, "simple", false, null, Integer.MAX_VALUE, true, null,
                 6, RunOptions.FORMAT_SVG, false);
         assertThrows(IllegalArgumentException.class, () -> KartaCli.runPerPackage(dir, dir.resolve("out"), modules));
+    }
+
+    // --- --packages-only ---
+
+    @Test
+    void packagesOnlyDrawsWhichPackageUsesWhich(@TempDir Path dir) throws Exception {
+        writeFile(dir.resolve("src/shop/order/Order.java"), "package shop.order; class Order { shop.item.Item item; }");
+        writeFile(dir.resolve("src/shop/item/Item.java"), "package shop.item; public class Item { }");
+
+        Console console = execute("--input", dir.resolve("src").toString(), "--output", dir.resolve("out").toString(),
+                "--packages-only", "--format", "mermaid");
+
+        assertEquals(0, console.status(), console.err());
+        assertEquals("""
+                flowchart TD
+                    n0["shop.item"]
+                    n1["shop.order"]
+                    n1 -->|"1 use"| n0
+                """, Files.readString(dir.resolve("out/package-diagram.mmd")));
+    }
+
+    @Test
+    void packagesOnlyHonoursExcludesAndIncludeTests(@TempDir Path dir) throws Exception {
+        writeFile(dir.resolve("src/main/java/a/A.java"), "package a; public class A { }");
+        writeFile(dir.resolve("src/test/java/t/T.java"), "package t; class T { a.A a; b.B b; }");
+        writeFile(dir.resolve("src/main/java/b/B.java"), "package b; public class B { }");
+        RunOptions options = RunOptions.builder().packagesOnly(true).includeTests(true)
+                .customExcludes(java.util.Set.of("b")).format("mermaid").build();
+
+        String drawn = Files.readString(KartaCli.run(dir, dir.resolve("out"), options));
+
+        assertTrue(drawn.contains("\"t\"") && drawn.contains("\"a\"") && !drawn.contains("\"b\""), drawn);
+    }
+
+    @Test
+    void splitPackagesWithPackagesOnlyIsRejected(@TempDir Path dir) {
+        assertTrue(errorFor("--input", "src", "--packages-only", "--split-packages").contains("--packages-only"));
+        assertTrue(errorFor("--input", "src", "--packages-only", "--sequence-only").contains("--packages-only"));
+        RunOptions packages = RunOptions.builder().packagesOnly(true).build();
+        assertThrows(IllegalArgumentException.class, () -> KartaCli.runPerPackage(dir, dir.resolve("out"), packages));
+    }
+
+    // --- --focus ---
+
+    private static Path chain(Path dir) throws Exception {
+        writeFile(dir.resolve("src/a/A.java"), "package a; public class A { b.B b; }");
+        writeFile(dir.resolve("src/b/B.java"), "package b; public class B { c.C c; }");
+        writeFile(dir.resolve("src/c/C.java"), "package c; public class C { d.D d; }");
+        writeFile(dir.resolve("src/d/D.java"), "package d; public class D { }");
+        return dir.resolve("src");
+    }
+
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+        "--focus A,                                  A B",
+        "--focus A --focus-depth 2,                  A B C",
+        "'--focus A,D --focus-depth 0',              A D",
+        "--focus c.* --exclude D,                    B C",
+        "--focus b --packages-only,                  a b c",
+    })
+    void focusDrawsOnlyWhatIsNear(String flags, String expected, @TempDir Path dir) throws Exception {
+        java.util.List<String> args = new java.util.ArrayList<>(java.util.List.of("--input", chain(dir).toString(),
+                "--output", dir.resolve("out").toString(), "--format", "mermaid", "--output-name", "x.mmd"));
+        args.addAll(java.util.List.of(flags.split(" ")));
+
+        Console console = execute(args.toArray(String[]::new));
+
+        assertEquals(0, console.status(), console.err());
+        assertEquals(expected, java.util.regex.Pattern.compile("n\\d+\\[\"(\\w+)\"]").matcher(Files.readString(dir.resolve("out/x.mmd")))
+                .results().map(m -> m.group(1)).sorted().collect(java.util.stream.Collectors.joining(" ")));
+    }
+
+    /** A mistyped class name must not write an empty diagram, nor the whole one. */
+    @Test
+    void aFocusThatMatchesNothingFails(@TempDir Path dir) throws Exception {
+        Console console = execute("--input", chain(dir).toString(), "--output", dir.resolve("out").toString(), "--focus", "Ordr");
+
+        assertEquals(1, console.status());
+        assertTrue(console.err().contains("Ordr"), console.err());
+        assertFalse(Files.exists(dir.resolve("out/class-diagram.svg")));
+    }
+
+    @Test
+    void focusIsRejectedWhereItMeansNothing(@TempDir Path dir) throws Exception {
+        String src = chain(dir).toString();
+        assertTrue(errorFor("--input", src, "--focus", "A", "--sequence-only").contains("--focus"));
+        assertTrue(errorFor("--input", src, "--focus", "A", "--split-packages").contains("--focus"));
+        assertTrue(errorFor("--input", src, "--focus", ",").contains("--focus"));
+        assertTrue(errorFor("--input", src, "--focus-depth", "2").contains("--focus-depth"));
+        assertTrue(errorFor("--input", src, "--focus", "A", "--focus-depth", "x").contains("--focus-depth"));
+
+        Console file = execute("--input", dir.resolve("src/a/A.java").toString(), "--output", dir.resolve("out").toString(), "--focus", "A");
+        assertEquals(1, file.status());
+        assertTrue(file.err().contains("--focus"), file.err());
     }
 
     private static Path firstJson(Path dir) throws Exception {

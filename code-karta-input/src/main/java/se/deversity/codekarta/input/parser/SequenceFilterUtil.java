@@ -90,7 +90,7 @@ final class SequenceFilterUtil {
      * {@code MemorySegment} out of diagrams.
      *
      * <p>They are the JDK types it imports by name, and those of {@code java.lang} and of every JDK
-     * package it imports with a wildcard ({@link JdkTypes}). As in Java, a name from the latter
+     * package it imports with a wildcard or JDK module it imports ({@link JdkTypes}). As in Java, a name from the latter
      * gives way to a type the file declares, imports by name or has next to it in its package.
      *
      * <p>An imported type whose qualified name matches {@code customExcludes} counts too. Calls on
@@ -99,13 +99,14 @@ final class SequenceFilterUtil {
     static Set<String> externalTypeNames(CompilationUnit cu, Path sourceFile, Set<String> customExcludes) {
         Set<String> names = new HashSet<>(JdkTypes.in("java.lang"));
         cu.getImports().stream()
-                .filter(imp -> imp.isAsterisk() && !imp.isStatic())
-                .forEach(imp -> names.addAll(JdkTypes.in(imp.getNameAsString())));
+                .filter(imp -> imp.isModule() || imp.isAsterisk() && !imp.isStatic())
+                .forEach(imp -> names.addAll(imp.isModule()
+                        ? JdkTypes.inModule(imp.getNameAsString()) : JdkTypes.in(imp.getNameAsString())));
         cu.findAll(TypeDeclaration.class).forEach(type -> names.remove(type.getNameAsString()));
         names.removeAll(typesBeside(sourceFile));
 
         cu.getImports().stream()
-                .filter(imp -> !imp.isAsterisk() || imp.isStatic())
+                .filter(imp -> !imp.isModule() && (!imp.isAsterisk() || imp.isStatic()))
                 .map(ImportDeclaration::getNameAsString)
                 .forEach(qualified -> {
                     String name = qualified.substring(qualified.lastIndexOf('.') + 1);

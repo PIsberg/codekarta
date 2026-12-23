@@ -148,7 +148,7 @@ public class StateMachineParser {
     }
 
     private List<ParsedFile> parseFiles(Path path) throws java.io.IOException {
-        JavaParser parser = ParserSupport.newJava21Parser();
+        JavaParser parser = ParserSupport.newParser();
         List<Path> files = Files.isDirectory(path)
                 ? SourceTree.javaFiles(path, includeTests).stream()
                         .filter(p -> !"module-info.java".equals(String.valueOf(p.getFileName())))
@@ -157,7 +157,7 @@ public class StateMachineParser {
         List<ParsedFile> parsed = new ArrayList<>();
         for (Path file : files) {
             try {
-                parsed.add(new ParsedFile(file, parser.parse(Files.readString(file)).getResult().orElseThrow()));
+                parsed.add(new ParsedFile(file, ParserSupport.parse(parser, file, log)));
             } catch (Exception e) {
                 log.warning("Failed to parse " + file + " as state machine: " + e.getMessage());
             }

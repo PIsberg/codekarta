@@ -91,6 +91,10 @@ public class GenerateMojo extends AbstractMojo {
     @Parameter(property = "karta.modulesOnly", defaultValue = "false")
     private boolean modulesOnly;
 
+    /** Draw which package uses which, with dependency cycles framed, rather than the class graph. */
+    @Parameter(property = "karta.packagesOnly", defaultValue = "false")
+    private boolean packagesOnly;
+
     /** One diagram per package instead of one for the whole tree. */
     @Parameter(property = "karta.splitPackages", defaultValue = "false")
     private boolean splitPackages;
@@ -106,6 +110,14 @@ public class GenerateMojo extends AbstractMojo {
     /** Wildcard patterns of types or methods to leave out, for example {@code *Test}. */
     @Parameter
     private List<String> excludes = new ArrayList<>();
+
+    /** Patterns of the classes, packages or modules to draw, with what is next to them; everything when empty. */
+    @Parameter(property = "karta.focus")
+    private List<String> focus = new ArrayList<>();
+
+    /** How many steps away from {@code focus} to draw. */
+    @Parameter(property = "karta.focusDepth", defaultValue = "1")
+    private int focusDepth = RunOptions.DEFAULT_FOCUS_DEPTH;
 
     /** Maximum call-chain depth to stitch. Unbounded when unset. */
     @Parameter(property = "karta.maxDepth")
@@ -200,7 +212,7 @@ public class GenerateMojo extends AbstractMojo {
         } catch (IllegalArgumentException e) {
             // RunOptions names the parameter and the value; say which plugin setting carried it.
             throw new MojoExecutionException("code-karta: invalid configuration for " + in + ": "
-                    + e.getMessage() + " Check <layout> and <format>, at goal level and in <diagram>.", e);
+                    + e.getMessage() + " Check the settings at goal level and in <diagram>.", e);
         }
         try {
             if (flag(diagram.getSplitPackages(), splitPackages)) {
@@ -217,7 +229,7 @@ public class GenerateMojo extends AbstractMojo {
             getLog().info("code-karta: " + result);
             return 1;
         } catch (IllegalArgumentException e) {
-            // splitPackages with modulesOnly: runPerPackage rejects the combination by name.
+            // splitPackages with a setting that has no per-package meaning, or a focus that matches nothing.
             throw new MojoExecutionException("code-karta: invalid configuration for " + in + ": "
                     + e.getMessage(), e);
         } catch (IOException e) {
@@ -249,6 +261,8 @@ public class GenerateMojo extends AbstractMojo {
         Integer diagramDepth = diagram.getMaxDepth();
         Integer depth = diagramDepth != null ? diagramDepth : maxDepth;
         Integer diagramMembers = diagram.getMaxMembers();
+        Integer diagramFocusDepth = diagram.getFocusDepth();
+        List<String> diagramFocus = diagram.getFocus();
         return RunOptions.builder()
                 .sequenceOnly(flag(diagram.getSequenceOnly(), sequenceOnly))
                 .layout(firstNonBlank(diagram.getLayout(), layout))
@@ -256,6 +270,9 @@ public class GenerateMojo extends AbstractMojo {
                 .customExcludes(patterns)
                 .maxDepth(depth != null ? depth : Integer.MAX_VALUE)
                 .modulesOnly(flag(diagram.getModulesOnly(), modulesOnly))
+                .focus(new LinkedHashSet<>(diagramFocus.isEmpty() ? focus : diagramFocus))
+                .focusDepth(diagramFocusDepth != null ? diagramFocusDepth : focusDepth)
+                .packagesOnly(flag(diagram.getPackagesOnly(), packagesOnly))
                 .outputName(firstNonBlank(diagram.getOutputName(), outputName))
                 .maxMembers(diagramMembers != null ? diagramMembers : maxMembers)
                 .format(firstNonBlank(diagram.getFormat(), format))
@@ -304,9 +321,12 @@ public class GenerateMojo extends AbstractMojo {
     void setSequenceOnly(boolean value) { this.sequenceOnly = value; }
     void setStateMachine(boolean value) { this.stateMachine = value; }
     void setModulesOnly(boolean value) { this.modulesOnly = value; }
+    void setPackagesOnly(boolean value) { this.packagesOnly = value; }
     void setSplitPackages(boolean value) { this.splitPackages = value; }
     void setIncludeTests(boolean value) { this.includeTests = value; }
     void setExcludes(List<String> value) { this.excludes = value == null ? new ArrayList<>() : value; }
+    void setFocus(List<String> value) { this.focus = value == null ? new ArrayList<>() : value; }
+    void setFocusDepth(int value) { this.focusDepth = value; }
     void setMaxDepth(Integer value) { this.maxDepth = value; }
     void setMaxMembers(int value) { this.maxMembers = value; }
     void setDiagrams(List<Diagram> value) { this.diagrams = value == null ? new ArrayList<>() : value; }

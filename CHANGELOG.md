@@ -13,6 +13,19 @@ each version heading is the complete record.
 
 ### Added
 
+- **`--focus <patterns>` draws the part of a diagram around some classes, packages or modules**: what matches,
+  what it uses and what uses it, `--focus-depth` steps away (1 unless given). A focus that matches nothing is an
+  error. Both plugins have it as `focus` and `focusDepth`.
+- **`--packages-only` draws which package uses which.** One box per package, an edge to each package it uses with
+  the number of uses, and a frame around packages that depend on each other in a cycle. For a code base too large for a
+  class diagram: all of the JDK's `java.base` is 2699x4248px, where its class diagram is 2789x233605px. Both plugins
+  have it as `packagesOnly`. Mermaid flowcharts draw groups as subgraphs. `RunOptions` gains a component; its
+  previous constructor still compiles, deprecated in favour of the builder.
+- **Source written for Java 22 to 27 is read in full.** The parsers stopped at Java 21, so a module
+  import, a statement before `super(...)` or an unnamed `_` was a syntax error. A compact
+  source file (methods without a class) is drawn as the class the compiler makes of it, named after the file,
+  and single-file sequence diagrams recognise JDK types behind `import module java.base;`, as well as those
+  added after Java 21.
 - **`--modules-only` draws Gradle composite builds.** A build included with `includeBuild` inside the input
   directory is drawn with its projects, and a dependency on its `group:name` coordinates as an edge, written
   out or through `gradle/libs.versions.toml`. A
@@ -36,6 +49,11 @@ each version heading is the complete record.
 
 ### Changed
 
+- **The warning about an oversized diagram gives advice that works.** It named `--max-depth` whatever was drawn, which
+  only does something to a call sequence. It now names the flags that narrow the kind of diagram at hand.
+- **An `--input` that does not exist fails the run.** The CLI said "Skipped generating a diagram" and exited 0,
+  so a script with a mistyped or moved path went on without its diagram. It now exits 2, and 1 for a file that is
+  not `.java`. A directory with nothing to draw still exits 0, and `KartaCli.run` is unchanged.
 - **Members in class boxes are easier to scan**: a monospace font, types in a softer colour than names,
   and the whole line as a tooltip where it is shortened. (#316)
 - **Sequence diagrams show who is calling.** Each call tree starts with the name of its entry method and
@@ -52,6 +70,12 @@ each version heading is the complete record.
 
 ### Fixed
 
+- **Java files that are not UTF-8 are drawn.** One Latin-1 letter in a comment lost every type in the file. A
+  file that is not valid UTF-8 is now read as Latin-1.
+- **Code left out because of a syntax error is reported.** Class, state, module and single-file sequence
+  diagrams were drawn from the part of a file that parsed, without a word about the rest; now a warning names the
+  file and the line. `--sequence-only` on a directory did warn, but threw the whole file away; it now draws
+  the part that parsed too.
 - **Windows directory junctions are not followed**, like symbolic links. One that pointed back up the tree
   made the run go round without end, and one that led out of the input directory was read. (#354)
 - **JDK types from a wildcard import are left out of single-file sequence diagrams**, like those imported

@@ -2,6 +2,7 @@ package se.deversity.codekarta.render;
 
 import se.deversity.codekarta.core.model.Edge;
 import se.deversity.codekarta.core.model.Graph;
+import se.deversity.codekarta.core.model.Group;
 import se.deversity.codekarta.core.model.Node;
 import se.deversity.vibetags.annotations.AIArchitecture;
 
@@ -159,9 +160,20 @@ public final class MermaidRenderer {
     private String flowchart(Graph graph) {
         Map<String, String> ids = ids(graph);
         StringBuilder out = new StringBuilder("flowchart TD\n");
-        for (Node node : graph.getNodes()) {
-            line(out, ids.get(node.getId()) + "[\"" + escape(label(node)) + "\"]");
+        Map<String, Node> loose = new LinkedHashMap<>();
+        graph.getNodes().forEach(node -> loose.putIfAbsent(node.getId(), node));
+        int frames = 0;
+        for (Group group : graph.getGroups()) {
+            line(out, "subgraph g" + frames++ + "[\"" + escape(group.getLabel() != null ? group.getLabel() : group.getId()) + "\"]");
+            for (String member : group.getMemberIds()) {
+                Node node = loose.remove(member);
+                if (node != null) {
+                    flowchartNode(out, ids, node);
+                }
+            }
+            line(out, "end");
         }
+        loose.values().forEach(node -> flowchartNode(out, ids, node));
         for (Edge edge : graph.getEdges()) {
             String source = ids.get(edge.getSourceId());
             String target = ids.get(edge.getTargetId());
@@ -175,6 +187,10 @@ public final class MermaidRenderer {
             line(out, source + arrow + (text.isEmpty() ? " " : "|\"" + escape(text) + "\"| ") + target);
         }
         return out.toString();
+    }
+
+    private static void flowchartNode(StringBuilder out, Map<String, String> ids, Node node) {
+        line(out, ids.get(node.getId()) + "[\"" + escape(label(node)) + "\"]");
     }
 
     // ------------------------------------------------------------------ helpers

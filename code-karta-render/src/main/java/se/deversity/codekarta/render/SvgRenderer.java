@@ -423,6 +423,9 @@ public class SvgRenderer {
     private static final double LABEL_BASELINE = 3.5;
 
     private @Nullable String edgeLabel(Edge edge) {
+        if ("REQUIRES".equals(edge.getType()) && edge.getLabel() != null) {
+            return edge.getLabel(); // how much, in a package diagram
+        }
         String relation = edge.getType() == null ? null : EDGE_RELATION_LABEL.get(edge.getType());
         return relation != null ? relation : edge.getLabel();
     }

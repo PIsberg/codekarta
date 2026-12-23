@@ -50,6 +50,9 @@ public interface DiagramOptions {
     Property<Boolean> getModulesOnly();
 
     @Input
+    Property<Boolean> getPackagesOnly();
+
+    @Input
     Property<Boolean> getSplitPackages();
 
     @Input
@@ -58,6 +61,14 @@ public interface DiagramOptions {
     /** Wildcard patterns of types or methods to leave out. A diagram's own are added to those for all. */
     @Input
     SetProperty<String> getExcludes();
+
+    /** Patterns of the classes, packages or modules to draw, with what is next to them; everything when empty. */
+    @Input
+    SetProperty<String> getFocus();
+
+    /** How many steps away from {@link #getFocus} to draw. */
+    @Input
+    Property<Integer> getFocusDepth();
 
     /** Unbounded when unset. */
     @Input

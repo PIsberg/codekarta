@@ -337,4 +337,25 @@ class DiagramDetailsTest {
         node.setHeight(86.0);
         return node;
     }
+
+    /** A package diagram says how often one package uses another; a module diagram has nothing to add. */
+    @Test
+    void aRequiresEdgeShowsItsOwnLabelWhenItHasOne() {
+        Graph graph = new Graph();
+        for (String name : new String[] {"a", "b", "c"}) {
+            Node node = new Node(name, "PACKAGE", name);
+            node.setX(200.0 * graph.getNodes().size());
+            node.setY(0.0);
+            graph.addNode(node);
+        }
+        Edge counted = new Edge("e1", "a", "b", "REQUIRES");
+        counted.setLabel("2 uses");
+        graph.addEdge(counted);
+        graph.addEdge(new Edge("e2", "b", "c", "REQUIRES"));
+
+        String svg = renderer.render(graph);
+
+        assertEquals(List.of("2 uses", "requires"), java.util.regex.Pattern.compile("class=\"edge-label\"[^>]*>([^<]*)<")
+                .matcher(svg).results().map(m -> m.group(1)).toList());
+    }
 }

@@ -19,7 +19,7 @@
 [![Donate](https://img.shields.io/badge/Donate-PayPal-0079C1?logo=paypal&logoColor=white)](https://paypal.me/isbergpeter)
 
 code-karta is a Java architecture mapping tool. It parses Java source and emits SVG diagrams for
-modules, class relationships, method call sequences, exception flow, stitched multi-file call
+modules, package dependencies, class relationships, method call sequences, exception flow, stitched multi-file call
 graphs, and enum-backed state machines.
 
 <p align="center">
@@ -60,7 +60,13 @@ java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
   --sequence-only
 
 # Any codebase: point --input at a checkout. Tests, build output, .git and node_modules
-# are skipped (--include-tests keeps the tests); one diagram per production package
+# are skipped (--include-tests keeps the tests). First, how its packages depend on each other
+java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
+  --input ~/src/some-project \
+  --output output \
+  --packages-only
+
+# Then one class diagram per production package
 java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
   --input ~/src/some-project \
   --output output \
@@ -75,7 +81,7 @@ java -jar code-karta-cli/target/code-karta-cli-0.5.0-all.jar \
 
 ## Examples
 
-code-karta generates six diagram types, and the ones below are generated **from code-karta's own
+code-karta generates seven diagram types, and the ones below are generated **from code-karta's own
 source** on every `mvn verify`. Click a thumbnail for the full-size vector SVG, or read
 [`docs/DIAGRAM-GALLERY.md`](docs/DIAGRAM-GALLERY.md) for the command and explanation behind each.
 
@@ -84,6 +90,7 @@ source** on every `mvn verify`. Click a thumbnail for the full-size vector SVG, 
 | [<img src="docs/diagrams/module-diagram.svg" width="380" alt="Module diagram — JPMS requires/exports"/>](docs/diagrams/module-diagram.svg)<br/>**📦 Module** — JPMS dependencies and exported packages | [<img src="docs/diagrams/class-diagram.svg" width="380" alt="Class diagram — IR model classes"/>](docs/diagrams/class-diagram.svg)<br/>**📐 Class** — inheritance and composition, stdlib filtered out |
 | [<img src="docs/diagrams/kartacli-sequence-diagram.svg" width="380" alt="KartaCli exception-flow sequence diagram"/>](docs/diagrams/kartacli-sequence-diagram.svg)<br/>**🔥 Exception-Flow Sequence** — calls plus colour-coded exception routes and try/catch regions | [<img src="docs/diagrams/callsequenceparser-sequence-diagram.svg" width="380" alt="CallSequenceParser call-only sequence diagram"/>](docs/diagrams/callsequenceparser-sequence-diagram.svg)<br/>**📞 Call-Only Sequence** — the same call graph without exception noise |
 | [<img src="docs/diagrams/sequence-diagram.svg" width="380" alt="Input layer multi-file stitched sequence diagram"/>](docs/diagrams/sequence-diagram.svg)<br/>**🔗 Multi-File Stitched** — cross-class calls resolved by JavaParser symbol solving | [<img src="docs/diagrams/kartacli-state-machine-diagram.svg" width="380" alt="KartaCli pipeline state machine"/>](docs/diagrams/kartacli-state-machine-diagram.svg)<br/>**🔄 State Transition** — states from enums, switch cases, and builder DSLs |
+| [<img src="docs/diagrams/package-diagram.svg" width="380" alt="Package diagram of code-karta"/>](docs/diagrams/package-diagram.svg)<br/>**🗂️ Package** — which package uses which and how often, dependency cycles framed | |
 
 For large or highly coupled systems there is a self-contained
 [interactive viewer](docs/diagrams/viewer.html) with search, edge-type toggles, and zoom;

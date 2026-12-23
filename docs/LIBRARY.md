@@ -23,6 +23,10 @@ String svg = new SvgRenderer().render(graph);
 | `new JavaSourceInputParser(true).parse(file)` | Call-only single-file parsing (no exception flow). |
 | `new MultiFileSequenceParser().parse(sourceRoot)` | Stitched cross-file sequence graph. Pass the source root, not a nested package, when cross-package symbol resolution matters. |
 | `new StateMachineParser().parse(path)` | Enum-backed state transition graph. |
+| `new PackageDiagramParser().parse(path)` | Which package uses which, with a `Group` around each dependency cycle. |
+
+`GraphFocus.keepAround(graph, Set.of("OrderService"), 1)` cuts a class, package or module graph down to the
+matching nodes and their neighbours, before layout. It is what `--focus` does.
 
 `JavaSourceInputParser` dispatches by path shape:
 
@@ -33,8 +37,9 @@ directory        -> ClassDiagramParser
 .java + sequence -> CallSequenceParser
 ```
 
-Directory plus `--sequence-only`, and the `--state-machine` mode, are wired by the CLI rather than
-by the dispatcher — `MultiFileSequenceParser` and `StateMachineParser` are called directly.
+Directory plus `--sequence-only`, and the `--state-machine` and `--packages-only` modes, are wired by the
+CLI rather than by the dispatcher: `MultiFileSequenceParser`, `StateMachineParser` and
+`PackageDiagramParser` are called directly.
 
 Every directory walk goes through `SourceTree.javaFiles(root, includeTests)`, so a repository
 root works as input: test source sets, build output beside a build file, hidden directories and
@@ -44,7 +49,9 @@ root works as input: test source sets, build output beside a build file, hidden 
 lists exactly what is skipped.
 
 **Every parser is fault-tolerant by contract**: `parse(Path)` never throws. Failures are logged and
-a partial — possibly empty — `Graph` comes back, so the pipeline always produces some output.
+a partial — possibly empty — `Graph` comes back, so the pipeline always produces some output. A file
+with a syntax error is drawn from what could be read of it, with a warning that names the line. Syntax
+up to Java 27 is read, and a file that is not valid UTF-8 is read as Latin-1.
 
 ## Layout
 
