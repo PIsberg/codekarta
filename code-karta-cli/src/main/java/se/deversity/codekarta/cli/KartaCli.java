@@ -157,7 +157,7 @@ public class KartaCli {
      * output can be tested without ending the test JVM.
      *
      * @return 0 on success (a declined diagram included), 1 for arguments it does not
-     *         understand, 2 when reading or writing fails
+     *         understand, 2 when reading or writing fails, a missing {@code --input} included
      */
     static int execute(String[] args, java.io.PrintStream out, java.io.PrintStream err) {
         if (args.length > 0 && "--batch".equals(args[0])) {
@@ -183,8 +183,15 @@ public class KartaCli {
         Path outputDir = call.outputDir();
         RunOptions options = call.options();
 
+        if (inputPath != null && Files.isRegularFile(inputPath) && !inputPath.toString().endsWith(".java")) {
+            err.println("Error: --input must be a directory or a .java file, got '" + inputPath + "'.");
+            return 1;
+        }
         try {
             if (inputPath != null) {
+                if (Files.notExists(inputPath)) {
+                    throw new IOException("--input " + inputPath + " does not exist.");
+                }
                 generate(inputPath, outputDir, options, call.splitPackages(), out);
             }
             if (call.viewer()) {

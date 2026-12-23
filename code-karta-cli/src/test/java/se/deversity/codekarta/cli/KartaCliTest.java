@@ -2,6 +2,8 @@ package se.deversity.codekarta.cli;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import se.deversity.codekarta.core.model.Graph;
 
 import java.nio.file.Files;
@@ -481,6 +483,37 @@ class KartaCliTest {
 
         assertEquals(0, console.status());
         assertEquals("Skipped: no package under " + empty + " produced a diagram.\n", console.out());
+    }
+
+    /** A misspelt path used to exit 0 with "Skipped generating a diagram", so a build script went on without one. */
+    @ParameterizedTest
+    @ValueSource(strings = {"", "--split-packages", "--sequence-only", "--state-machine", "--modules-only", "--viewer"})
+    void anInputThatDoesNotExistFails(String mode, @TempDir Path dir) {
+        Path out = dir.resolve("out");
+        for (String input : new String[] {"srcc/main/java", "Shpo.java"}) {
+            java.util.List<String> args = new java.util.ArrayList<>(java.util.List.of(
+                    "--input", dir.resolve(input).toString(), "--output", out.toString()));
+            if (!mode.isEmpty()) {
+                args.add(mode);
+            }
+
+            Console console = execute(args.toArray(String[]::new));
+
+            assertEquals(2, console.status(), console.err());
+            assertTrue(console.err().contains("does not exist") && console.err().contains(dir.resolve(input).toString()), console.err());
+            assertFalse(Files.exists(out), "nothing is written for a mistyped input");
+        }
+    }
+
+    /** There is no reading a pom.xml or a README.md as Java: an argument the CLI does not understand. */
+    @Test
+    void anInputFileThatIsNotJavaIsAUsageError(@TempDir Path dir) throws Exception {
+        Path readme = Files.writeString(dir.resolve("README.md"), "# Shop");
+
+        Console console = execute("--input", readme.toString(), "--output", dir.resolve("out").toString());
+
+        assertEquals(1, console.status(), console.err());
+        assertTrue(console.err().contains(".java") && console.err().contains("README.md"), console.err());
     }
 
     /** An output directory that cannot be created is an I/O failure: exit 2, the reason on stderr. */

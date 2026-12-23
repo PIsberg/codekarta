@@ -55,6 +55,10 @@ a flag that needs a value and has none (or has another flag in its place), a `--
 `--max-members` each print `Error:` naming the argument, then the usage line, and exit with code 1.
 Nothing is written. Layout and format names are case-insensitive.
 
+An `--input` that does not exist is an error too, with exit code 2, and one that is a file other than a
+`.java` source exits 1. A directory that holds nothing to draw is not: the run says that it skipped the
+diagram and exits 0.
+
 ```
 $ java -jar code-karta-cli-0.5.0-all.jar --input src --sequnce-only
 Error: unknown argument '--sequnce-only'.

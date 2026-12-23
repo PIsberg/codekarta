@@ -41,6 +41,9 @@ each version heading is the complete record.
 
 ### Changed
 
+- **An `--input` that does not exist fails the run.** The CLI said "Skipped generating a diagram" and exited 0,
+  so a script with a mistyped or moved path went on without its diagram. It now exits 2, and 1 for a file that is
+  not `.java`. A directory with nothing to draw still exits 0, and `KartaCli.run` is unchanged.
 - **Members in class boxes are easier to scan**: a monospace font, types in a softer colour than names,
   and the whole line as a tooltip where it is shortened. (#316)
 - **Sequence diagrams show who is calling.** Each call tree starts with the name of its entry method and
