@@ -1,6 +1,8 @@
 package se.deversity.codekarta.input;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 import se.deversity.codekarta.input.parser.SourceTree;
 
@@ -138,5 +140,37 @@ class SourceTreeTest {
         write(dir, "app/Order.java", "package app; class Order {}");
 
         assertEquals(List.of(), SourceTree.sourceRoots(dir));
+    }
+
+    /**
+     * A junction is Windows' other kind of directory link, and Java does not report it as a symbolic
+     * link: the walk went through it, out of the root or round in a circle (#354).
+     */
+    @Test
+    @EnabledOnOs(OS.WINDOWS)
+    void aWindowsJunctionIsNotFollowed(@TempDir Path dir) throws Exception {
+        Path root = Files.createDirectories(dir.resolve("repo"));
+        Path main = Files.createDirectories(root.resolve("src/main"));
+        Path source = Files.createDirectories(main.resolve("java")).resolve("A.java");
+        Files.writeString(source, "class A {}");
+        Path outside = Files.createDirectories(dir.resolve("outside/main/java"));
+        Files.writeString(outside.resolve("Secret.java"), "class Secret {}");
+        Path loop = junction(main.resolve("loop"), root);
+        Path out = junction(main.resolve("out"), dir.resolve("outside"));
+        try {
+            assertEquals(List.of(source), SourceTree.javaFiles(root, false));
+            assertEquals(List.of(source.getParent()), SourceTree.sourceRoots(root));
+            assertEquals(1, SourceTree.javaFiles(out, false).size(), "the input directory itself may be one");
+        } finally {
+            Files.delete(loop);
+            Files.delete(out);
+        }
+    }
+
+    private static Path junction(Path link, Path target) throws IOException, InterruptedException {
+        Process mklink = new ProcessBuilder("cmd", "/c", "mklink", "/J", link.toString(), target.toString())
+                .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
+        assertEquals(0, mklink.waitFor(), "mklink /J " + link);
+        return link;
     }
 }
