@@ -14,6 +14,7 @@ import se.deversity.codekarta.input.parser.ModuleInfoParser;
 import se.deversity.codekarta.input.parser.StateMachineParser;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -103,6 +104,31 @@ class UnreadableSourceTest {
                 ? "module shop { requires java.sql; }" : "class Shop { void go() { } }"));
 
         assertEquals(List.of(), warnings);
+    }
+
+    /** One such byte in a comment used to lose every type in the file: "Input length = 1". */
+    @ParameterizedTest
+    @EnumSource
+    void aFileThatIsNotUtf8IsRead(Parser parser) throws IOException {
+        String source = parser.fileName.startsWith("module") ? "/** för */ module shop { }" : "/** för */ class Shop { }";
+
+        parser.parse.apply(Files.write(dir.resolve(parser.fileName), source.getBytes(StandardCharsets.ISO_8859_1)));
+
+        assertEquals(List.of(), warnings);
+    }
+
+    @Test
+    void namesInALatin1FileAreDecoded() throws IOException {
+        Files.write(dir.resolve("Shop.java"), "class Färg { }".getBytes(StandardCharsets.ISO_8859_1));
+
+        assertNotNull(new ClassDiagramParser().parse(dir).findNode("Färg"));
+    }
+
+    @Test
+    void aUtf8FileStaysUtf8() throws IOException {
+        write("Shop.java", "class Färg中 { }");
+
+        assertNotNull(new ClassDiagramParser().parse(dir).findNode("Färg中"));
     }
 
     @Test

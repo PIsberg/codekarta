@@ -18,6 +18,9 @@ import se.deversity.vibetags.annotations.AIContext;
 import se.deversity.vibetags.annotations.AILoadBearing;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -80,13 +83,27 @@ public final class ParserSupport {
      * unparseable sources surface as {@link java.util.NoSuchElementException}.
      */
     public static CompilationUnit parse(JavaParser parser, Path sourceFile, Logger log) throws IOException {
-        ParseResult<CompilationUnit> result = parser.parse(Files.readString(sourceFile));
+        ParseResult<CompilationUnit> result = parser.parse(read(sourceFile));
         CompilationUnit cu = result.getResult().orElseThrow();
         if (!result.isSuccessful()) {
             log.warning(() -> "Syntax errors in " + sourceFile + ", the diagram may lack code from it: "
                     + describe(result.getProblems()));
         }
         return cu;
+    }
+
+    /**
+     * The file as UTF-8 or, when it is not, as Latin-1, which any bytes are. Older code bases have such
+     * files, and a single byte in a comment lost every type in the file. Java's syntax is ASCII,
+     * so with any other encoding of one byte per character only the letters beyond it come out wrong.
+     */
+    private static String read(Path sourceFile) throws IOException {
+        byte[] bytes = Files.readAllBytes(sourceFile);
+        try {
+            return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
+        } catch (CharacterCodingException e) {
+            return new String(bytes, StandardCharsets.ISO_8859_1);
+        }
     }
 
     private static final int MAX_PROBLEM_CHARS = 160;

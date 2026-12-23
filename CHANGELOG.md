@@ -52,6 +52,8 @@ each version heading is the complete record.
 
 ### Fixed
 
+- **Java files that are not UTF-8 are drawn.** One Latin-1 letter in a comment lost every type in the file. A
+  file that is not valid UTF-8 is now read as Latin-1.
 - **Code left out because of a syntax error is reported.** Class, state, module and single-file sequence
   diagrams were drawn from the part of a file that parsed, without a word about the rest; now a warning names the
   file and the line. `--sequence-only` on a directory did warn, but threw the whole file away; it now draws
