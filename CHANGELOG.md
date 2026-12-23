@@ -52,6 +52,10 @@ each version heading is the complete record.
 
 ### Fixed
 
+- **Code left out because of a syntax error is reported.** Class, state, module and single-file sequence
+  diagrams were drawn from the part of a file that parsed, without a word about the rest; now a warning names the
+  file and the line. `--sequence-only` on a directory did warn, but threw the whole file away; it now draws
+  the part that parsed too.
 - **Windows directory junctions are not followed**, like symbolic links. One that pointed back up the tree
   made the run go round without end, and one that led out of the input directory was read. (#354)
 - **JDK types from a wildcard import are left out of single-file sequence diagrams**, like those imported

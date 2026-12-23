@@ -1,7 +1,9 @@
 package se.deversity.codekarta.input.parser;
 
 import com.github.javaparser.JavaParser;
+import com.github.javaparser.ParseResult;
 import com.github.javaparser.ParserConfiguration;
+import com.github.javaparser.Problem;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.body.EnumDeclaration;
@@ -15,12 +17,14 @@ import se.deversity.vibetags.annotations.AIArchitecture;
 import se.deversity.vibetags.annotations.AIContext;
 import se.deversity.vibetags.annotations.AILoadBearing;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.logging.Logger;
 
 /**
  * Shared building blocks for the single-file parsers. Extracted so
@@ -34,7 +38,7 @@ import java.util.Set;
 )
 @AIArchitecture(belongsTo = "input", cannotReference = {"layout", "render", "cli"})
 @AILoadBearing(
-    invariant = "parseJava21 propagates its failures instead of swallowing them; the try/catch that turns a failure into a partial graph stays in each calling parser.",
+    invariant = "parse propagates its failures instead of swallowing them; the try/catch that turns a failure into a partial graph stays in each calling parser.",
     breaksIf = "Wrapping the fault tolerance in here looks like deduplication and silently changes the contract: every caller would inherit one shared recovery policy, and a parser that needs to log its own diagnostic or return a differently-shaped partial graph could no longer do so. The repeated try/catch in the callers is the fault-tolerance rule being stated once per parser, not copy-paste.",
     suppressAudit = true)
 public final class ParserSupport {
@@ -61,14 +65,37 @@ public final class ParserSupport {
         return customExcludes != null ? customExcludes : Collections.emptySet();
     }
 
+    /** {@link #parse(JavaParser, Path, Logger)} with a parser of its own, for a single file. */
+    public static CompilationUnit parse(Path sourceFile, Logger log) throws IOException {
+        return parse(newJava21Parser(), sourceFile, log);
+    }
+
     /**
-     * Parses {@code sourceFile} at the Java 21 language level.
-     * Callers keep their own try/catch — the fault-tolerance contract
+     * Parses {@code sourceFile}. JavaParser recovers from a syntax error by leaving out the code
+     * around it, so what comes back can be part of the file; that is worth drawing, and worth a
+     * warning on the calling parser's {@code log}, since nothing in the diagram shows it.
+     *
+     * <p>Callers keep their own try/catch — the fault-tolerance contract
      * (log a warning, return a partial graph) belongs to the parser;
      * unparseable sources surface as {@link java.util.NoSuchElementException}.
      */
-    public static CompilationUnit parseJava21(Path sourceFile) throws java.io.IOException {
-        return newJava21Parser().parse(Files.readString(sourceFile)).getResult().orElseThrow();
+    public static CompilationUnit parse(JavaParser parser, Path sourceFile, Logger log) throws IOException {
+        ParseResult<CompilationUnit> result = parser.parse(Files.readString(sourceFile));
+        CompilationUnit cu = result.getResult().orElseThrow();
+        if (!result.isSuccessful()) {
+            log.warning(() -> "Syntax errors in " + sourceFile + ", the diagram may lack code from it: "
+                    + describe(result.getProblems()));
+        }
+        return cu;
+    }
+
+    private static final int MAX_PROBLEM_CHARS = 160;
+
+    /** The first problem on one line, cut short: JavaParser goes on to list every token it expected. */
+    private static String describe(List<Problem> problems) {
+        String first = problems.get(0).getVerboseMessage().replaceAll("\\s+", " ");
+        return (first.length() <= MAX_PROBLEM_CHARS ? first : first.substring(0, MAX_PROBLEM_CHARS) + "...")
+                + (problems.size() == 1 ? "" : " (and " + (problems.size() - 1) + " more)");
     }
 
     /**

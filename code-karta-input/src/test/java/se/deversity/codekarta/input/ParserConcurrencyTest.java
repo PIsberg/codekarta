@@ -93,7 +93,7 @@ class ParserConcurrencyTest {
 
     @Test
     void singleFileParsersAreSafeToRunConcurrently(@TempDir Path dir) throws Exception {
-        // CallSequenceParser and ExceptionFlowParser parse through ParserSupport.parseJava21,
+        // CallSequenceParser and ExceptionFlowParser parse through ParserSupport.parse,
         // so one large file parsed from many threads exercises its parser.
         StringBuilder source = new StringBuilder("public class Big {\n");
         for (int i = 0; i < FILES; i++) {

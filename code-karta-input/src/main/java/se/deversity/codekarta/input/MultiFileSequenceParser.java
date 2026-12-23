@@ -1,7 +1,6 @@
 package se.deversity.codekarta.input;
 
 import com.github.javaparser.JavaParser;
-import com.github.javaparser.ParseResult;
 import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.body.TypeDeclaration;
@@ -27,7 +26,6 @@ import se.deversity.codekarta.input.parser.ParserSupport;
 import se.deversity.codekarta.input.parser.SourceTree;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -162,9 +160,10 @@ public class MultiFileSequenceParser {
             typeSolver.add(new JavaParserTypeSolver(root));
         }
 
+        JavaSymbolSolver solver = new JavaSymbolSolver(typeSolver);
         ParserConfiguration config = new ParserConfiguration()
                 .setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_21)
-                .setSymbolResolver(new JavaSymbolSolver(typeSolver));
+                .setSymbolResolver(solver);
 
         JavaParser parser = new JavaParser(config);
         List<ParsedFile> parsed = new java.util.ArrayList<>();
@@ -172,14 +171,10 @@ public class MultiFileSequenceParser {
 
         for (Path file : files) {
             try {
-                ParseResult<CompilationUnit> result = parser.parse(Files.readString(file));
-                if (result.isSuccessful() && result.getResult().isPresent()) {
-                    CompilationUnit cu = result.getResult().get();
-                    parsed.add(new ParsedFile(file, cu));
-                    projectClasses.addAll(ParserSupport.collectProjectClasses(cu));
-                } else {
-                    log.warning("Failed to parse " + file);
-                }
+                CompilationUnit cu = ParserSupport.parse(parser, file, log);
+                solver.inject(cu); // the configuration does so only for a file without syntax errors
+                parsed.add(new ParsedFile(file, cu));
+                projectClasses.addAll(ParserSupport.collectProjectClasses(cu));
             } catch (Exception e) {
                 log.warning("Failed to parse " + file + ": " + e.getMessage());
             }

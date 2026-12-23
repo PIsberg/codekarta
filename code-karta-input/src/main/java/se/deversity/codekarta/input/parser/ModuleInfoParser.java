@@ -10,7 +10,6 @@ import se.deversity.codekarta.core.model.Edge;
 import se.deversity.codekarta.core.model.Graph;
 import se.deversity.codekarta.core.model.Node;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
 import java.util.logging.Logger;
@@ -40,8 +39,7 @@ public class ModuleInfoParser {
     public Graph parse(Path moduleInfoFile) {
         Graph graph = new Graph();
         try {
-            String source = Files.readString(moduleInfoFile);
-            CompilationUnit cu = ParserSupport.newJava21Parser().parse(source).getResult().orElseThrow();
+            CompilationUnit cu = ParserSupport.parse(moduleInfoFile, log);
             cu.getModule().ifPresentOrElse(
                     module -> buildGraph(module, graph),
                     () -> log.warning("No module declaration found in: " + moduleInfoFile));
@@ -72,8 +70,7 @@ public class ModuleInfoParser {
                   .filter(p -> "module-info.java".equals(String.valueOf(p.getFileName())))
                   .forEach(p -> {
                       try {
-                          String source = Files.readString(p);
-                          CompilationUnit cu = parser.parse(source).getResult().orElseThrow();
+                          CompilationUnit cu = ParserSupport.parse(parser, p, log);
                           cu.getModule().ifPresent(module -> buildGraph(module, graph));
                       } catch (Exception e) {
                           log.warning("Failed to parse " + p + ": " + e.getMessage());

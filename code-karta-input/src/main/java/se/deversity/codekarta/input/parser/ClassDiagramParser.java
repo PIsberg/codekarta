@@ -28,7 +28,6 @@ import se.deversity.vibetags.annotations.AIParallelTests;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -142,7 +141,7 @@ public class ClassDiagramParser {
             List<Path> javaFiles = SourceTree.javaFiles(sourceDirectory, includeTests);
             for (Path file : javaFiles) {
                 try {
-                    units.add(new ParsedUnit(file, parser.parse(Files.readString(file)).getResult().orElseThrow()));
+                    units.add(new ParsedUnit(file, ParserSupport.parse(parser, file, log)));
                 } catch (Exception e) {
                     log.warning("Failed to parse " + file + ": " + e.getMessage());
                 }
