@@ -134,7 +134,7 @@ public class ClassDiagramParser {
 
     private List<ParsedUnit> parseUnits(Path sourceDirectory) {
         List<ParsedUnit> units = new ArrayList<>();
-        JavaParser parser = ParserSupport.newJava21Parser();
+        JavaParser parser = ParserSupport.newParser();
         try {
             // SourceTree sorts: walk order is filesystem-defined (NTFS name order, ext4 hash
             // order), and node order reaches the rendered SVG that consumers commit.
@@ -261,7 +261,7 @@ public class ClassDiagramParser {
         Scope(CompilationUnit cu) {
             this.packageName = packageOf(cu);
             for (ImportDeclaration imp : cu.getImports()) {
-                if (imp.isStatic()) {
+                if (imp.isStatic() || imp.isModule()) {
                     continue;
                 }
                 String name = imp.getNameAsString();

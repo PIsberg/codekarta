@@ -162,7 +162,7 @@ public class MultiFileSequenceParser {
 
         JavaSymbolSolver solver = new JavaSymbolSolver(typeSolver);
         ParserConfiguration config = new ParserConfiguration()
-                .setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_21)
+                .setLanguageLevel(ParserSupport.LANGUAGE_LEVEL)
                 .setSymbolResolver(solver);
 
         JavaParser parser = new JavaParser(config);

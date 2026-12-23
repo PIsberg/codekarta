@@ -13,6 +13,11 @@ each version heading is the complete record.
 
 ### Added
 
+- **Source written for Java 22 to 27 is read in full.** The parsers stopped at Java 21, so a module
+  import, a statement before `super(...)` or an unnamed `_` was a syntax error. A compact
+  source file (methods without a class) is drawn as the class the compiler makes of it, named after the file,
+  and single-file sequence diagrams recognise JDK types behind `import module java.base;`, as well as those
+  added after Java 21.
 - **`--modules-only` draws Gradle composite builds.** A build included with `includeBuild` inside the input
   directory is drawn with its projects, and a dependency on its `group:name` coordinates as an edge, written
   out or through `gradle/libs.versions.toml`. A

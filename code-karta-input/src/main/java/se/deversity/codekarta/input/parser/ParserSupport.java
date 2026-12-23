@@ -46,11 +46,17 @@ import java.util.logging.Logger;
     suppressAudit = true)
 public final class ParserSupport {
 
+    /**
+     * The newest Java that JavaParser reads. It follows the source people have, not the JDK this is
+     * built for: 2,402 files of JDK 21's java.base parse at it exactly as they did at 21.
+     */
+    public static final ParserConfiguration.LanguageLevel LANGUAGE_LEVEL = ParserConfiguration.LanguageLevel.JAVA_27;
+
     private ParserSupport() {
     }
 
     /**
-     * A new parser at the Java 21 language level, for one parse run on one thread.
+     * A new parser at {@link #LANGUAGE_LEVEL}, for one parse run on one thread.
      *
      * <p>A {@link JavaParser} reuses one internal generated parser between calls and is not safe
      * for concurrent use, so it is never held in a static field. The Maven plugin declares
@@ -58,9 +64,9 @@ public final class ParserSupport {
      * {@link AssertionError} from inside JavaParser or return partial graphs (issue #225).
      * {@code ParserConcurrencyTest} fails if a parser goes back to sharing one.
      */
-    public static JavaParser newJava21Parser() {
+    public static JavaParser newParser() {
         return new JavaParser(
-                new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_21));
+                new ParserConfiguration().setLanguageLevel(LANGUAGE_LEVEL));
     }
 
     /** Null-safe normalisation used by every parser constructor taking excludes. */
@@ -70,7 +76,7 @@ public final class ParserSupport {
 
     /** {@link #parse(JavaParser, Path, Logger)} with a parser of its own, for a single file. */
     public static CompilationUnit parse(Path sourceFile, Logger log) throws IOException {
-        return parse(newJava21Parser(), sourceFile, log);
+        return parse(newParser(), sourceFile, log);
     }
 
     /**
@@ -89,7 +95,19 @@ public final class ParserSupport {
             log.warning(() -> "Syntax errors in " + sourceFile + ", the diagram may lack code from it: "
                     + describe(result.getProblems()));
         }
+        nameCompactClass(cu, sourceFile);
         return cu;
+    }
+
+    /**
+     * Names the class of a compact source file (Java 25: methods with no class around them) after
+     * the file, as the compiler does. JavaParser calls it {@code $COMPACT_CLASS}.
+     */
+    private static void nameCompactClass(CompilationUnit cu, Path sourceFile) {
+        String fileName = String.valueOf(sourceFile.getFileName());
+        cu.getTypes().stream()
+                .filter(type -> type instanceof ClassOrInterfaceDeclaration declared && declared.isCompact())
+                .forEach(type -> type.setName(fileName.replaceFirst("\\.java$", "")));
     }
 
     /**

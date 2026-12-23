@@ -44,7 +44,9 @@ root works as input: test source sets, build output beside a build file, hidden 
 lists exactly what is skipped.
 
 **Every parser is fault-tolerant by contract**: `parse(Path)` never throws. Failures are logged and
-a partial — possibly empty — `Graph` comes back, so the pipeline always produces some output.
+a partial — possibly empty — `Graph` comes back, so the pipeline always produces some output. A file
+with a syntax error is drawn from what could be read of it, with a warning that names the line. Syntax
+up to Java 27 is read, and a file that is not valid UTF-8 is read as Latin-1.
 
 ## Layout
 

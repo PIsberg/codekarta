@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import se.deversity.codekarta.core.model.Graph;
 import se.deversity.codekarta.input.parser.CallSequenceParser;
 import se.deversity.codekarta.input.parser.ClassDiagramParser;
@@ -102,6 +103,23 @@ class UnreadableSourceTest {
     void readableSourceIsNotReported(Parser parser) throws IOException {
         parser.parse.apply(write(parser.fileName, parser.fileName.startsWith("module")
                 ? "module shop { requires java.sql; }" : "class Shop { void go() { } }"));
+
+        assertEquals(List.of(), warnings);
+    }
+
+    /** The parser was held at Java 21, so 18 files of JDK 25's java.base were taken for broken. */
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "import module java.base; class Shop { }",                                                          // Java 25
+        "class Shop { Shop(Object o) { if (o == null) { throw new IllegalStateException(); } super(); } }", // Java 25
+        "class Shop { void go() { try { go(); } catch (IllegalStateException _) { } } }",                   // Java 22
+        "record Shop(int n) { static int of(Object o) { return o instanceof Shop(var _) ? 1 : 0; } }",      // Java 22
+    })
+    void syntaxNewerThanJava21IsNotASyntaxError(String source) throws IOException {
+        Path file = write("Shop.java", source);
+
+        Parser.CLASS.parse.apply(file);
+        Parser.STITCHED.parse.apply(file);
 
         assertEquals(List.of(), warnings);
     }

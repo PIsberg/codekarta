@@ -148,7 +148,7 @@ public class StateMachineParser {
     }
 
     private List<ParsedFile> parseFiles(Path path) throws java.io.IOException {
-        JavaParser parser = ParserSupport.newJava21Parser();
+        JavaParser parser = ParserSupport.newParser();
         List<Path> files = Files.isDirectory(path)
                 ? SourceTree.javaFiles(path, includeTests).stream()
                         .filter(p -> !"module-info.java".equals(String.valueOf(p.getFileName())))

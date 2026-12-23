@@ -63,7 +63,7 @@ public class ModuleInfoParser {
      */
     public Graph parseDirectory(Path root, boolean includeTests) {
         Graph graph = new Graph();
-        JavaParser parser = ParserSupport.newJava21Parser();
+        JavaParser parser = ParserSupport.newParser();
         try {
             // SourceTree sorts: walk order is filesystem-defined, and it reaches the SVG.
             SourceTree.javaFiles(root, includeTests).stream()

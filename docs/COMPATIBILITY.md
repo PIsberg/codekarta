@@ -62,6 +62,8 @@ patch release.
 | `code-karta-maven-plugin` | Java 17 | Whatever JVM runs Maven, 17 and newer. Maven 3.9.11 or newer, declared in the descriptor as `requiredMavenVersion`. |
 | `code-karta-gradle-plugin` | Java 17 | Whatever JVM runs Gradle, 17 and newer. Gradle 8.5 or newer. |
 
+The source it draws is another matter: syntax up to Java 27 is read, on whichever JVM code-karta runs.
+
 Every module targets Java 17, so an application still on 17 can depend on the library and run the
 CLI jar. Verified rather than assumed: CI compiles a consumer with JDK 17 and runs it on JDK 17,
 runs the shipped fat jar on JDK 17, and asserts every jar carries class file major version 61.

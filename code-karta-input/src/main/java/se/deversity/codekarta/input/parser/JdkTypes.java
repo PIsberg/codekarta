@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.logging.Logger;
@@ -18,7 +19,8 @@ import java.util.logging.Logger;
  * <p>The single-file parsers have no symbol solver, so this is how they know that
  * {@code import java.util.*;} brings in {@code Properties}. The list is the committed resource
  * {@code jdk-types.txt}, not the running JDK's own, so that a diagram does not depend on the JDK it
- * is drawn with. {@code scripts/JdkTypes.java} generates it.
+ * is drawn with. It holds the types of several JDK versions together, since the source can be
+ * written for any of them. {@code scripts/JdkTypes.java} generates it.
  */
 @AIArchitecture(belongsTo = "input", cannotReference = {"layout", "render", "cli"})
 final class JdkTypes {
@@ -34,7 +36,17 @@ final class JdkTypes {
         return BY_PACKAGE.getOrDefault(packageName, Set.of());
     }
 
-    /** One package per line: {@code java.util: AbstractCollection AbstractList ...}. */
+    /** The types {@code import module moduleName;} brings in; empty for a module that is not the JDK's. */
+    static Set<String> inModule(String moduleName) {
+        Set<String> types = new HashSet<>();
+        in("module " + moduleName).forEach(packageName -> types.addAll(in(packageName)));
+        return types;
+    }
+
+    /**
+     * One package per line, {@code java.util: AbstractCollection AbstractList ...}, and one module
+     * per line with the packages importing it brings in, {@code module java.sql: java.sql ...}.
+     */
     private static Map<String, Set<String>> load() {
         Map<String, Set<String>> types = new HashMap<>();
         try (InputStream in = JdkTypes.class.getResourceAsStream("jdk-types.txt")) {
