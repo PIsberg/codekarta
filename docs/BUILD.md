@@ -5,7 +5,8 @@ parallel. Both produce the same artifacts from the same sources, and CI enforces
 assuming it: `scripts/check-build-parity.py` fails when the two files name different versions,
 and both jobs assert that regeneration leaves the tree clean. The exception is
 `code-karta-gradle-plugin`: the Gradle API is not on Maven Central, so `mvn verify` neither compiles
-nor tests it, and Checkstyle, PMD and SpotBugs do not see it.
+nor tests it. Gradle runs Checkstyle, PMD, SpotBugs and Error Prone over it instead, in
+`./gradlew :code-karta-gradle-plugin:check`.
 
 ## Requirements
 
@@ -42,6 +43,7 @@ code-karta-cli/target/code-karta-cli-0.5.0-all.jar
 ./gradlew :code-karta-input:test    # one module
 ./gradlew :code-karta-cli:fatJar    # build the fat JAR
 ./gradlew :code-karta-gradle-plugin:test   # the Gradle plugin, which only Gradle builds
+./gradlew :code-karta-gradle-plugin:check  # the same, plus its static analysis
 ```
 
 The Gradle fat JAR is written to:
@@ -65,7 +67,8 @@ mvn -pl code-karta-cli exec:java \
 
 ## Dependency versions
 
-Shared versions live in `pom.xml` and are mirrored in `build.gradle.kts`. Dependabot only edits
+Shared versions live in `pom.xml` and are mirrored in `build.gradle.kts`, those of the static
+analysis tools in `code-karta-gradle-plugin/build.gradle.kts`. Dependabot only edits
 `pom.xml`, so the mirror has to be updated by hand:
 
 ```bash

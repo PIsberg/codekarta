@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail when pom.xml and build.gradle.kts disagree about a shared version.
+"""Fail when pom.xml and the Gradle build files disagree about a shared version.
 
 CI runs the Maven suite and the Gradle suite as separate jobs. Nothing makes them agree about
 dependency versions, and dependabot only edits pom.xml, so the two silently test different
@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 POM = (ROOT / "pom.xml").read_text(encoding="utf-8")
 KTS = (ROOT / "build.gradle.kts").read_text(encoding="utf-8")
+PLUGIN_KTS = (ROOT / "code-karta-gradle-plugin" / "build.gradle.kts").read_text(encoding="utf-8")
 
 
 def pom_property(name):
@@ -37,8 +38,13 @@ def pom_managed_version(group, artifact):
     return re.search(pattern, POM)
 
 
-def kts_val(name):
-    return re.search(r'val\s+%s\s*=\s*"([^"]+)"' % re.escape(name), KTS)
+def pom_spotbugs_version():
+    # The Maven plugin is numbered after the SpotBugs it runs: plugin 4.10.5.0 is SpotBugs 4.10.5.
+    return re.search(r"<spotbugs\.plugin\.version>(\d+\.\d+\.\d+)\.\d+</spotbugs\.plugin\.version>", POM)
+
+
+def kts_val(name, source=KTS):
+    return re.search(r'val\s+%s\s*=\s*"([^"]+)"' % re.escape(name), source)
 
 
 def kts_int_val(name):
@@ -64,6 +70,15 @@ CHECKS = [
      kts_val("jspecifyVersion"), "build.gradle.kts jspecifyVersion"),
     ("htmlunit", pom_managed_version("org.htmlunit", "htmlunit"), "pom.xml htmlunit dependency",
      kts_val("htmlunitVersion"), "build.gradle.kts htmlunitVersion"),
+    # The static analysis of code-karta-gradle-plugin, which Maven does not build (#348).
+    ("checkstyle", pom_property("checkstyle.version"), "pom.xml <checkstyle.version>",
+     kts_val("checkstyleVersion", PLUGIN_KTS), "code-karta-gradle-plugin/build.gradle.kts checkstyleVersion"),
+    ("pmd", pom_property("pmd.version"), "pom.xml <pmd.version>",
+     kts_val("pmdVersion", PLUGIN_KTS), "code-karta-gradle-plugin/build.gradle.kts pmdVersion"),
+    ("spotbugs", pom_spotbugs_version(), "pom.xml <spotbugs.plugin.version>",
+     kts_val("spotbugsVersion", PLUGIN_KTS), "code-karta-gradle-plugin/build.gradle.kts spotbugsVersion"),
+    ("errorprone", pom_property("errorprone.version"), "pom.xml <errorprone.version>",
+     kts_val("errorproneVersion", PLUGIN_KTS), "code-karta-gradle-plugin/build.gradle.kts errorproneVersion"),
 ]
 
 failures = []
@@ -87,10 +102,10 @@ if failures:
     for f in failures:
         print("  - " + f, file=sys.stderr)
     print(
-        "\nUpdate build.gradle.kts to match pom.xml. Dependabot only edits pom.xml, so a bump it "
+        "\nUpdate the Gradle file named above to match pom.xml. Dependabot only edits pom.xml, so a bump it "
         "opens leaves the Gradle build behind until someone mirrors it.",
         file=sys.stderr,
     )
     sys.exit(1)
 
-print("\npom.xml and build.gradle.kts agree on all %d shared versions." % len(CHECKS))
+print("\npom.xml and the Gradle files agree on all %d shared versions." % len(CHECKS))

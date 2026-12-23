@@ -26,6 +26,8 @@ public abstract class DiagramSpec implements DiagramOptions, Named {
 
     private final String name;
 
+    // Gradle generates the subclass and injects the name through this constructor.
+    @SuppressWarnings("InjectOnConstructorOfAbstractClass")
     @Inject
     public DiagramSpec(String name) {
         this.name = name;
@@ -63,7 +65,7 @@ public abstract class DiagramSpec implements DiagramOptions, Named {
         // the package from a JDK type of the same name (#339).
         Path root = (input.isDirectory() ? input : input.getAbsoluteFile().getParentFile()).toPath();
         return SourceTree.files(root, true,
-                        file -> file.endsWith(".java") || buildFiles && BUILD_FILES.contains(file))
+                        file -> file.endsWith(".java") || (buildFiles && BUILD_FILES.contains(file)))
                 .stream().map(Path::toFile).toList();
     }
 

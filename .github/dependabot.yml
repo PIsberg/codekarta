@@ -58,3 +58,7 @@ updates:
       - dependency-name: "org.junit.jupiter:junit-jupiter"
       - dependency-name: "org.junit.platform:junit-platform-launcher"
       - dependency-name: "org.jspecify:jspecify"
+      - dependency-name: "com.puppycrawl.tools:checkstyle"
+      - dependency-name: "net.sourceforge.pmd:*"
+      - dependency-name: "com.github.spotbugs:spotbugs"
+      - dependency-name: "com.google.errorprone:error_prone_core"

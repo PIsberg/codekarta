@@ -14,9 +14,10 @@ own CI job rather than inside `verify`, because it is slow, not because it is op
 | [CycloneDX](https://cyclonedx.org/) | `mvn package` | SBOM at `target/bom.json` |
 | [JaCoCo](https://www.jacoco.org/jacoco/) | `jacoco.line.minimum` per module | Line coverage floor; report at `target/site/jacoco/` |
 | PIT | `pitest.mutation.minimum` per module | Mutation score floor, in its own CI job |
-| Build parity | [`scripts/check-build-parity.py`](../scripts/check-build-parity.py) | `pom.xml` and `build.gradle.kts` name the same versions |
+| Build parity | [`scripts/check-build-parity.py`](../scripts/check-build-parity.py) | `pom.xml` and the Gradle files name the same versions |
 | Idempotent regeneration | `git diff --exit-code` step in [`build.yml`](../.github/workflows/build.yml) | Regenerated diagrams and guardrails match what is committed |
 | Gradle TestKit | [`CodeKartaPluginTest`](../code-karta-gradle-plugin/src/test/java/se/deversity/codekarta/gradle/CodeKartaPluginTest.java) | The Gradle plugin driven from real Gradle builds. Runs in `./gradlew test`, not in `mvn verify` |
+| Gradle static analysis | [`code-karta-gradle-plugin/build.gradle.kts`](../code-karta-gradle-plugin/build.gradle.kts) | Checkstyle, PMD, SpotBugs and Error Prone over the Gradle plugin, with the versions and rule files above. Runs in `./gradlew :code-karta-gradle-plugin:check`. CPD and PIT do not cover it: it is six small files, and its tests run in separate Gradle processes, where PIT cannot see them |
 | Maven Invoker | [`code-karta-maven-plugin/src/it/`](../code-karta-maven-plugin/src/it/) | The plugin goal driven from real Maven builds, against the poms in [`MAVEN-PLUGIN.md`](MAVEN-PLUGIN.md) |
 | JDK corpus | [`JdkCorpusTest`](../code-karta-cli/src/test/java/se/deversity/codekarta/cli/JdkCorpusTest.java) | The pipeline over 135 files of real `java.util`, from the JDK's own `src.zip` |
 | Third-party corpus | [`corpus/corpus.json`](../corpus/corpus.json), [`run-corpus.py`](../scripts/run-corpus.py) | Four pinned projects parsed weekly by [`corpus.yml`](../.github/workflows/corpus.yml) |
